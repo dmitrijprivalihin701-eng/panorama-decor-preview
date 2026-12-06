@@ -628,10 +628,9 @@ function createCard(item) {
         actions.append(price);
     } else if (item.category !== 'wallpaper') {
         if (item.showReferencePrices && item.supplierPrice) {
-            const isOrtograf = item.brand === 'Ортограф';
-            const price = document.createElement(isOrtograf ? 'strong' : 'span');
-            if (isOrtograf) price.className = 'catalog-card-price';
-            price.textContent = isOrtograf ? item.supplierPrice : 'Ориентир ' + item.supplierPrice;
+            const price = document.createElement('strong');
+            price.className = 'catalog-card-price';
+            price.textContent = item.supplierPrice;
             actions.append(price);
         }
         const request = document.createElement('a');

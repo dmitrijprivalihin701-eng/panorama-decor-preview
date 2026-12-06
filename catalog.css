@@ -283,10 +283,10 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
 .wallpaper-brand-trigger .catalog-brand-image {min-height:250px;background-position:center;background-size:cover}
 .wallpaper-brand-trigger .catalog-brand-image img {position:absolute;inset:0}
 .art-cover-grid .wallpaper-brand-trigger::after {background:#25171080}
-.wallpaper-brand-title {font:400 clamp(27px,3.2vw,49px)/1 var(--catalog-serif);letter-spacing:.08em;text-wrap:balance}
+.wallpaper-brand-trigger .wallpaper-brand-title {font:500 clamp(29px,3.35vw,52px)/1.08 var(--catalog-serif);letter-spacing:.07em;text-wrap:balance;text-shadow:0 1px 5px #20130c82}
 .wallpaper-brand-hint {letter-spacing:.1em}
 .art-cover-grid .is-open .wallpaper-brand-trigger .catalog-brand-copy {align-content:start;padding:17px}
-.is-open .wallpaper-brand-title {font-size:clamp(21px,2.2vw,34px)}
+.is-open .wallpaper-brand-trigger .wallpaper-brand-title {font-size:clamp(21px,2.2vw,34px)}
 .is-open .wallpaper-brand-hint {display:none}
 .wallpaper-brand-panel {position:absolute;z-index:2;inset:clamp(66px,5.6vw,86px) 12px 12px;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:10px 16px;background:var(--paper);color:var(--ink)}
 .wallpaper-brand-panel[hidden] {display:none}

@@ -8,7 +8,7 @@ else document.getElementById('product-missing').hidden = false;
 function productPriceLabel(info, reference = info.supplierPrice) {
     if (info.retailPrice) return info.retailPrice;
     if (!info.showReferencePrices || !reference) return 'Стоимость по размерам';
-    return info.brand === 'Ортограф' ? reference : 'Ориентир ' + reference;
+    return reference;
 }
 
 function showProduct(info, description) {

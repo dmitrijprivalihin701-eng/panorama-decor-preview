@@ -89,16 +89,17 @@ a{color:var(--ink)}
 /* Шоурум: панорамный кадр со светлой карточкой поверх */
 .m-show{position:relative;isolation:isolate;box-sizing:border-box;display:grid;align-items:end;justify-items:start;min-height:clamp(420px,40vw,540px);padding:clamp(18px,3vw,40px);background:var(--bg2);border-radius:28px;overflow:hidden}
 .m-show-media{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.m-show-copy{box-sizing:border-box;width:min(100%,390px);display:grid;justify-items:start;gap:12px;padding:clamp(18px,2.4vw,30px);background:var(--card);border-radius:18px}
-.m-show-copy .m-h{font-size:clamp(28px,3vw,42px)}
+.m-show-copy{box-sizing:border-box;width:min(100%,420px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:12px;padding:clamp(18px,2.4vw,30px);background:var(--card);border-radius:18px}
+.home-content .m-show-copy .m-h{max-width:100%;font-size:clamp(24px,3.05vw,38px);letter-spacing:.1em;overflow-wrap:anywhere;text-wrap:balance}
 .m-show-copy .m-p{color:var(--ink);font-size:14px;line-height:1.55}
-.m-show-copy .m-btn{height:auto;padding:10px 18px}
+.m-show-copy .m-btn{height:auto;max-width:100%;padding:10px 18px;white-space:normal;text-align:center}
 @media (max-width:760px){.m-show{min-height:0;padding:clamp(155px,36vw,248px) 12px 12px;border-radius:22px}}
 
 .m-brands h2,.m-directions h2 {text-align:center;margin-bottom:26px}
 .m-brand-list {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--line);margin:0;padding:0;list-style:none}
 .m-brand-list li + li {border-left:1px solid var(--line)}
-.m-brand-list a {display:grid;place-items:center;min-height:88px;padding:12px 6px;text-align:center;font:500 clamp(17px,2.4vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.m-brand-list a {display:grid;place-items:center;min-height:88px;padding:12px 10px;text-align:center;font:600 clamp(17px,2.4vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.m-brand-list img {display:block;width:min(100%,150px);height:46px;object-fit:contain}
 .m-brand-list a:hover,.m-brand-list a:focus-visible {background:var(--card);color:var(--wine)}
 .m-directions-map {position:relative;background:var(--bg2)}
 .m-directions-map iframe {display:block;width:100%;height:clamp(420px,34vw,540px);border:0}
@@ -208,6 +209,11 @@ a{color:var(--ink)}
   border:0;background:transparent;color:#30231d!important;cursor:pointer;
 }
 .hero-main-nav > a,.hero-header-actions > a,.hero-catalog-toggle {padding:8px 0;font:500 clamp(12px,1vw,17px)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.hero-header-actions > .hero-contact-phone {font-size:clamp(12px,.95vw,16px);letter-spacing:.02em}
+@media (max-width:1180px) {.hero-header-actions > .hero-section-link {display:none}}
+@media (max-width:760px) {
+ .hero-header-actions > .hero-contact-phone {display:none}
+}
 .hero-menu-toggle,.hero-search-toggle {
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
   flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:50%;
@@ -456,7 +462,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
             <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-bamboo">Бамбуковые панели</button>
             <div class="hero-submenu" id="hero-category-bamboo" hidden>
               <a class="hero-submenu-photo" href="catalog.html?category=bamboo" tabindex="-1" aria-hidden="true"><img src="img/woven.jpg" alt="" loading="lazy" decoding="async"></a>
-              <a href="catalog.html?category=bamboo">BMB Home</a>
+              <a href="catalog.html?category=bamboo&amp;line=bmb">BMB Home</a>
               <a href="catalog.html?category=bamboo&amp;line=rr">Room Reform</a>
             </div>
           </div>
@@ -468,6 +474,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     </div>
     <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
     <div class="hero-header-actions">
+      <a class="hero-contact-phone" href="tel:+79194566977">+7 (919) 456-69-77</a>
       <a class="hero-section-link" href="#services">Услуги</a>
       <a class="hero-section-link" href="#contacts">Контакты</a>
       <button id="site-search-toggle" class="hero-search-toggle" type="button" aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="site-search"><span aria-hidden="true"></span></button>
@@ -478,6 +485,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
       <a href="#brands">Наши бренды</a>
       <a href="#directions">Как добраться</a>
       <a href="#contacts">Контакты</a>
+      <a href="tel:+79194566977">+7 (919) 456-69-77</a>
       <a class="hero-compact-link" href="#services">Подбор и примерка</a>
       <a class="hero-compact-link" href="#delivery">Доставка и оплата</a>
       <a class="hero-menu-cart" href="cart.html">Корзина</a>
@@ -643,11 +651,11 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <section class="wrap m-sec m-brands" id="brands" aria-labelledby="brands-title">
   <h2 class="m-h" id="brands-title">Наши бренды</h2>
   <ul class="m-brand-list">
-    <li><a href="catalog.html?category=fresco&amp;brand=Affresco">Affresco</a></li>
-    <li><a href="catalog.html?category=fresco&amp;brand=Alltowall">Alltowall</a></li>
-    <li><a href="catalog.html?q=Creativille">Creativille</a></li>
-    <li><a href="catalog.html?q=Room+Reform">Room Reform</a></li>
-    <li><a href="catalog.html?q=BMB+Home">BMB Home</a></li>
+    <li><a href="catalog.html?category=fresco&amp;brand=Affresco"><img src="img/brand-affresco.svg" alt="Affresco" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=fresco&amp;brand=Alltowall"><img src="img/brand-alltowall.webp" alt="Alltowall" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=panno&amp;brand=Creativille"><img src="img/brand-creativille.svg" alt="Creativille" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=bamboo&amp;line=rr"><img src="img/brand-room-reform.webp" alt="Room Reform" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=bamboo&amp;line=bmb">BMB Home</a></li>
     <li><a href="catalog.html?category=fresco&amp;brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84">Ортограф</a></li>
   </ul>
 </section>
@@ -693,6 +701,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <div class="row">
 <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
 <a class="showroom-address" href="#directions">г. о. Красногорск, Новорижское шоссе, 27-й километр, с1</a>
+<a href="tel:+79194566977">+7 (919) 456-69-77</a>
 <div><a href="mailto:lili.mulahanova@yandex.ru">lili.mulahanova@yandex.ru</a></div>
 </div>
 <div class="bot"><span>© 2026 Panorama Decor</span><span><a href="catalog.html">Каталог</a> · <a href="#delivery">Доставка и оплата</a></span></div>

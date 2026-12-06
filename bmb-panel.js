@@ -15,7 +15,7 @@ function renderPanel(item) {
     article.hidden = !item.sku;
     document.getElementById('panel-code').textContent = item.sku ? ' / ' + item.sku : '';
     document.getElementById('panel-price').textContent = item.availability || item.retailPrice ||
-        (item.showReferencePrices && item.supplierPrice ? 'Ориентир ' + item.supplierPrice : 'Стоимость по запросу');
+        (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
     if (isWallpaperProduct) {
         const categoryLink = document.getElementById('panel-category');
         categoryLink.href = 'catalog.html?' + new URLSearchParams({category: 'wallpaper', view: 'products', brand: item.brand, collection: item.collectionId});

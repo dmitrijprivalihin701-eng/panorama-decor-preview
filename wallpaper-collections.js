@@ -13,7 +13,7 @@ function configureWallpaperCollections(showCollections) {
     const count = document.getElementById('wallpaper-collection-count');
     const groups = new Map();
     const imported = new Map();
-    const covers = new Map();
+    const covers = new Map([['Bernardo Bartalucci', 'img/wallpaper-cover-bartalucci.webp']]);
     const fallbackCovers = [
         'int_chinoiserie.jpg', 'int_pink_bedroom.jpg', 'int_blue_hall.jpg',
         'int_flowers.jpg', 'int_blue_wall.jpg', 'int_pink_living.jpg',
