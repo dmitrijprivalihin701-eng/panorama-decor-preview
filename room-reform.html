@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Room Reform — Panorama Decor</title>
@@ -9,10 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=panel-installation">
-<script src="shop.js?v=product-editorial" defer></script>
-<script src="room-reform-data.js" defer></script>
-<script src="room-reform.js?v=panel-installation" defer></script>
+<link rel="stylesheet" href="fresco.css?v=rr-decor-thumbnails">
+<script src="shop.js?v=rr-panel-options" defer></script>
+<script src="room-reform-data.js?v=rr-prices" defer></script>
+<script src="panel-profiles.js" defer></script>
+<script src="room-reform.js?v=shared-panel-profiles" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 </head>
 <body class="catalog-page shop-page product-page">
@@ -38,44 +38,84 @@
       <div class="fresco-copy">
         <div class="product-identification"><span class="product-type">Бамбуковые панели</span><span class="shop-kicker">Room Reform</span></div>
         <h1 id="series-title"></h1>
-        <p class="fresco-price">Стоимость по запросу</p>
-        <div class="shop-product-actions">
-          <button id="series-add" class="shop-button shop-button-primary" type="button">В корзину</button>
-          <a id="series-request" class="shop-button">Запросить подбор</a>
-        </div>
-        <p class="shop-status" id="series-cart-status" role="status" hidden></p>
+        <p id="series-sku" class="shop-kicker" hidden></p>
+        <div class="product-description" id="series-description"></div>
+        <form id="series-configurator" class="product-configurator" aria-labelledby="series-options-title">
+          <h2 id="series-options-title">Параметры панели</h2>
+          <div id="series-decor-field" hidden>
+            <span id="series-decor-label">Декор</span>
+            <details class="rr-decor-picker">
+              <summary aria-labelledby="series-decor-label series-decor-value">
+                <img id="series-decor-thumbnail" alt="" hidden>
+                <span id="series-decor-value">Выберите артикул</span>
+              </summary>
+              <div id="series-decor-options" class="rr-decor-options" role="group" aria-label="Артикулы декоров"></div>
+            </details>
+            <p id="series-decor-error" class="shop-status" role="alert" hidden>Выберите артикул, чтобы добавить панель в корзину.</p>
+          </div>
+          <fieldset class="rr-thickness">
+            <legend>Толщина</legend>
+            <div class="rr-option-buttons">
+              <label><input type="radio" name="thickness" value="5" checked><span class="rr-option-tile"><strong>5 мм</strong><small data-panel-weight></small></span></label>
+              <label><input type="radio" name="thickness" value="8"><span class="rr-option-tile"><strong>8 мм</strong><small data-panel-weight></small></span></label>
+            </div>
+          </fieldset>
+          <dl id="series-variant-specs" class="rr-variant-specs" aria-live="polite"></dl>
+          <section class="rr-volume-prices" aria-labelledby="series-volume-title">
+            <h3 id="series-volume-title">Скидки по объёму</h3>
+            <dl id="series-volume-prices" aria-live="polite">
+              <div><dt><strong>−10%</strong><span>от 300 м²</span></dt><dd id="series-volume-300"></dd></div>
+              <div><dt><strong>−20%</strong><span>от 600 м²</span></dt><dd id="series-volume-600"></dd></div>
+            </dl>
+          </section>
+          <p id="series-price" class="fresco-price rr-selected-price" aria-live="polite">
+            <span id="series-price-amount"></span> <small>/ панель</small>
+          </p>
+          <div class="shop-product-actions">
+            <button type="submit" class="shop-button shop-button-primary">В корзину</button>
+            <a id="series-request" class="shop-button">Запросить подбор</a>
+          </div>
+          <p class="shop-status" id="series-cart-status" role="status" hidden></p>
+        </form>
       </div>
     </div>
     <div class="shop-product-details series-details">
-      <nav class="product-detail-nav" aria-label="Информация о серии">
-        <a href="#series-description-title">Описание</a>
-        <a id="series-samples-link" href="#samples-heading" hidden>Образцы серии</a>
-        <a href="#series-installation">Монтаж</a>
-      </nav>
-      <section class="product-detail-grid" aria-labelledby="series-description-title">
-        <div>
-          <h2 id="series-description-title">Описание</h2>
-          <div class="product-description" id="series-description"></div>
-        </div>
+      <div class="product-detail-nav series-tabs" role="tablist" aria-label="Информация о серии">
+        <button id="series-samples-tab" type="button" role="tab" aria-selected="false" aria-controls="series-samples" hidden>Образцы серии</button>
+        <button id="series-installation-tab" type="button" role="tab" aria-selected="false" aria-controls="series-installation">Монтаж</button>
+      </div>
+      <section id="series-samples" role="tabpanel" aria-labelledby="series-samples-tab" hidden>
+        <h2 id="samples-heading">Образцы серии</h2>
+        <div id="series-sample-cards" class="cards"></div>
+        <template id="series-sample-card">
+          <article class="card">
+            <a class="catalog-card-media"><img alt="" loading="lazy" decoding="async"></a>
+            <div class="card-copy">
+              <h3></h3>
+              <dl class="catalog-card-meta"><div><dt>Серия</dt><dd></dd></div></dl>
+              <div class="catalog-card-actions">
+                <strong class="catalog-card-price"></strong>
+                <a class="catalog-card-more">Подробнее</a>
+              </div>
+            </div>
+          </article>
+        </template>
+      </section>
+      <section id="series-installation" class="panel-installation" role="tabpanel" aria-labelledby="series-installation-tab" hidden>
+        <h2 id="series-installation-title">Монтаж</h2>
+        <p>Room Reform выпускает металлические профили и плинтусы для панелей толщиной 5 и 8 мм. Длина профилей — 3 м. Выберите тип примыкания и сверьте толщину панели перед заказом.</p>
+        <div id="series-profile-gallery" class="rr-profile-gallery"></div>
+        <details class="installation-profiles">
+          <summary>Профили и плинтусы Room Reform</summary>
+          <table class="installation-profile-table">
+            <caption class="catalog-visually-hidden">Артикулы профилей и плинтусов Room Reform</caption>
+            <thead><tr><th scope="col">Тип профиля</th><th scope="col">Для панелей 5 мм</th><th scope="col">Для панелей 8 мм</th></tr></thead>
+            <tbody id="series-profile-codes"></tbody>
+          </table>
+          <p>BR — бронзовый, BL — чёрный.</p>
+        </details>
       </section>
     </div>
-    <section id="series-samples" aria-labelledby="samples-heading" hidden>
-      <h2 id="samples-heading">Образцы серии</h2>
-      <div id="sample-pages" class="rr-samples"></div>
-    </section>
-    <section id="series-installation" class="panel-installation" aria-labelledby="series-installation-title">
-      <h2 id="series-installation-title">Монтаж</h2>
-      <p>Room Reform выпускает металлические профили и плинтусы для панелей толщиной 5 и 8 мм. Длина профилей — 3 м. Выберите тип примыкания и сверьте толщину панели перед заказом.</p>
-      <details class="installation-profiles">
-        <summary>Профили и плинтусы Room Reform</summary>
-        <table class="installation-profile-table">
-          <caption class="catalog-visually-hidden">Артикулы профилей и плинтусов Room Reform</caption>
-          <thead><tr><th scope="col">Тип профиля</th><th scope="col">Для панелей 5 мм</th><th scope="col">Для панелей 8 мм</th></tr></thead>
-          <tbody id="series-profile-codes"></tbody>
-        </table>
-        <p>BR — бронзовый, BL — чёрный.</p>
-      </details>
-    </section>
   </section>
   <p id="series-missing" hidden>Серия не найдена. <a href="catalog.html?category=bamboo&amp;line=rr">Вернуться к сериям</a>.</p>
   <noscript>Включите JavaScript, чтобы посмотреть фото и образцы серии.</noscript>

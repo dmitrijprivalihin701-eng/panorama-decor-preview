@@ -86,7 +86,7 @@ function setupCartPreview(triggers) {
             title.href = item.href;
             title.textContent = item.title;
             const detail = document.createElement('small');
-            detail.textContent = [item.sku, item.color, item.quantity + ' шт.'].filter(Boolean).join(' · ');
+            detail.textContent = [item.sku, item.color, item.priceLabel && item.texture, item.priceLabel, item.quantity + ' шт.'].filter(Boolean).join(' · ');
             copy.append(title, detail);
             row.append(media, copy);
             return row;

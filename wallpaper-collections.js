@@ -13,7 +13,17 @@ function configureWallpaperCollections(showCollections) {
     const count = document.getElementById('wallpaper-collection-count');
     const groups = new Map();
     const imported = new Map();
-    const covers = new Map([['Bernardo Bartalucci', 'img/wallpaper-cover-bartalucci.webp']]);
+    const covers = new Map([
+        ['Bernardo Bartalucci', 'bernardo-bartalucci'],
+        ['Alessandro Allori', 'alessandro-allori'],
+        ['Andrea Rossi', 'andrea-rossi'],
+        ['Bruno Zoff', 'bruno-zoff'],
+        ['Marburg', 'marburg'],
+        ['Grandeco', 'grandeco'],
+        ['A.S. Creation', 'as-creation'],
+        ['Erismann', 'erismann'],
+        ['Rasch', 'rasch']
+    ].map(([brand, file]) => [brand, `img/collection-covers/${file}.webp`]));
     const fallbackCovers = [
         'int_chinoiserie.jpg', 'int_pink_bedroom.jpg', 'int_blue_hall.jpg',
         'int_flowers.jpg', 'int_blue_wall.jpg', 'int_pink_living.jpg',

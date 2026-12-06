@@ -5,7 +5,7 @@ const cartStatus = document.getElementById('cart-status');
 const cartNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 
 function cartSize(item) {
-    return item.width && item.height ? item.width + ' × ' + item.height + ' см' : item.size;
+    return item.size || (item.width && item.height ? item.width + ' × ' + item.height + ' см' : '');
 }
 
 function changeCartQuantity(key, difference) {
@@ -65,7 +65,7 @@ function cartRow(item) {
     }
     const facts = document.createElement('dl');
     facts.className = 'cart-facts';
-    for (const [label, value] of [['Размер', cartSize(item)], ['Тип', item.kind], ['Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')]]) {
+    for (const [label, value] of [['Размер', cartSize(item)], ['Тип', item.kind], [item.priceLabel ? 'Параметры' : 'Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')], ['Цена', item.priceLabel]]) {
         if (!value) continue;
         const fact = document.createElement('div');
         const term = document.createElement('dt');

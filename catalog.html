@@ -1,23 +1,22 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Каталог — Panorama Decor</title>
 <link rel="stylesheet" href="catalog.css?v=readable-brand-names">
 <script src="fresco-data.js?v=ortograf-labels" defer></script>
 <script src="fresco-info.js?v=ortograf-import" defer></script>
-<script src="bmb-data.js" defer></script>
 <script src="room-reform-data.js" defer></script>
+<script src="standart-data.js?v=panel-price" defer></script>
 <script src="catalog-textures.js?v=ortograf-import" defer></script>
 <script src="wallpaper-collections-data.js" defer></script>
 <script src="wallpaper-product-data.js" defer></script>
-<script src="wallpaper-collections.js?v=brand-cover-photo" defer></script>
+<script src="wallpaper-collections.js?v=generated-brand-covers" defer></script>
 <script src="panno-facets.js" defer></script>
 <script src="shop.js?v=cart-preview" defer></script>
 <script src="catalog-request.js" defer></script>
-<script src="catalog.js?v=clean-price" defer></script>
+<script src="catalog.js?v=standart-cover" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
@@ -56,6 +55,11 @@
       </div>
     </div>
     <div class="catalog-results">
+        <nav id="panel-collections" class="categories category-list wallpaper-navigation" aria-label="Коллекции бамбуковых панелей" hidden>
+          <a href="?category=bamboo">Все коллекции</a>
+          <a href="?category=bamboo&amp;line=rr">Room Reform</a>
+          <a href="?category=bamboo&amp;line=standart">Standart · ДЗСП</a>
+        </nav>
         <nav id="wallpaper-navigation" class="categories category-list wallpaper-navigation" aria-label="Разделы каталога обоев" hidden>
           <a href="?category=wallpaper&amp;view=products">Карточки товаров</a>
           <a href="?category=wallpaper&amp;view=collections">Коллекции по брендам</a>
@@ -75,10 +79,6 @@
         <section id="fresco-brands" aria-label="Бренды фресок" hidden>
           <div class="catalog-brand-grid" id="fresco-brand-cards"></div>
         </section>
-        <nav id="panel-collections" class="categories panel-lines" aria-label="Коллекции бамбуковых панелей" hidden>
-          <a href="?category=bamboo&amp;line=rr">Room Reform</a>
-          <a href="?category=bamboo&amp;line=bmb">BMB Home</a>
-        </nav>
         <div class="catalog-search" id="catalog-search-panel" role="search" hidden>
           <label class="catalog-visually-hidden" for="search">Поиск по каталогу</label>
           <input id="search" type="search">

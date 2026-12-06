@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Стеновая панель — Panorama Decor</title>
@@ -9,10 +8,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=panel-installation">
+<link rel="stylesheet" href="fresco.css?v=standart-specs">
 <script src="shop.js?v=product-editorial" defer></script>
 <script src="bmb-data.js" defer></script>
-<script src="bmb-panel.js?v=clean-price" defer></script>
+<script src="standart-data.js?v=panel-price" defer></script>
+<script src="panel-profiles.js" defer></script>
+<script src="bmb-panel.js?v=standart-specs" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 </head>
 <body class="catalog-page shop-page product-page">
@@ -38,7 +39,21 @@
       <div class="product-identification"><span class="product-type" id="panel-type"></span><span class="shop-kicker" id="panel-brand"></span></div>
       <h1 id="panel-title"></h1>
       <p class="shop-kicker product-article" id="panel-article" hidden></p>
-      <p class="fresco-price" id="panel-price"></p>
+      <div id="standart-panel-options" class="standart-panel-options" hidden>
+        <label>Размер панели
+          <select id="standart-length">
+            <option value="3000">3 000 × 1 100 мм</option>
+            <option value="3300">3 300 × 1 100 мм</option>
+          </select>
+        </label>
+        <label>Толщина
+          <select id="standart-thickness">
+            <option value="5">5 мм</option>
+            <option value="8">8 мм</option>
+          </select>
+        </label>
+      </div>
+      <p class="fresco-price" id="panel-price" aria-live="polite"></p>
       <div class="shop-product-actions">
         <button id="panel-add" type="button" class="shop-button shop-button-primary">В корзину</button>
         <a id="panel-request" class="shop-button">Запросить расчёт</a>
@@ -47,8 +62,8 @@
     </div>
     <div class="shop-product-details">
       <nav class="product-detail-nav" aria-label="Информация о товаре">
-        <a href="#panel-description-title">Описание</a>
-        <a href="#panel-details-title">Характеристики</a>
+        <a class="panel-description-link" href="#panel-description-title">Описание</a>
+        <a class="panel-specs-link" href="#panel-details-title">Характеристики</a>
         <a id="panel-installation-link" href="#panel-installation" hidden>Монтаж</a>
       </nav>
       <div class="product-detail-grid">
@@ -59,6 +74,7 @@
         <section aria-labelledby="panel-details-title">
           <h2 id="panel-details-title">Характеристики</h2>
           <dl id="panel-specs" class="shop-specs"></dl>
+          <p id="panel-source-line" hidden><a id="panel-source" target="_blank" rel="noopener">Карточка поставщика</a></p>
         </section>
       </div>
       <section id="panel-installation" class="panel-installation" aria-labelledby="panel-installation-title" hidden>
@@ -68,6 +84,11 @@
           <summary>Алюминиевые профили BMB Home</summary>
           <ul id="panel-mounting-profiles" class="installation-profile-list"></ul>
         </details>
+      </section>
+      <section id="standart-installation" class="panel-installation" aria-labelledby="standart-installation-title" hidden>
+        <h2 id="standart-installation-title">Монтаж</h2>
+        <p>Примеры оформления стыков, углов, краёв и подсветки. Размер профиля подбирают по толщине панели и форме примыкания.</p>
+        <div id="standart-profile-gallery" class="rr-profile-gallery"></div>
       </section>
     </div>
   </section>

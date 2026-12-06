@@ -48,8 +48,7 @@ body:not(.home-preview) .home-content {
   letter-spacing: .07em;
   text-transform: uppercase;
 }
-.home-preview .hero-menu-toggle,
-.home-preview .hero-search-toggle { width: 36px; height: 36px; flex-basis: 36px; background: transparent; border: 0; color: var(--ink) !important; }
+.home-preview .hero-menu-toggle { width: 36px; height: 36px; flex-basis: 36px; background: transparent; border: 0; color: var(--ink) !important; }
 .home-preview .hero-menu,
 .home-preview .hero-submenu,
 .home-preview .hero-search { border-radius: 0; background: var(--card); border-color: var(--line); }

@@ -96,10 +96,11 @@ a{color:var(--ink)}
 @media (max-width:760px){.m-show{min-height:0;padding:clamp(155px,36vw,248px) 12px 12px;border-radius:22px}}
 
 .m-brands h2,.m-directions h2 {text-align:center;margin-bottom:26px}
-.m-brand-list {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--line);margin:0;padding:0;list-style:none}
+.m-brand-list {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);margin:0;padding:0;list-style:none}
 .m-brand-list li + li {border-left:1px solid var(--line)}
 .m-brand-list a {display:grid;place-items:center;min-height:88px;padding:12px 10px;text-align:center;font:600 clamp(17px,2.4vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
 .m-brand-list img {display:block;width:min(100%,150px);height:46px;object-fit:contain}
+.m-brand-list .brand-ortograf {mix-blend-mode:multiply}
 .m-brand-list a:hover,.m-brand-list a:focus-visible {background:var(--card);color:var(--wine)}
 .m-directions-map {position:relative;background:var(--bg2)}
 .m-directions-map iframe {display:block;width:100%;height:clamp(420px,34vw,540px);border:0}
@@ -203,24 +204,23 @@ a{color:var(--ink)}
 .room-hero .wordmark-decor::before,.room-hero .wordmark-decor::after {display:none}
 .hero-header-nav,.hero-header-actions,.hero-main-nav {display:flex;align-items:center;gap:clamp(7px,1.3vw,24px);min-width:0}
 .hero-header-nav {grid-column:1;grid-row:1}
-.hero-main-nav {flex-wrap:wrap}
-.hero-header-actions {grid-column:3;grid-row:1;justify-self:end}
+.hero-main-nav {flex-wrap:nowrap}
+.hero-header-actions {grid-column:3;grid-row:1;justify-self:end;gap:clamp(7px,.8vw,15px)}
 .hero-main-nav > a,.hero-header-actions > a,.hero-catalog-toggle,.hero-menu-toggle,.hero-search-toggle {
   border:0;background:transparent;color:#30231d!important;cursor:pointer;
 }
 .hero-main-nav > a,.hero-header-actions > a,.hero-catalog-toggle {padding:8px 0;font:500 clamp(12px,1vw,17px)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.hero-header-actions > .hero-contact-phone {font-size:clamp(12px,.95vw,16px);letter-spacing:.02em}
-@media (max-width:1180px) {.hero-header-actions > .hero-section-link {display:none}}
+.hero-header-actions > .hero-contact-phone {padding:8px 9px;border:1px solid #6b1f3366;color:var(--wine)!important;font:700 clamp(12px,1.05vw,16px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:0}
 @media (max-width:760px) {
  .hero-header-actions > .hero-contact-phone {display:none}
 }
-.hero-menu-toggle,.hero-search-toggle {
+.hero-menu-toggle {
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
   flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:50%;
 }
 .hero-menu-toggle span {display:block;width:17px;border-top:1px solid currentColor}
-.hero-search-toggle span {position:relative;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;margin:0 3px 3px 0}
-.hero-search-toggle span::after {content:"";position:absolute;left:10px;top:11px;width:6px;border-top:1px solid;transform:rotate(45deg);transform-origin:left}
+.hero-search-toggle {display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:36px;padding:4px 0;font:600 clamp(12px,1.1vw,16px)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.03em;white-space:nowrap}
+.hero-search-toggle svg {display:block;flex:none;width:19px;height:19px}
 .hero-main-nav > a:hover,.hero-header-actions > a:hover,.hero-catalog-toggle:hover,.hero-menu-toggle:hover,.hero-search-toggle:hover,
 .hero-catalog-toggle[aria-expanded="true"],.hero-menu-toggle[aria-expanded="true"],.hero-search-toggle[aria-expanded="true"] {color:var(--wine)!important}
 .hero-menu,.hero-search {
@@ -260,7 +260,7 @@ a{color:var(--ink)}
   .hero-category-toggle::after {transform:rotate(135deg)}
   .hero-category-toggle[aria-expanded="true"]::after {transform:rotate(-45deg)}
 }
-.hero-menu .hero-compact-link,.hero-menu .hero-menu-cart {display:none}
+.hero-menu .hero-compact-link,.hero-menu .hero-mobile-link,.hero-menu .hero-menu-cart {display:none}
 .hero-menu .hero-catalog-all {margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
 .hero-search {right:clamp(16px,3vw,40px);width:min(370px,calc(100% - 32px));display:flex;gap:8px}
 .hero-search[hidden] {display:none}
@@ -269,8 +269,11 @@ a{color:var(--ink)}
 .room-hero header a:focus-visible,.hero-catalog-toggle:focus-visible,.hero-menu-toggle:focus-visible,.hero-search-toggle:focus-visible {outline:2px solid var(--wine);outline-offset:3px}
 .room-hero header .hero-menu a:focus-visible {outline-color:var(--wine);outline-offset:-2px}
 @media (max-width:1099px) {
-  .hero-main-nav > a,.hero-header-actions > .hero-section-link {display:none}
   .hero-menu .hero-compact-link {display:block}
+}
+@media (max-width:880px) {
+  .hero-header-actions > .hero-cart {display:none}
+  .hero-menu .hero-menu-cart {display:block}
 }
 #catalog,.m-cat,#directions {scroll-margin-top:22px}
 @media (max-width:760px) {
@@ -279,10 +282,10 @@ a{color:var(--ink)}
  .room-hero .hdr-over .wordmark {justify-self:center;font-size:clamp(17px,5.6vw,24px)}
  .hero-header-nav {gap:5px}
  .hero-catalog-toggle {font-size:11px;letter-spacing:.025em}
- .hero-menu-toggle,.hero-search-toggle {flex-basis:32px;width:32px;height:36px}
+ .hero-menu-toggle {flex-basis:32px;width:32px;height:36px}
  .hero-header-actions {gap:0}
- .hero-cart {display:none}
- .hero-menu .hero-menu-cart {display:block}
+ .hero-main-nav > a {display:none}
+ .hero-menu .hero-mobile-link {display:block}
  .room-photo {aspect-ratio:1.27}
  .room-scene::after {background:radial-gradient(ellipse 79% 37% at 50% 47%,#faf0e2f5 0%,#f8ead9d9 48%,transparent 100%)}
  .room-zones {grid-template-columns:24% 52% 24%}
@@ -414,7 +417,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 }
 </style>
 <link rel="stylesheet" href="wordmark.css">
-<link rel="stylesheet" href="home-preview.css">
+<link rel="stylesheet" href="home-preview.css?v=search-label">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <script src="shop.js?v=cart-preview" defer></script>
 </head>
@@ -462,31 +465,28 @@ a.service-tile {color:#fff7ec;text-decoration:none}
             <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-bamboo">Бамбуковые панели</button>
             <div class="hero-submenu" id="hero-category-bamboo" hidden>
               <a class="hero-submenu-photo" href="catalog.html?category=bamboo" tabindex="-1" aria-hidden="true"><img src="img/woven.jpg" alt="" loading="lazy" decoding="async"></a>
-              <a href="catalog.html?category=bamboo&amp;line=bmb">BMB Home</a>
               <a href="catalog.html?category=bamboo&amp;line=rr">Room Reform</a>
             </div>
           </div>
             <a class="hero-catalog-all" href="catalog.html">Открыть каталог</a>
           </div>
         </div>
-        <a href="#about">О компании</a>
+        <a href="#services">Услуги</a>
       </nav>
     </div>
     <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
     <div class="hero-header-actions">
       <a class="hero-contact-phone" href="tel:+79194566977">+7 (919) 456-69-77</a>
-      <a class="hero-section-link" href="#services">Услуги</a>
-      <a class="hero-section-link" href="#contacts">Контакты</a>
-      <button id="site-search-toggle" class="hero-search-toggle" type="button" aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="site-search"><span aria-hidden="true"></span></button>
+      <button id="site-search-toggle" class="hero-search-toggle" type="button" aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="site-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.3 4.3"/></svg><span>Поиск</span></button>
       <a class="hero-cart" href="cart.html">Корзина</a>
     </div>
     <nav id="site-menu" class="hero-menu" aria-label="Информация о магазине" hidden>
-      <a href="#about">О нас и шоурум</a>
+      <a href="#about">О компании</a>
       <a href="#brands">Наши бренды</a>
       <a href="#directions">Как добраться</a>
       <a href="#contacts">Контакты</a>
       <a href="tel:+79194566977">+7 (919) 456-69-77</a>
-      <a class="hero-compact-link" href="#services">Подбор и примерка</a>
+      <a class="hero-mobile-link" href="#services">Услуги</a>
       <a class="hero-compact-link" href="#delivery">Доставка и оплата</a>
       <a class="hero-menu-cart" href="cart.html">Корзина</a>
     </nav>
@@ -497,7 +497,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
   </div>
 </header>
 <div class="room-scene">
-  <img class="room-photo" src="img/living-room-hero-smoked-oak.webp" alt="Гостиная с обоями, бамбуковыми панелями и панно на одной стене" fetchpriority="high">
+  <img class="room-photo" src="img/collection-covers/hero-botanical.webp" alt="Гостиная с обоями с магнолиями, тёмными бамбуковыми панелями и панно с журавлями" fetchpriority="high">
   <div class="room-zones">
     <a class="room-zone" href="catalog.html?category=wallpaper"><span>Обои</span></a>
     <a class="room-zone" href="catalog.html?category=bamboo"><span>Бамбуковые панели</span></a>
@@ -522,9 +522,9 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <section id="catalog" class="wrap m-sec">
 <div class="m-head"><div><h2 class="m-h">Каталог</h2></div></div>
 <div class="m-cats">
-<a id="wallpaper" href="catalog.html?category=wallpaper" class="m-cat"><div class="ph"><img class="img" src="img/home-category-wallpaper.webp" alt="Интерьер с обоями с ботаническим рисунком" loading="lazy" decoding="async"></div><div class="t">Обои</div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
+<a id="wallpaper" href="catalog.html?category=wallpaper" class="m-cat"><div class="ph"><img class="img" src="img/collection-covers/home-wallpaper-botanical.webp" alt="Интерьер с обоями с рисунком магнолий" loading="lazy" decoding="async"></div><div class="t">Обои</div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
 <a id="panno" href="wall-art.html" class="m-cat"><div class="ph"><img class="img" src="img/home-category-wall-art.webp" alt="Пейзажная фреска в гостиной" loading="lazy" decoding="async"></div><div class="t">Фрески | Панно</div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
-<a id="bamboo" href="catalog.html?category=bamboo" class="m-cat"><div class="ph"><img class="img" src="img/home-category-bamboo.webp" alt="Бамбуковые панели оттенка дымчатого дуба в интерьере" loading="lazy" decoding="async"></div><div class="t">Бамбуковые панели<span>Коллекции BMB Home и Room Reform</span></div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
+<a id="bamboo" href="catalog.html?category=bamboo" class="m-cat"><div class="ph"><img class="img" src="img/home-category-bamboo.webp" alt="Бамбуковые панели оттенка дымчатого дуба в интерьере" loading="lazy" decoding="async"></div><div class="t">Бамбуковые панели<span>Коллекции Room Reform</span></div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
 </div>
 <div class="custom-art" id="custom-art">
   <div class="custom-art-photo"><img src="img/custom-art-panno.webp" alt="Панно с журавлями в интерьере" loading="lazy" decoding="async"></div>
@@ -655,8 +655,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     <li><a href="catalog.html?category=fresco&amp;brand=Alltowall"><img src="img/brand-alltowall.webp" alt="Alltowall" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=panno&amp;brand=Creativille"><img src="img/brand-creativille.svg" alt="Creativille" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=bamboo&amp;line=rr"><img src="img/brand-room-reform.webp" alt="Room Reform" loading="lazy" decoding="async"></a></li>
-    <li><a href="catalog.html?category=bamboo&amp;line=bmb">BMB Home</a></li>
-    <li><a href="catalog.html?category=fresco&amp;brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84">Ортограф</a></li>
+    <li><a href="catalog.html?category=fresco&amp;brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84"><img class="brand-ortograf" src="img/brand-ortograf.webp" alt="Ортограф" loading="lazy" decoding="async"></a></li>
   </ul>
 </section>
 
