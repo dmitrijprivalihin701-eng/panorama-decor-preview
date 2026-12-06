@@ -172,10 +172,10 @@ a{color:var(--ink)}
 .room-photo {display:block;width:100%;aspect-ratio:2.06;object-fit:cover;object-position:center 65%}
 .room-scene::after {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 33% at 50% 51%,#faf0e2f5 0%,#f8ead9d4 40%,#f8ead950 76%,transparent 100%)}
 .room-zones {position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:31.64% 36.66% 31.7%}
-.room-zone {position:relative;display:grid;place-items:end center;padding:8px 8px clamp(14px,4vw,55px);text-align:center}
+.room-zone {position:relative;display:grid;place-items:start center;padding:clamp(12px,2.4vw,36px) 8px 8px;text-align:center}
 .room-zone + .room-zone {border-left:1px solid #fff5e33b}
 .room-zone::before {content:"";position:absolute;inset:0;background:#261716;opacity:0;transition:opacity .25s}
-.room-zone span {position:relative;color:#fff6eb;background:var(--wine);padding:8px 14px;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s}
+.room-zone span {position:relative;color:#fff6eb;background:var(--wine);padding:8px 14px;opacity:0;transform:translateY(-5px);transition:opacity .2s,transform .2s}
 .room-zones:has(.room-zone:is(:hover,:focus-visible)) .room-zone:not(:is(:hover,:focus-visible))::before {opacity:.26}
 .room-zone:is(:hover,:focus-visible) span {opacity:1;transform:none}
 .room-zone:focus-visible {outline:3px solid #fff8e9;outline-offset:-4px}
