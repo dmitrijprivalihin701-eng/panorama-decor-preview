@@ -1,0 +1,776 @@
+const categories = {
+    wallpaper: {title: 'Обои'},
+    fresco: {title: 'Фрески'},
+    panno: {title: 'Панно'},
+    bamboo: {title: 'Бамбуковые панели'}
+};
+
+const params = new URLSearchParams(location.search);
+const selected = params.get('category');
+const initialQuery = (params.get('q') || '').trim();
+const searchAll = !Object.hasOwn(categories, selected) && Boolean(initialQuery);
+const categoryKey = Object.hasOwn(categories, selected) ? selected : 'wallpaper';
+const category = categories[categoryKey];
+const isBamboo = !searchAll && categoryKey === 'bamboo';
+const isWallArt = categoryKey === 'fresco' || categoryKey === 'panno';
+const isBmb = isBamboo && params.get('line') !== 'rr';
+const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
+    params.get('view') === 'collections';
+const wallpaperCollection = categoryKey === 'wallpaper' && !showWallpaperCollections
+    ? wallpaperProducts.find(item => item.collectionId === params.get('collection') &&
+        (!params.has('brand') || item.brand === params.get('brand')))
+    : null;
+const wallpaperBrand = !searchAll && categoryKey === 'wallpaper' && !showWallpaperCollections
+    ? wallpaperProducts.find(item => item.brand === params.get('brand'))?.brand
+    : '';
+
+function recordsFor(key, panelLine) {
+    if (key === 'fresco' || key === 'panno') {
+        return frescoProducts.filter(item => wallArtCategory(item) === key).map(item => ({
+            ...frescoInfo(item), category: key, href: frescoLink(item)
+        }));
+    }
+    if (key === 'bamboo' && panelLine === 'rr') {
+        return roomReformSeries.map(series => ({
+            ...series, material: 'Бамбуковая основа', texture: series.title, img: roomReformImage(series.cover),
+            category: key, brand: 'Room Reform', href: roomReformLink(series)
+        }));
+    }
+    if (key === 'bamboo') {
+        return bmbProducts.map(item => ({
+            ...item, category: key, href: 'panel.html?' + new URLSearchParams({id: item.id})
+        }));
+    }
+    return [
+        ...wallpaperProducts.map(item => ({
+            ...item, category: key, href: 'wallpaper.html?' + new URLSearchParams({id: item.id})
+        })),
+        ...frescoProducts.filter(item => wallArtCategory(item) === key).map(item => ({...frescoInfo(item), category: key, href: frescoLink(item)}))
+    ];
+}
+
+const categoryRecords = searchAll
+    ? [...Object.keys(categories).flatMap(key => recordsFor(key)), ...recordsFor('bamboo', 'rr')]
+    : recordsFor(categoryKey, params.get('line')).filter(item =>
+        (!wallpaperBrand || item.brand === wallpaperBrand) &&
+        (!wallpaperCollection || item.collectionId === wallpaperCollection.collectionId));
+if (!searchAll && categoryKey === 'wallpaper') {
+    configureWallpaperCollections(showWallpaperCollections);
+}
+const artBrands = new Map();
+if (isWallArt) {
+    for (const item of categoryRecords) {
+        if (!artBrands.has(item.brand)) artBrands.set(item.brand, []);
+        artBrands.get(item.brand).push(item);
+    }
+}
+const artBrand = artBrands.has(params.get('brand')) ? params.get('brand') : '';
+const showBrandIndex = isWallArt && !artBrand && params.get('view') !== 'all';
+const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
+    .map(item => {
+        const [colors = [], themes = []] = item.category === 'panno'
+            ? pannoFacets[item.brand]?.[item.sku] || []
+            : [];
+        return {...item, colors, themes: item.themes || themes, swatches: productTextures(item)};
+    });
+
+const search = document.getElementById('search');
+search.value = initialQuery;
+const filterForm = document.getElementById('catalog-filters');
+const filterFields = document.getElementById('filter-fields');
+const appliedChips = document.getElementById('applied-filters');
+const searchToggle = document.getElementById('catalog-search-toggle');
+const filtersToggle = document.getElementById('catalog-filters-toggle');
+const searchPanel = document.getElementById('catalog-search-panel');
+const inlineSearch = categoryKey === 'wallpaper' && !showWallpaperCollections && !searchAll;
+if (inlineSearch) {
+    searchToggle.replaceWith(searchPanel);
+    searchPanel.classList.add('catalog-search-inline');
+    searchPanel.hidden = false;
+}
+let appliedFilters = {group: [], material: [], texture: [], author: [], color: [], theme: [], brand: [], collection: []};
+let appliedSort = '';
+const cards = document.getElementById('cards');
+const count = document.getElementById('count');
+const sort = document.getElementById('sort');
+const sortInputs = [...sort.querySelectorAll('input')];
+const sortLabel = input => input.nextElementSibling.textContent;
+function updateSortLabel() {
+    sort.querySelector('.filter-value').textContent = sortLabel(sortInputs.find(input => input.checked));
+}
+sort.addEventListener('change', updateSortLabel);
+sort.querySelector('summary').addEventListener('click', () => closeFilters(sort));
+const pagination = document.getElementById('pagination');
+const topics = document.getElementById('catalog-topics');
+const collator = new Intl.Collator('ru', {numeric: true});
+const pageSize = 12;
+const twoColumns = matchMedia('(max-width: 960px)');
+let activeTopic = '';
+let pendingTopic = '';
+
+function createFeature() {
+    let feature;
+    if (categoryKey === 'fresco' && (!artBrand || artBrand === 'Affresco')) {
+        feature = {
+            label: 'Коллекция фресок',
+            title: 'Сады',
+            description: 'Плакучие ивы, цветущие ветви и птицы среди листвы. Выберите сюжет и закажите фреску по размерам вашей стены.',
+            image: frescoDetails['Affresco:ID139729'].photos[0],
+            alt: 'Фреска «Плакучая ива» из коллекции «Сады»',
+            fallback: 'img/int_chinoiserie.jpg',
+            href: '?category=fresco&q=' + encodeURIComponent('Сады'),
+            action: 'Смотреть коллекцию'
+        };
+    } else if (categoryKey === 'panno') {
+        feature = {
+            label: 'Индивидуальный заказ',
+            title: 'Панно по вашему изображению',
+            description: 'Пришлите фото, рисунок или эскиз. Отрисуем сюжет, адаптируем его к пропорциям стены и изготовим панно по вашим размерам.',
+            image: 'img/custom-art-panno.webp',
+            alt: 'Панно с журавлями в интерьере',
+            href: 'index-minimal.html#custom-art',
+            action: 'Обсудить свой сюжет'
+        };
+    } else if (isBamboo && !isBmb) {
+        const series = roomReformSeries.find(item => item.id === 'wood');
+        feature = {
+            label: 'Серия бамбуковых панелей',
+            title: series.title,
+            description: 'Декоры с древесным рисунком. На странице серии можно посмотреть образцы и сравнить оттенки.',
+            image: roomReformImage(series.cover),
+            alt: 'Деревянная серия Room Reform',
+            href: roomReformLink(series),
+            action: 'Смотреть серию'
+        };
+    } else if (isBmb) {
+        const sample = bmbProducts.find(item => item.sku === '212003');
+        feature = {
+            label: 'Коллекция бамбуковых панелей',
+            title: 'Дерево Natural',
+            description: 'Панели с выразительным рисунком древесины. В подборке можно сравнить оттенки и открыть характеристики каждого декора.',
+            image: sample.img,
+            alt: 'Тёмный орех из коллекции «Дерево Natural»',
+            fallback: 'img/living-room-hero.webp',
+            href: '?category=bamboo&q=Natural',
+            action: 'Смотреть коллекцию'
+        };
+    }
+    if (!feature) return null;
+
+    const section = document.createElement('section');
+    section.className = 'catalog-feature';
+    const media = document.createElement('div');
+    media.className = 'catalog-feature-media';
+    const image = document.createElement('img');
+    image.alt = feature.alt;
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    if (feature.fallback) {
+        image.addEventListener('error', () => {
+            image.alt = 'Пример отделки в интерьере';
+            image.src = feature.fallback;
+        }, {once: true});
+    }
+    image.src = feature.image;
+    media.append(image);
+
+    const copy = document.createElement('div');
+    copy.className = 'catalog-feature-copy';
+    const label = document.createElement('small');
+    label.textContent = feature.label;
+    const title = document.createElement('h2');
+    title.textContent = feature.title;
+    const description = document.createElement('p');
+    description.textContent = feature.description;
+    const link = document.createElement('a');
+    link.href = feature.href;
+    link.textContent = feature.action;
+    copy.append(label, title, description, link);
+    section.append(media, copy);
+    return section;
+}
+
+const collectionFeature = searchAll ? null : createFeature();
+
+function positionFeature() {
+    collectionFeature.remove();
+    cards.insertBefore(collectionFeature, cards.children[twoColumns.matches ? 2 : 3] || null);
+}
+
+twoColumns.addEventListener('change', () => {
+    if (collectionFeature?.isConnected) positionFeature();
+});
+
+function renderPagination(totalPages, currentPage) {
+    pagination.hidden = totalPages <= 1;
+    pagination.replaceChildren();
+    if (pagination.hidden) return;
+    const shownPages = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages])]
+        .filter(page => page >= 1 && page <= totalPages).sort((a, b) => a - b);
+    let previous = 0;
+    for (const page of shownPages) {
+        if (previous && page - previous > 1) {
+            const gap = document.createElement('span');
+            gap.textContent = '…';
+            gap.setAttribute('aria-hidden', 'true');
+            pagination.append(gap);
+        }
+        previous = page;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = String(page);
+        button.setAttribute('aria-label', 'Страница ' + page);
+        if (page === currentPage) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => {
+            render(page);
+            count.focus();
+        });
+        pagination.append(button);
+    }
+}
+
+const artBrandTitle = wallArtBrandTitle(artBrand, categoryKey);
+const pageTitle = searchAll ? 'Поиск по каталогу' : artBrandTitle || wallpaperCollection?.collection || wallpaperBrand || category.title;
+document.title = pageTitle + ' — Panorama Decor';
+document.getElementById('category-title').textContent = pageTitle;
+document.getElementById('breadcrumb-category').textContent = artBrand ? ' / ' + category.title + ' / ' + artBrandTitle : ' / ' + pageTitle;
+document.getElementById('catalog-custom-art').hidden = categoryKey !== 'fresco';
+const brandNavigation = document.querySelector('.catalog-fresco-navigation');
+brandNavigation.hidden = !isWallArt || showBrandIndex;
+brandNavigation.setAttribute('aria-label', 'Навигация по брендам');
+document.getElementById('fresco-return').href = '?' + new URLSearchParams({category: categoryKey});
+search.placeholder = (inlineSearch || searchAll || isWallArt) ? 'Название или артикул' : isBmb ? 'Название, артикул или фактура' : isBamboo ? 'Например, имитация шёлка' : 'По названию, материалу или фактуре';
+if (isBamboo) {
+    const collections = document.getElementById('panel-collections');
+    collections.hidden = false;
+    collections.querySelectorAll('a')[isBmb ? 0 : 1].setAttribute('aria-current', 'page');
+}
+for (const [key, entry] of Object.entries(categories)) {
+    const link = document.createElement('a');
+    const categoryParams = new URLSearchParams({category: key});
+    if (initialQuery) categoryParams.set('q', initialQuery);
+    link.href = '?' + categoryParams;
+    link.textContent = entry.title;
+    if (!searchAll && key === categoryKey) link.setAttribute('aria-current', 'page');
+    document.getElementById('categories').append(link);
+}
+
+const brandIndex = document.getElementById('fresco-brands');
+if (showBrandIndex) {
+    const covers = categoryKey === 'panno' ? {
+        'Room Reform': 'img/panno-cover-room-reform.webp',
+        Affresco: 'img/panno-cover-affresco.webp',
+        FACTURA: 'img/panno-cover-factura.webp',
+        Creativille: 'img/panno-cover-creativille.webp'
+    } : {
+        Affresco: 'img/fresco-cover-affresco.webp',
+        Alltowall: 'img/fresco-cover-alltowall.webp',
+        'Ортограф': 'img/fresco-cover-ortograf.webp'
+    };
+    brandIndex.setAttribute('aria-label', categoryKey === 'panno' ? 'Бренды панно' : 'Бренды фресок');
+    const grid = document.getElementById('fresco-brand-cards');
+    grid.classList.add('art-cover-grid');
+    if (categoryKey === 'panno') grid.classList.add('panno-brand-grid');
+    function brandCard(titleText, source, href, actionText, fallback) {
+        const link = document.createElement('a');
+        link.className = 'catalog-brand-card';
+        link.href = href;
+        const media = document.createElement('div');
+        media.className = 'catalog-brand-image';
+        if (source) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', () => {
+                if (fallback && fallback !== source) {
+                    image.addEventListener('error', () => image.remove(), {once: true});
+                    image.src = fallback;
+                } else {
+                    image.remove();
+                }
+            }, {once: true});
+            image.src = source;
+            media.append(image);
+        }
+        const copy = document.createElement('div');
+        copy.className = 'catalog-brand-copy';
+        const title = document.createElement('h2');
+        title.textContent = titleText;
+        const action = document.createElement('span');
+        action.textContent = actionText;
+        copy.append(title, action);
+        link.append(media, copy);
+        return link;
+    }
+    for (const [brand, items] of artBrands) {
+        const fallback = items.find(item => item.img)?.img;
+        grid.append(brandCard(wallArtBrandTitle(brand, categoryKey), covers[brand] || fallback,
+            '?' + new URLSearchParams({category: categoryKey, brand}),
+            items.length.toLocaleString('ru-RU') + ' в каталоге →', fallback));
+    }
+    const all = brandCard(categoryKey === 'panno' ? 'Смотреть все панно' : 'Смотреть все фрески',
+        categoryKey === 'panno' ? 'img/custom-art-panno.webp' : 'img/fresco-cover-all.webp',
+        '?' + new URLSearchParams({category: categoryKey, view: 'all'}), 'Открыть каталог →', 'img/custom-art-panno.webp');
+    all.classList.add('catalog-all-cover');
+    if (categoryKey === 'panno') brandIndex.append(all);
+    else grid.append(all);
+}
+function itemGroup(item) {
+    if (item.category === 'fresco') return item.kind === 'Фактура фрески' ? 'Образцы фактур' : 'Сюжеты фресок';
+    if (item.category === 'panno') return item.kind;
+    if (item.category === 'bamboo') return item.kind === 'Профиль' ? 'Профили' : 'Панели';
+    return '';
+}
+
+function itemTextureNames(item) {
+    return [item.texture, ...item.swatches.map(option => option.name)];
+}
+
+function createFilter(name, title, emptyLabel, values, images) {
+    const options = [...new Set(values.filter(Boolean))];
+    if (!options.length) return;
+    const field = document.createElement('details');
+    field.className = 'filter-field';
+    const summary = document.createElement('summary');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const value = document.createElement('span');
+    value.className = 'filter-value';
+    summary.append(heading, value);
+
+    const panel = document.createElement('div');
+    panel.className = 'filter-options';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', title);
+    const panelTitle = document.createElement('div');
+    panelTitle.className = 'filter-options-title';
+    panelTitle.textContent = title;
+    panelTitle.setAttribute('aria-hidden', 'true');
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'filter-all';
+    all.textContent = emptyLabel;
+    panel.append(panelTitle, all);
+    for (const option of options) {
+        const label = document.createElement('label');
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.name = name;
+        check.value = option;
+        label.append(check);
+        const source = images?.get(option);
+        if (source) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', () => image.remove(), {once: true});
+            image.src = source;
+            label.append(image);
+        }
+        const text = document.createElement('span');
+        text.textContent = option;
+        label.append(text);
+        panel.append(label);
+    }
+
+    function updateSummary() {
+        const selected = [...panel.querySelectorAll('input:checked')].map(input => input.value);
+        value.textContent = selected.length > 1 ? 'Выбрано: ' + selected.length : selected[0] || emptyLabel;
+        all.setAttribute('aria-pressed', String(!selected.length));
+    }
+    panel.addEventListener('change', updateSummary);
+    all.addEventListener('click', () => {
+        for (const input of panel.querySelectorAll('input:checked')) input.checked = false;
+        updateSummary();
+    });
+    updateSummary();
+    summary.addEventListener('click', () => closeFilters(field));
+    field.append(summary, panel);
+    filterFields.append(field);
+    return updateSummary;
+}
+
+function closeFilters(except) {
+    for (const field of filterForm.querySelectorAll('.filter-field[open]')) {
+        if (field !== except) field.open = false;
+    }
+}
+
+const textureImages = new Map();
+for (const item of records) {
+    for (const swatch of item.swatches) {
+        if (swatch.image && !textureImages.has(swatch.name)) textureImages.set(swatch.name, swatch.image);
+    }
+}
+const updateFilterSummaries = [];
+if (inlineSearch) {
+    updateFilterSummaries.push(
+        createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)),
+        createFilter('collection', 'Коллекция', 'Все коллекции', records.map(item => item.collection).filter(Boolean).sort(collator.compare))
+    );
+}
+const authorName = item => item.author || 'Автор не указан';
+if (categoryKey === 'panno') {
+    filterFields.classList.add('panno-filter-fields');
+    updateFilterSummaries.push(
+        createFilter('color', 'Цвет', 'Все цвета', records.flatMap(item => item.colors).sort(collator.compare)),
+        createFilter('author', 'Автор работы', 'Все авторы', records.map(authorName).sort(collator.compare)),
+        createFilter('theme', 'Тематика', 'Все темы', records.flatMap(item => item.themes).sort(collator.compare))
+    );
+}
+if ((isWallArt && !(categoryKey === 'panno' && artBrand)) || isBmb) {
+    updateFilterSummaries.push(createFilter('group', 'Группа', 'Все группы', records.map(itemGroup)));
+}
+if (!isBmb) updateFilterSummaries.push(createFilter('material', 'Материал', 'Все материалы', records.map(item => item.material)));
+const seriesFilter = isBamboo && !isBmb;
+updateFilterSummaries.push(createFilter('texture', seriesFilter ? 'Серия' : 'Фактура',
+    seriesFilter ? 'Все серии' : 'Все фактуры', records.flatMap(itemTextureNames), textureImages));
+
+document.addEventListener('click', event => {
+    if (!event.target.closest('.filter-field')) closeFilters();
+});
+filterForm.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = filterForm.querySelector('.filter-field[open]');
+    if (open) {
+        event.preventDefault();
+        open.open = false;
+        open.querySelector('summary').focus();
+    }
+});
+
+if (categoryKey === 'fresco') {
+    topics.hidden = false;
+    for (const [label, value] of [['Все сюжеты', ''], ['Пейзажи', 'пейзаж'], ['Растения', 'растени'], ['Цветы', 'цветы'], ['Птицы', 'птиц'], ['Абстракция', 'абстракц'], ['Детские', 'детск']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.dataset.topic = value;
+        button.setAttribute('aria-pressed', String(value === activeTopic));
+        topics.append(button);
+    }
+    topics.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        pendingTopic = button.dataset.topic;
+        updateTopicButtons();
+    });
+}
+
+function updateTopicButtons() {
+    for (const button of topics.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.topic === pendingTopic));
+    }
+}
+
+function updateAppliedChips() {
+    const chips = [];
+    function add(label, dismiss) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'applied-chip';
+        chip.setAttribute('aria-label', 'Снять условие: ' + label);
+        const text = document.createElement('span');
+        text.textContent = label;
+        const close = document.createElement('span');
+        close.textContent = '×';
+        close.setAttribute('aria-hidden', 'true');
+        chip.append(text, close);
+        const index = chips.length;
+        chip.addEventListener('click', () => {
+            dismiss();
+            render();
+            (appliedChips.children[index] || appliedChips.lastElementChild || filtersToggle).focus();
+        });
+        chips.push(chip);
+    }
+    if (search.value.trim()) add('Поиск: ' + search.value.trim(), () => { search.value = ''; });
+    for (const [facet, values] of Object.entries(appliedFilters)) {
+        for (const value of values) {
+            add(value, () => {
+                appliedFilters[facet] = appliedFilters[facet].filter(choice => choice !== value);
+                for (const input of filterFields.querySelectorAll('input:checked')) {
+                    if (input.name === facet && input.value === value) input.checked = false;
+                }
+                for (const update of updateFilterSummaries) update?.();
+            });
+        }
+    }
+    if (activeTopic) {
+        const label = [...topics.children].find(button => button.dataset.topic === activeTopic).textContent;
+        add(label, () => {
+            if (pendingTopic === activeTopic) pendingTopic = '';
+            activeTopic = '';
+            updateTopicButtons();
+        });
+    }
+    if (appliedSort) {
+        const label = sortLabel(sortInputs.find(input => input.value === appliedSort));
+        add(label, () => {
+            if (sortInputs.find(input => input.checked).value === appliedSort) sortInputs[0].checked = true;
+            updateSortLabel();
+            appliedSort = '';
+        });
+    }
+    appliedChips.replaceChildren(...chips);
+    appliedChips.hidden = !chips.length;
+}
+
+function addWallpaperPreview(media, item) {
+    const gallery = [...new Set(item.photos?.filter(url => url && url !== item.img) || [])];
+    if (!gallery.length) return;
+    const interior = gallery.find(url => url.includes('/preview_slide_'));
+    const photos = interior ? [interior, ...gallery.filter(url => url !== interior)] : gallery;
+    function loadPreview() {
+        media.removeEventListener('pointerenter', onPointerEnter);
+        media.removeEventListener('focus', loadPreview);
+        const preview = document.createElement('img');
+        preview.className = 'catalog-wall-preview';
+        preview.alt = '';
+        preview.referrerPolicy = 'no-referrer';
+        const sources = photos.values();
+        function tryNextPhoto() {
+            const {value} = sources.next();
+            if (value) preview.src = value;
+        }
+        preview.addEventListener('error', tryNextPhoto);
+        preview.addEventListener('load', () => {
+            preview.removeEventListener('error', tryNextPhoto);
+            media.append(preview);
+        }, {once: true});
+        tryNextPhoto();
+    }
+
+    function onPointerEnter(event) {
+        if (event.pointerType === 'mouse') loadPreview();
+    }
+    media.addEventListener('pointerenter', onPointerEnter);
+    media.addEventListener('focus', loadPreview);
+}
+
+function createCard(item) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const media = document.createElement(item.href ? 'a' : 'div');
+    media.className = 'catalog-card-media';
+    if (item.href) {
+        media.href = item.href;
+        media.setAttribute('aria-label', item.title);
+    }
+    const placeholder = document.createElement('div');
+    placeholder.className = 'card-image-fallback';
+    placeholder.textContent = item.img ? '' : 'Фото пока недоступно';
+    media.append(placeholder);
+    if (item.img) {
+        const image = document.createElement('img');
+        image.alt = item.title;
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', function recoverImage() {
+            if (item.imageBackup && image.src !== new URL(item.imageBackup, location.href).href) {
+                image.src = item.imageBackup;
+                return;
+            }
+            image.removeEventListener('error', recoverImage);
+            image.remove();
+            placeholder.textContent = 'Фото пока недоступно';
+        });
+        image.addEventListener('load', () => placeholder.remove(), {once: true});
+        image.src = item.img;
+        media.prepend(image);
+        if (item.category === 'wallpaper') addWallpaperPreview(media, item);
+    }
+    const meta = document.createElement('dl');
+    meta.className = 'catalog-card-meta';
+    const categoryValue = addCardFact(meta, item.author ? 'Дизайн' : 'Категория');
+    const categoryName = categories[item.category].title;
+    const collection = item.collection || item.kind;
+    categoryValue.textContent = item.author ||
+        (searchAll && collection ? categoryName + ' · ' + collection : collection || categoryName);
+    const texture = addCardFact(meta, 'Фактура');
+    texture.className = 'catalog-card-texture';
+    const swatch = item.swatches.find(option => option.image) || item.swatches[0];
+    if (swatch?.image) {
+        const sample = document.createElement('img');
+        sample.alt = '';
+        sample.loading = 'lazy';
+        sample.referrerPolicy = 'no-referrer';
+        sample.addEventListener('error', () => sample.remove(), {once: true});
+        sample.src = swatch.image;
+        texture.append(sample);
+    }
+    const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || 'Фактура по запросу';
+    texture.append(textureLabel + (item.swatches.length > 1 ? ' +' + (item.swatches.length - 1) : ''));
+    const copy = document.createElement('div');
+    copy.className = 'card-copy';
+    const heading = document.createElement('h3');
+    heading.textContent = item.title;
+    copy.append(heading);
+    if (item.sku) {
+        const code = document.createElement('p');
+        code.className = 'catalog-card-code';
+        code.textContent = item.sku;
+        code.setAttribute('aria-label', 'Артикул ' + item.sku);
+        copy.append(code);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'catalog-card-actions';
+    if (item.availability) {
+        const status = document.createElement('span');
+        status.textContent = item.availability;
+        actions.append(status);
+    } else if (item.category === 'wallpaper' && (item.retailPrice || item.supplierPrice)) {
+        const price = document.createElement('strong');
+        const amount = item.retailPrice || item.supplierPrice;
+        price.textContent = /^от\s/i.test(amount) ? amount : 'от ' + amount;
+        actions.append(price);
+    } else if (item.retailPrice) {
+        const price = document.createElement('strong');
+        price.textContent = item.retailPrice;
+        actions.append(price);
+    } else if (item.category !== 'wallpaper') {
+        if (item.showReferencePrices && item.supplierPrice) {
+            const isOrtograf = item.brand === 'Ортограф';
+            const price = document.createElement(isOrtograf ? 'strong' : 'span');
+            if (isOrtograf) price.className = 'catalog-card-price';
+            price.textContent = isOrtograf ? item.supplierPrice : 'Ориентир ' + item.supplierPrice;
+            actions.append(price);
+        }
+        const request = document.createElement('a');
+        let anchor = '#fresco-request';
+        if (item.samples && item.category === 'bamboo') anchor = '#series-request';
+        else if (item.category === 'bamboo' || item.collectionId) anchor = '#panel-request';
+        request.href = item.href ? item.href + anchor : 'index-minimal.html#form';
+        request.textContent = 'Рассчитать стоимость';
+        actions.append(request);
+    }
+    if (item.href) {
+        const details = document.createElement('a');
+        details.className = 'catalog-card-more';
+        details.href = item.href;
+        details.textContent = 'Подробнее';
+        details.setAttribute('aria-label', 'Подробнее: ' + item.title);
+        actions.append(details);
+    } else {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'catalog-card-more';
+        summary.textContent = 'Подробнее';
+        const note = document.createElement('p');
+        note.textContent = [item.material, item.texture].filter(Boolean).join(' · ');
+        details.append(summary, note);
+        actions.append(details);
+    }
+    copy.append(meta, actions);
+    card.append(media, copy);
+    return card;
+}
+
+function addCardFact(meta, name) {
+    const fact = document.createElement('div');
+    const label = document.createElement('dt');
+    label.textContent = name;
+    const value = document.createElement('dd');
+    fact.append(label, value);
+    meta.append(fact);
+    return value;
+}
+
+function normalize(value) {
+    return value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+}
+
+function render(page = 1) {
+    const query = normalize(search.value.trim());
+    const browsingBrands = showBrandIndex && !query && !activeTopic &&
+        !Object.values(appliedFilters).some(values => values.length) && !appliedSort;
+    brandIndex.hidden = !browsingBrands;
+    if (categoryKey === 'panno') filtersToggle.hidden = browsingBrands;
+    cards.hidden = browsingBrands;
+    count.hidden = browsingBrands;
+    if (browsingBrands) {
+        updateAppliedChips();
+        renderPagination(0, 1);
+        return;
+    }
+    const matches = records.filter(item => {
+        const group = itemGroup(item);
+        if (item.brand === 'Ортограф' && item.kind === 'Фактура фрески' &&
+            !appliedFilters.group.includes(group)) return false;
+        const subjects = [item.title, item.collection, ...(item.tags || []), ...item.themes];
+        const textureNames = itemTextureNames(item);
+        const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...item.colors, ...textureNames, categories[item.category].title];
+        return (!appliedFilters.group.length || appliedFilters.group.includes(group)) &&
+            (!appliedFilters.brand.length || appliedFilters.brand.includes(item.brand)) &&
+            (!appliedFilters.collection.length || appliedFilters.collection.includes(item.collection)) &&
+            (!appliedFilters.material.length || appliedFilters.material.includes(item.material)) &&
+            (!appliedFilters.author.length || appliedFilters.author.includes(authorName(item))) &&
+            (!appliedFilters.color.length || appliedFilters.color.some(color => item.colors.includes(color))) &&
+            (!appliedFilters.theme.length || appliedFilters.theme.some(theme => item.themes.includes(theme))) &&
+            (!appliedFilters.texture.length || appliedFilters.texture.some(name => textureNames.includes(name))) &&
+            (!activeTopic || subjects.some(value => value && normalize(value).includes(activeTopic))) &&
+            (!query || searchable.some(value => value && normalize(value).includes(query)));
+    });
+    updateAppliedChips();
+    count.classList.toggle('catalog-visually-hidden', Boolean(matches.length));
+    count.textContent = matches.length ? 'Найдено: ' + matches.length : 'Ничего не найдено. Измените запрос или сбросьте фильтры.';
+    if (appliedSort) {
+        matches.sort((a, b) => appliedSort === 'asc'
+            ? collator.compare(a.title, b.title)
+            : collator.compare(b.title, a.title));
+    }
+    const start = (page - 1) * pageSize;
+    cards.replaceChildren(...matches.slice(start, start + pageSize).map(createCard));
+    if (collectionFeature && page === 1 && !query && !activeTopic &&
+        !Object.values(appliedFilters).some(values => values.length) && !appliedSort &&
+        cards.childElementCount > (twoColumns.matches ? 2 : 3)) {
+        positionFeature();
+    }
+    renderPagination(Math.ceil(matches.length / pageSize), page);
+}
+
+search.addEventListener('input', () => render());
+function showCatalogPanel(panel) {
+    searchPanel.hidden = !inlineSearch && panel !== searchPanel;
+    filterForm.hidden = panel !== filterForm;
+    searchToggle.setAttribute('aria-expanded', String(!searchPanel.hidden));
+    filtersToggle.setAttribute('aria-expanded', String(!filterForm.hidden));
+    if (filterForm.hidden) closeFilters();
+}
+searchToggle.addEventListener('click', () => {
+    showCatalogPanel(searchPanel.hidden ? searchPanel : null);
+    if (!searchPanel.hidden) search.focus();
+});
+filtersToggle.addEventListener('click', () => showCatalogPanel(filterForm.hidden ? filterForm : null));
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const toggle = !filterForm.hidden ? filtersToggle : !inlineSearch && !searchPanel.hidden ? searchToggle : null;
+    if (toggle) {
+        showCatalogPanel(null);
+        toggle.focus();
+    }
+});
+function applyFilters() {
+    const data = new FormData(filterForm);
+    appliedFilters = Object.fromEntries(Object.keys(appliedFilters).map(name => [name, data.getAll(name)]));
+    appliedSort = data.get('sort') || '';
+    activeTopic = pendingTopic;
+    showCatalogPanel(null);
+    render();
+    filtersToggle.focus();
+}
+filterForm.addEventListener('submit', event => {
+    event.preventDefault();
+    applyFilters();
+});
+document.getElementById('clear').addEventListener('click', () => {
+    filterForm.reset();
+    updateSortLabel();
+    for (const update of updateFilterSummaries) update?.();
+    pendingTopic = '';
+    updateTopicButtons();
+    applyFilters();
+});
+render();

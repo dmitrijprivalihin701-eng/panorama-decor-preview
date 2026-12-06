@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Корзина — Panorama Decor</title>
+<link rel="stylesheet" href="catalog.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="cart.css">
+<script src="shop.js" defer></script>
+<script src="cart.js?v=panno-colors" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
+<link rel="stylesheet" href="wordmark.css">
+</head>
+<body class="catalog-page shop-page cart-page">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
+    <nav aria-label="Главное меню">
+      <a href="catalog.html">Каталог</a>
+      <a href="index-minimal.html#services">Подбор и примерка</a>
+      <a href="index-minimal.html#about">Шоурум</a>
+    </nav>
+    <div class="catalog-header-actions">
+      <a href="index-minimal.html#delivery">Доставка и оплата</a>
+      <a class="header-cart" href="cart.html" aria-current="page">Корзина <span class="shop-cart-count" hidden></span></a>
+    </div>
+  </div>
+</header>
+<main class="wrap cart-main">
+  <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / Корзина</div>
+  <h1>Корзина</h1>
+  <div class="cart-layout">
+    <div>
+      <div id="cart-items"></div>
+      <div id="cart-empty" class="cart-empty">
+        <p>В корзине пока нет товаров.</p>
+        <a class="shop-button" href="catalog.html">Перейти в каталог</a>
+      </div>
+      <details class="cart-information">
+        <summary>Доставка и оплата</summary>
+        <p><a href="index-minimal.html#delivery">Условия доставки и оплаты</a></p>
+      </details>
+      <details class="cart-information">
+        <summary>Что входит в запрос</summary>
+        <p>Дизайнер получит список товаров, количество, выбранные фактуры и размеры, если вы их указали.</p>
+      </details>
+    </div>
+    <aside class="cart-summary" aria-labelledby="cart-summary-title">
+      <h2 id="cart-summary-title">Ваш заказ</h2>
+      <dl>
+        <div><dt>Количество</dt><dd id="cart-quantity">0</dd></div>
+        <div id="cart-area-row" hidden><dt>Площадь полотен</dt><dd id="cart-area"></dd></div>
+        <div class="cart-total"><dt>Итого</dt><dd>По запросу</dd></div>
+      </dl>
+      <div class="cart-summary-actions">
+        <a class="shop-button shop-button-primary" id="cart-quote" hidden>Запросить расчёт</a>
+        <a class="shop-button" href="catalog.html">Продолжить покупки</a>
+      </div>
+      <p class="shop-status" id="cart-quote-note" hidden>Запрос расчёта открывается в почтовом приложении.</p>
+      <p class="shop-status" id="cart-status" role="status" hidden></p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

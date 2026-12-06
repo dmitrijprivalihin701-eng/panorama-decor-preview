@@ -1,0 +1,13 @@
+.shop-page {min-height:100vh;font-family:var(--catalog-serif);font-size:17px}
+.shop-page h1,.shop-page h2,.shop-page h3 {font-family:var(--catalog-serif)}
+.shop-page h2 {font-size:clamp(23px,2.1vw,32px);letter-spacing:.13em;text-transform:uppercase}
+.shop-kicker {margin:0 0 8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.shop-page .header-cart {display:inline-flex;align-items:center;gap:6px}
+.shop-cart-count {display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:20px;background:var(--wine);color:#fff7ec;font:11px/1 system-ui,sans-serif}
+.shop-cart-count[hidden] {display:none}
+.shop-button,.shop-page .panel-request {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid var(--wine);border-radius:0;background:transparent;color:var(--wine);font:500 15px/1.2 var(--catalog-serif);letter-spacing:.13em;text-align:center;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.shop-button-primary,.shop-page .panel-request {background:var(--wine);color:#fff7ec}
+.shop-button:hover,.shop-page .panel-request:hover {background:#532032;color:#fff7ec}
+.shop-button[hidden] {display:none}
+.shop-status {margin:10px 0 0;font-size:15px}
+.shop-status[hidden] {display:none}

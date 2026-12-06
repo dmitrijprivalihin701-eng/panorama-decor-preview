@@ -1,0 +1,38 @@
+.wordmark {
+  display:inline-grid;
+  justify-items:center;
+  gap:.23em;
+  color:#30231d;
+  font:400 34px/1 "Cormorant Garamond",Georgia,serif;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.wordmark-name {letter-spacing:.14em;margin-right:-.14em}
+.wordmark-decor {
+  display:flex;
+  align-items:center;
+  gap:1em;
+  color:#6b1f33;
+  font-size:.4em;
+  letter-spacing:.3em;
+}
+.wordmark-decor::before,.wordmark-decor::after {
+  content:"";
+  width:1.15em;
+  border-top:1px solid currentColor;
+}
+.hdr-over .wordmark {flex:0 0 auto}
+.hdr-over .wordmark-name {color:#fff6e8}
+.hdr-over .wordmark-decor {color:var(--wordmark-accent,#ffd0ca)}
+.m-foot .row .wordmark {display:inline-grid;justify-self:start;gap:.23em;font-size:24px}
+.m-cta .wordmark-panel {
+  display:grid;
+  place-items:center;
+  min-height:180px;
+  padding:20px 8px;
+  background:#f3e9dc;
+}
+.wordmark-panel .wordmark {font-size:clamp(23px,3vw,36px)}
+@media(max-width:760px) {
+  .hdr-over .wordmark,.header-inner .wordmark {font-size:24px}
+}

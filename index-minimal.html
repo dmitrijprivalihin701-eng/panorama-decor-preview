@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panorama Decor — минимализм</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE6DA url(img/linen.jpg) repeat;background-size:512px;color:#2E2222;font-family:Manrope,system-ui,sans-serif}
+a{color:#2E2222;text-decoration:none}a:hover{color:#6B1F33}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.h2{font:500 44px/1.05 'Cormorant Garamond',serif;margin:0}
+.kick{font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:#6B1F33;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;background:#2E2222;color:#fff;font:600 12px Manrope,sans-serif;letter-spacing:0.12em;text-transform:uppercase;border:1px solid #2E2222;cursor:pointer}
+.btn:hover{background:#6B1F33;border-color:#6B1F33;color:#fff}
+.btn-o{background:transparent;color:#2E2222}
+.img{display:block;width:100%;height:100%;object-fit:cover}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #D9CBBE;background:#fff;font:500 14px Manrope,sans-serif;cursor:pointer;color:#2E2222}
+.sec{padding-top:96px}
+input{font:500 16px Manrope,sans-serif;height:48px;border:1px solid #D9CBBE;padding:0 14px;width:100%;box-sizing:border-box;background:#fff;color:#2E2222}
+label{font-size:12px;color:#6E5F5A;display:block;margin-bottom:6px}
+details{border-bottom:1px solid #D9CBBE;padding:20px 0}summary{cursor:pointer;font-weight:600;font-size:16px}
+@media (max-width: 760px){.m-hide{display:none!important}.m-burger{display:flex!important}.hdr{padding:0 8px 0 18px!important;min-height:60px!important;flex-wrap:nowrap!important;gap:4px!important}.logo{font-size:20px!important;letter-spacing:.08em!important;white-space:nowrap}.hdr-r{flex:0 0 auto!important}.wrap{padding-left:20px;padding-right:20px}.sec{padding-top:64px}.h2{font-size:34px}
+.hero{height:680px!important;grid-template-rows:680px!important;grid-template-columns:1fr!important}.hero-2,.hero-3,.hero-line{display:none!important}.hero-t{left:20px!important;right:20px!important;bottom:150px!important}.hero-t h1{font-size:64px!important}.hero-t p{margin-top:14px!important;font-size:11px!important}.hero-cta{left:0!important;gap:14px!important}.hero-cta p{padding:0 20px!important;font-size:13px!important}.hero-cta a{min-height:68px!important;font-size:19px!important}.cat{grid-column:span 6!important;height:190px!important}.cat-w{grid-column:span 12!important}}
+.hdr-over a,.hdr-over .m-burger{color:#EFE5DA!important}.hdr-over a:hover{color:#fff}
+.hdr-over .logo{color:#F5ECE1!important;text-shadow:0 1px 12px rgba(30,20,20,.35)}
+
+/* ===== Вариант 4 «Минимализм»: ровный светло-бежевый фон из логотипа, бордовые кнопки-таблетки,
+   фото фресок и обоев как есть — контрастом на светлом ===== */
+:root{--bg:#F4EEE6;--bg2:#ECE3D7;--card:#FAF6F0;--ink:#3A2A26;--mute:#86766C;--line:#DDD0C1;--wine:#6B1F33;--wine2:#82283F}
+body{background:var(--bg)!important;color:var(--ink)}
+a{color:var(--ink)}
+.m-sec{padding-top:120px}
+.m-cap{font:500 11px/1 Manrope,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.m-h{font:500 clamp(30px,3.3vw,46px)/1.12 'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--ink)}
+.m-p{margin:0;font-size:15px;line-height:1.8;color:var(--mute)}
+.m-btn{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--wine);color:#F5ECE1!important;border:0;cursor:pointer;font:500 13px Manrope,sans-serif;letter-spacing:.06em;transition:background .25s,transform .25s;box-sizing:border-box}
+.m-btn:after{content:"⟶";font-size:16px}
+.m-btn:hover{background:var(--wine2);transform:translateX(2px)}
+.m-btn.ghost{background:transparent;color:var(--ink)!important;border:1px solid var(--ink)}
+.m-btn.ghost:hover{background:var(--ink);color:var(--bg)!important}
+.m-link{font:500 12px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)!important;border-bottom:1px solid currentColor;padding-bottom:4px}
+.m-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:64px;align-items:start}
+.m-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.m-head .m-h{margin-top:14px}
+/* каталог: ряд скруглённых карточек */
+.m-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.m-cat{display:block;color:var(--ink)!important}
+.m-cat .ph{height:400px;border-radius:20px;overflow:hidden}
+.m-cat .ph img{transition:transform 1s cubic-bezier(.2,.7,.2,1)}.m-cat:hover .ph img{transform:scale(1.05)}
+.m-cat .t{margin-top:16px;font:500 12px/1.6 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.m-cat .t span{display:block;color:var(--mute);letter-spacing:.08em;text-transform:none;font-weight:400;font-size:13px}
+.m-cat .t:after{content:"";display:block;width:22px;height:1px;background:var(--ink);margin-top:12px;transition:width .4s}
+.m-cat:hover .t:after{width:44px;background:var(--wine)}
+.m-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.m-pills a{min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);transition:.2s}
+.m-pills a:hover{border-color:var(--wine);color:var(--wine)}
+.m-pills span{align-self:center;font-size:13px;color:var(--mute);margin-right:6px}
+/* хиты */
+.m-arr{display:flex;align-items:center;gap:8px}
+.m-arr button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:16px;transition:.2s}
+.m-arr button:hover{border-color:var(--wine);background:var(--wine);color:#F5ECE1}
+.m-hits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.m-hit{display:block;color:var(--ink)!important}
+.m-hit .ph{aspect-ratio:4/5;border-radius:20px;overflow:hidden;position:relative}
+.m-hit .ph img{transition:transform 1s cubic-bezier(.2,.7,.2,1)}.m-hit:hover .ph img{transform:scale(1.05)}
+.m-hit .ph span{position:absolute;left:12px;top:12px;background:rgba(250,246,240,.92);border-radius:999px;padding:6px 12px;font:600 10px Manrope,sans-serif;letter-spacing:.16em}
+.m-hit .t{font:500 21px/1.2 'Cormorant Garamond',serif;margin:16px 0 6px}
+.m-hit .p{font-size:14px;color:var(--mute)}
+/* Калькулятор размера полотна */
+.m-calc{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,48px)}
+.m-calc .m-p{margin-top:10px;color:var(--ink)}
+.m-calc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);margin-top:24px}
+.m-wall-sketch{display:block;width:100%;max-width:520px;justify-self:center}
+.m-wall-sketch text{fill:var(--wine);font:600 16px Manrope,sans-serif}
+.m-calc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.m-calc label{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--ink)}
+.m-calc :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;color:var(--ink);font:inherit}
+.m-calc input{font:500 26px 'Cormorant Garamond',serif}
+.m-calc :is(input,select):focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.m-calc-fields + .m-calc-fields,.m-calc-margins{margin-top:12px}
+.m-calc-margins[hidden],.m-calc-error[hidden]{display:none}
+.m-calc-error{margin:8px 0 0;color:var(--wine);font-size:13px}
+.m-calc-result{margin:16px 0;padding:12px 16px;border-radius:10px;background:var(--bg2);font-size:13px}
+.m-calc-result output{display:block;color:var(--wine);font:600 clamp(28px,3.8vw,42px)/1.1 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.m-calc .m-btn{height:auto;justify-content:center;text-align:center;padding:10px 18px}
+@media (max-width:760px){.m-calc-grid{grid-template-columns:1fr;gap:16px}}
+/* Шоурум: панорамный кадр со светлой карточкой поверх */
+.m-show{position:relative;isolation:isolate;box-sizing:border-box;display:grid;align-items:end;justify-items:start;min-height:clamp(420px,40vw,540px);padding:clamp(18px,3vw,40px);background:var(--bg2);border-radius:28px;overflow:hidden}
+.m-show-media{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.m-show-copy{box-sizing:border-box;width:min(100%,390px);display:grid;justify-items:start;gap:12px;padding:clamp(18px,2.4vw,30px);background:var(--card);border-radius:18px}
+.m-show-copy .m-h{font-size:clamp(28px,3vw,42px)}
+.m-show-copy .m-p{color:var(--ink);font-size:14px;line-height:1.55}
+.m-show-copy .m-btn{height:auto;padding:10px 18px}
+@media (max-width:760px){.m-show{min-height:0;padding:clamp(155px,36vw,248px) 12px 12px;border-radius:22px}}
+
+.m-brands h2,.m-directions h2 {text-align:center;margin-bottom:26px}
+.m-brand-list {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--line);margin:0;padding:0;list-style:none}
+.m-brand-list li + li {border-left:1px solid var(--line)}
+.m-brand-list a {display:grid;place-items:center;min-height:88px;padding:12px 6px;text-align:center;font:500 clamp(17px,2.4vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.m-brand-list a:hover,.m-brand-list a:focus-visible {background:var(--card);color:var(--wine)}
+.m-directions-map {position:relative;background:var(--bg2)}
+.m-directions-map iframe {display:block;width:100%;height:clamp(420px,34vw,540px);border:0}
+.m-directions-card {position:absolute;inset:auto auto 50% max(24px,calc((100% - 1160px)/2));transform:translateY(50%);width:min(300px,35%);display:grid;justify-items:start;gap:14px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 10px 32px rgb(48 35 29 / 14%)}
+.m-directions-card h3 {margin:0;color:var(--ink);font:500 30px/1.05 'Cormorant Garamond',Georgia,serif}
+.m-directions-card address {margin:0;color:var(--ink);font:normal 14px/1.55 Manrope,sans-serif}
+.m-directions-card .m-btn {height:auto;padding:10px 18px}
+.m-foot .showroom-address {line-height:1.5}
+.m-foot .showroom-address:hover {color:var(--wine)}
+@media (max-width:850px) {
+  .m-brand-list {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .m-brand-list li:nth-child(n+4) {border-top:1px solid var(--line)}
+  .m-brand-list li:nth-child(4) {border-left:0}
+}
+@media (max-width:760px) {
+  .m-directions-map {display:grid;gap:16px;background:none}
+  .m-directions-map iframe {height:340px}
+  .m-directions-card {position:static;transform:none;width:auto;margin-inline:16px;padding:18px;box-shadow:none}
+}
+.m-addr{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;line-height:1.5;padding-top:8px;border-top:1px solid var(--line)}
+.m-addr dt{color:var(--mute)}.m-addr dd{margin:0}
+/* шаги */
+.m-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.m-steps>div{border-top:1px solid var(--line);padding-top:22px}
+.m-steps .n{font:500 13px Manrope,sans-serif;color:var(--wine);letter-spacing:.1em}
+.m-steps .t{font:500 24px/1.2 'Cormorant Garamond',serif;margin:14px 0 8px}
+.m-steps .d{font-size:14px;line-height:1.65;color:var(--mute)}
+/* отзывы */
+.m-revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.m-rev{background:var(--card);border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.m-rev .s{color:var(--wine);letter-spacing:4px;font-size:12px}
+.m-rev blockquote{margin:0;font:italic 400 21px/1.4 'Cormorant Garamond',serif;flex:1}
+.m-rev .w{font-size:13px;color:var(--mute)}.m-rev .w b{color:var(--ink);font-weight:600}
+/* вопросы */
+.m-faq{max-width:860px;margin:0 auto}
+.m-faq details{border:0;border-bottom:1px solid var(--line);padding:0}
+.m-faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;cursor:pointer;font:500 22px/1.3 'Cormorant Garamond',serif}
+.m-faq summary::-webkit-details-marker{display:none}
+.m-faq summary:after{content:"+";flex:0 0 32px;height:32px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:300 18px Manrope,sans-serif;color:var(--wine);transition:transform .3s}
+.m-faq details[open] summary:after{transform:rotate(45deg)}
+.m-faq details p{margin:0 0 24px;font-size:15px;line-height:1.75;color:var(--mute);max-width:700px}
+/* заявка: песочная полоса, как финальный блок в референсе */
+.m-cta{background:var(--bg2);border-radius:28px;padding:64px 56px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;align-items:center}
+.designer-portrait{width:min(100%,260px);aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--card)}
+.designer-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+#email-request{margin-top:clamp(20px,2.4vw,36px)}
+.m-cta form{display:flex;flex-direction:column;gap:22px}
+.m-cta .row{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end}
+.m-cta label{font-size:12px;color:var(--mute);margin-bottom:4px}
+.m-cta input{background:var(--card);border:1px solid var(--line);border-radius:999px;height:50px;padding:0 20px;font-size:15px}
+.m-cta input:focus{outline:none;border-color:var(--wine)}
+.m-cta .fine{font-size:11px;color:var(--mute)}.m-cta .fine a{text-decoration:underline}
+/* подвал: строка контактов с иконками */
+.m-foot{margin-top:120px;border-top:1px solid var(--line);padding:36px 0 28px;font-size:13px;color:var(--mute)}
+.m-foot .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.m-foot .row>*{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.m-foot svg{flex:0 0 18px;color:var(--wine)}
+.m-foot .logo-f{font:500 24px/1 'Cormorant Garamond',serif;letter-spacing:.14em}
+.m-foot .logo-f span{font-style:italic;letter-spacing:.02em;color:var(--wine)}
+.m-foot .bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;font-size:12px}
+.m-foot .bot a{color:var(--mute)}.m-foot .bot a:hover{color:var(--wine)}
+@media (max-width:1000px){.m-intro,.m-cta{grid-template-columns:1fr;gap:36px}.m-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.m-hits{grid-template-columns:repeat(2,minmax(0,1fr))}.m-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.m-revs{grid-template-columns:1fr}.m-foot .row{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.m-sec{padding-top:80px}
+.m-cats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:0 20px;scrollbar-width:none}.m-cats::-webkit-scrollbar{display:none}.m-cat{flex:0 0 62%;scroll-snap-align:start}.m-cat .ph{height:320px}
+.m-hits{gap:22px 12px}.m-hit .t{font-size:18px}
+.m-cta{padding:32px 20px;border-radius:22px}
+.m-steps{grid-template-columns:1fr}.m-cta .row{grid-template-columns:1fr}.designer-portrait{width:min(100%,180px)}.m-foot .row{grid-template-columns:1fr}}
+
+.room-hero {--room-header-height:84px;position:relative;background:#f4eee6;color:#30231d}
+.room-scene {position:relative;isolation:isolate}
+.room-photo {display:block;width:100%;aspect-ratio:2.06;object-fit:cover;object-position:center 65%}
+.room-scene::after {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 33% at 50% 51%,#faf0e2f5 0%,#f8ead9d4 40%,#f8ead950 76%,transparent 100%)}
+.room-zones {position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:31.64% 36.66% 31.7%}
+.room-zone {position:relative;display:grid;place-items:end center;padding:8px 8px clamp(14px,4vw,55px);text-align:center}
+.room-zone + .room-zone {border-left:1px solid #fff5e33b}
+.room-zone::before {content:"";position:absolute;inset:0;background:#261716;opacity:0;transition:opacity .25s}
+.room-zone span {position:relative;color:#fff6eb;background:var(--wine);padding:8px 14px;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s}
+.room-zones:has(.room-zone:is(:hover,:focus-visible)) .room-zone:not(:is(:hover,:focus-visible))::before {opacity:.26}
+.room-zone:is(:hover,:focus-visible) span {opacity:1;transform:none}
+.room-zone:focus-visible {outline:3px solid #fff8e9;outline-offset:-4px}
+.room-copy {position:absolute;z-index:2;top:51%;left:0;right:0;transform:translateY(-50%);display:grid;justify-items:center;gap:clamp(8px,1vw,16px);padding-inline:16px;text-align:center;pointer-events:none}
+.room-copy h1 {font:400 clamp(34px,4.35vw,90px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.13em;text-transform:uppercase}
+.room-copy a {pointer-events:auto}
+.room-types {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:clamp(8px,1.15vw,18px)}
+.room-types a {display:inline-flex;align-items:center;min-height:26px;font:600 clamp(10px,1vw,17px)/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.13em;text-transform:uppercase}
+.room-types a + a::before {content:"";width:3px;height:3px;margin-right:clamp(8px,1.15vw,18px);color:var(--wine);background:currentColor;border-radius:50%}
+.room-types a:hover {color:var(--wine);text-decoration:underline;text-underline-offset:4px}
+.room-copy .room-cta {display:inline-flex;align-items:center;justify-content:center;gap:clamp(12px,1.7vw,26px);min-height:clamp(42px,3.35vw,58px);padding:0 clamp(23px,3.5vw,58px);background:var(--wine);color:#fff7ec;font:500 clamp(12px,1.1vw,18px)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.17em;text-transform:uppercase}
+.room-copy .room-cta:hover {background:#532032}
+.room-copy a:focus-visible {outline:2px solid var(--wine);outline-offset:3px}
+.room-hero .hdr-over {
+  position:relative;z-index:5;padding:0 clamp(16px,3vw,60px) clamp(6px,1.2vw,18px);
+}
+.room-hero .hdr {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+  gap:12px;min-height:clamp(60px,6.45vw,110px);padding:0 clamp(6px,2vw,40px);border-bottom:1px solid #9e8d81;
+}
+.room-hero .hdr-over .wordmark {grid-column:2;grid-row:1;font-size:clamp(28px,3.1vw,55px)}
+.room-hero .hdr-over .wordmark-name {color:#30231d}
+.room-hero .hdr-over .wordmark-decor {color:var(--wine);letter-spacing:.34em}
+.room-hero .wordmark-decor::before,.room-hero .wordmark-decor::after {display:none}
+.hero-header-nav,.hero-header-actions,.hero-main-nav {display:flex;align-items:center;gap:clamp(7px,1.3vw,24px);min-width:0}
+.hero-header-nav {grid-column:1;grid-row:1}
+.hero-main-nav {flex-wrap:wrap}
+.hero-header-actions {grid-column:3;grid-row:1;justify-self:end}
+.hero-main-nav > a,.hero-header-actions > a,.hero-catalog-toggle,.hero-menu-toggle,.hero-search-toggle {
+  border:0;background:transparent;color:#30231d!important;cursor:pointer;
+}
+.hero-main-nav > a,.hero-header-actions > a,.hero-catalog-toggle {padding:8px 0;font:500 clamp(12px,1vw,17px)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.hero-menu-toggle,.hero-search-toggle {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:50%;
+}
+.hero-menu-toggle span {display:block;width:17px;border-top:1px solid currentColor}
+.hero-search-toggle span {position:relative;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;margin:0 3px 3px 0}
+.hero-search-toggle span::after {content:"";position:absolute;left:10px;top:11px;width:6px;border-top:1px solid;transform:rotate(45deg);transform-origin:left}
+.hero-main-nav > a:hover,.hero-header-actions > a:hover,.hero-catalog-toggle:hover,.hero-menu-toggle:hover,.hero-search-toggle:hover,
+.hero-catalog-toggle[aria-expanded="true"],.hero-menu-toggle[aria-expanded="true"],.hero-search-toggle[aria-expanded="true"] {color:var(--wine)!important}
+.hero-menu,.hero-search {
+  position:absolute;top:calc(100% + 10px);padding:8px;
+  border:1px solid #ffd0ca72;border-radius:14px;background:#392925;box-shadow:0 12px 30px #21151455;
+}
+.hero-menu {
+  left:clamp(16px,3vw,40px);width:min(268px,calc(100% - 32px));color:var(--ink);
+}
+.hero-menu,.hero-submenu {background:var(--bg);border-color:var(--line)}
+.hero-menu[hidden] {display:none}
+@media (min-width:761px) {
+  .hero-catalog {position:relative}
+  .hero-catalog-menu {left:0;width:268px}
+  .hero-catalog-menu::before {content:"";position:absolute;inset:-11px 0 auto;height:11px}
+}
+.room-hero header .hero-menu a {color:var(--ink)!important}
+.hero-menu a,.hero-category-toggle {display:block;padding:11px 13px;border-radius:8px;font-size:15px}
+.hero-menu a:hover,.hero-category-toggle:hover,.hero-category-toggle[aria-expanded="true"] {background:var(--bg2)}
+.hero-category-toggle {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;
+}
+.hero-category-toggle::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);margin-right:3px}
+.hero-category-toggle[aria-expanded="true"] {color:var(--wine)}
+.hero-category-toggle:focus-visible {outline:2px solid var(--wine);outline-offset:-2px}
+.hero-submenu {
+  position:absolute;top:-1px;left:100%;width:240px;padding:8px;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #21151455;
+}
+.hero-menu .hero-submenu-photo {padding:0;margin-bottom:4px;overflow:hidden}
+.hero-submenu-photo img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+@media (max-width:620px), (hover:none) {
+  .hero-menu {box-sizing:border-box;max-height:calc(100dvh - var(--room-header-height) - 24px);overflow:auto}
+  .hero-submenu {position:static;width:auto;margin-bottom:4px;border:0;box-shadow:none;background:var(--card)}
+  .hero-submenu-photo img {aspect-ratio:2/1}
+  .hero-category-toggle::after {transform:rotate(135deg)}
+  .hero-category-toggle[aria-expanded="true"]::after {transform:rotate(-45deg)}
+}
+.hero-menu .hero-compact-link,.hero-menu .hero-menu-cart {display:none}
+.hero-menu .hero-catalog-all {margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+.hero-search {right:clamp(16px,3vw,40px);width:min(370px,calc(100% - 32px));display:flex;gap:8px}
+.hero-search[hidden] {display:none}
+.hero-search input {min-width:0;flex:1;padding:8px 10px;background:#fff7ec;color:#30231d;border:1px solid #ffd0ca;border-radius:8px;font:inherit}
+.hero-search button {padding:8px 14px;border:0;border-radius:8px;background:#6b1f33;color:#fff7ec;font:inherit;cursor:pointer}
+.room-hero header a:focus-visible,.hero-catalog-toggle:focus-visible,.hero-menu-toggle:focus-visible,.hero-search-toggle:focus-visible {outline:2px solid var(--wine);outline-offset:3px}
+.room-hero header .hero-menu a:focus-visible {outline-color:var(--wine);outline-offset:-2px}
+@media (max-width:1099px) {
+  .hero-main-nav > a,.hero-header-actions > .hero-section-link {display:none}
+  .hero-menu .hero-compact-link {display:block}
+}
+#catalog,.m-cat,#directions {scroll-margin-top:22px}
+@media (max-width:760px) {
+ .room-hero {--room-header-height:60px}
+ .room-hero .hdr {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-height:60px!important;gap:5px!important;padding:0!important}
+ .room-hero .hdr-over .wordmark {justify-self:center;font-size:clamp(17px,5.6vw,24px)}
+ .hero-header-nav {gap:5px}
+ .hero-catalog-toggle {font-size:11px;letter-spacing:.025em}
+ .hero-menu-toggle,.hero-search-toggle {flex-basis:32px;width:32px;height:36px}
+ .hero-header-actions {gap:0}
+ .hero-cart {display:none}
+ .hero-menu .hero-menu-cart {display:block}
+ .room-photo {aspect-ratio:1.27}
+ .room-scene::after {background:radial-gradient(ellipse 79% 37% at 50% 47%,#faf0e2f5 0%,#f8ead9d9 48%,transparent 100%)}
+ .room-zones {grid-template-columns:24% 52% 24%}
+ .room-copy {top:47%;gap:8px}
+ .room-copy h1 {font-size:clamp(23px,7vw,50px);letter-spacing:.085em}
+ .room-types {column-gap:6px}
+ .room-types a {letter-spacing:.06em}
+ .room-types a + a::before {margin-right:6px}
+}
+@media (hover:none), (max-width:760px) {
+ .room-zone span {font-size:12px;line-height:1.25;padding:6px 8px}
+}
+@media (prefers-reduced-motion:reduce) {.room-zone::before,.room-zone span {transition:none}}
+.service-mosaic {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+  margin:0 0 24px;
+}
+.service-tile {
+  position:relative;
+  display:flex;
+  align-items:end;
+  isolation:isolate;
+  min-height:clamp(240px,27vw,342px);
+  grid-column:span 2;
+  overflow:hidden;
+  border-radius:16px;
+  background:#382824;
+  color:#fff7ec;
+}
+.service-tile:first-child,.service-tile:last-child {grid-column:span 3}
+.service-tile img,.service-tile::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.service-tile img {object-fit:cover;z-index:-2}
+a.service-tile {color:#fff7ec;text-decoration:none}
+.service-tile:focus-visible {outline:2px solid #6b1f33;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .service-tile {transition:transform .24s ease, box-shadow .24s ease}
+  .service-tile:hover {transform:scale(1.018);z-index:1;box-shadow:0 8px 22px #30231d30}
+}
+.service-tile::after {
+  content:"";
+  background:linear-gradient(180deg,transparent 30%,rgba(34,22,19,.94) 100%);
+  z-index:-1;
+}
+.service-caption {padding:clamp(16px,2.3vw,28px);max-width:44ch}
+.service-caption h3 {margin:0 0 6px;font:500 clamp(26px,3vw,38px)/1.05 "Cormorant Garamond",Georgia,serif}
+.service-caption p {margin:0;font-size:14px;line-height:1.5}
+@media(max-width:600px) {
+  .service-mosaic {grid-template-columns:minmax(0,1fr);gap:10px}
+  .service-tile,.service-tile:first-child,.service-tile:last-child {grid-column:auto;min-height:240px}
+  .service-tile:nth-child(even) {min-height:210px}
+}
+
+
+.service-invitation {display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.service-invitation p {margin:0;max-width:48ch}
+.service-invitation strong {color:#30231d}
+.service-dialog {
+  width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;
+  padding:clamp(20px,4vw,36px);border:1px solid #d5c2b0;border-radius:20px;
+  background:#fbf6ed;color:#30231d;box-shadow:0 18px 70px #20130f55;
+}
+.service-dialog::backdrop {background:#24171399}
+.service-dialog h2 {padding-right:34px;font-size:clamp(27px,4vw,38px)}
+.service-dialog p,.service-dialog ul {font-size:15px;line-height:1.55}
+.service-dialog ul {padding-left:22px;margin-bottom:22px}
+.service-dialog li+li {margin-top:5px}
+.service-close {position:absolute;top:10px;right:10px}
+.service-close button,#service-back {border:1px solid #d5c2b0;background:transparent;color:inherit;cursor:pointer}
+.service-close button {width:38px;height:38px;border-radius:50%;font-size:24px}
+#service-request {display:grid;gap:12px;margin-top:18px}
+#service-request[hidden],#service-request [hidden] {display:none}
+#service-request label {display:grid;gap:4px;margin:0;color:#30231d;font-size:14px}
+#service-request input,#service-request select,#service-request textarea {
+  width:100%;padding:10px 12px;border:1px solid #d5c2b0;border-radius:7px;
+  background:#fffaf4;color:inherit;font:inherit;box-sizing:border-box;
+}
+.service-optional,#service-send-note {color:#62534b}
+#service-send-note {margin:0;font-size:13px}
+.service-request-actions {display:flex;flex-wrap:wrap;gap:10px}
+#service-back {padding:8px 18px;border-radius:999px;font:inherit}
+.service-picks {margin:0;padding:0;border:0;min-width:0}
+.service-picks legend {margin-bottom:6px;font-size:15px;font-weight:600}
+.service-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#service-request .service-options label {
+  display:flex;align-items:center;gap:8px;padding:8px 36px 8px 8px;min-height:44px;border:1px solid #d5c2b0;border-radius:8px;cursor:pointer;
+}
+#service-request .service-options label:has(input:checked) {background:#f4e3e3;border-color:#946071}
+#service-request .service-options input {
+  flex:0 0 16px;width:16px;height:16px;margin:0;padding:0;accent-color:#6b1f33;
+}
+.service-option {position:relative}
+.service-info {
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:26px;height:26px;padding:0;
+  border:1px solid #946071;border-radius:50%;background:#fffaf4;color:#6b1f33;
+  font:700 14px/1 Georgia,serif;cursor:pointer;
+}
+.service-info:focus-visible {outline:2px solid #6b1f33;outline-offset:2px}
+.service-hint {
+  display:none;position:absolute;inset:calc(100% + 5px) 0 auto;z-index:2;
+  padding:9px 11px;background:#392925;color:#fff7ec;border-radius:8px;
+  font-size:13px;line-height:1.4;box-shadow:0 6px 16px #21151430;pointer-events:none;
+}
+.service-info[aria-expanded="true"] + .service-hint {display:block}
+@media(hover:hover) {.service-option:hover > .service-hint {display:block}}
+#service-choice-error {margin:6px 0 0;color:#6b1f33;font-size:13px}
+@media(max-width:390px){.service-options {grid-template-columns:1fr}}
+
+.custom-art {
+  display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);
+  margin-top:30px;border:1px solid #d5c1b1;border-radius:16px;
+  overflow:hidden;background:#f9f2e7;
+}
+.custom-art-photo {position:relative;min-height:230px}
+.custom-art-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.custom-art-copy {align-self:center;padding:clamp(20px,3vw,34px)}
+.custom-art h3 {margin:0 0 10px;font:500 clamp(28px,3.8vw,48px)/1.05 "Cormorant Garamond",Georgia,serif}
+.custom-art .m-p {margin:0 0 18px;max-width:65ch}
+@media (max-width:640px) {
+  .custom-art {grid-template-columns:minmax(0,1fr)}
+  .custom-art-photo {min-height:0;aspect-ratio:16/9}
+}
+</style>
+<link rel="stylesheet" href="wordmark.css">
+<link rel="stylesheet" href="home-preview.css">
+<link rel="stylesheet" href="mini-cart.css?v=cart-preview">
+<script src="shop.js?v=cart-preview" defer></script>
+</head>
+<body>
+<div>
+<section class="room-hero" aria-label="Декор для стен">
+<header class="hdr-over">
+  <div class="hdr">
+    <div class="hero-header-nav">
+      <button id="site-menu-toggle" class="hero-menu-toggle" type="button" aria-label="Меню сайта" aria-expanded="false" aria-controls="site-menu">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+      <nav class="hero-main-nav" aria-label="Основное меню">
+        <div class="hero-catalog">
+          <button id="site-catalog-toggle" class="hero-catalog-toggle" type="button" aria-expanded="false" aria-controls="site-catalog-menu">Каталог</button>
+          <div id="site-catalog-menu" class="hero-menu hero-catalog-menu" role="group" aria-label="Категории каталога" hidden>
+          <div class="hero-category">
+            <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-wallpaper">Обои</button>
+            <div class="hero-submenu" id="hero-category-wallpaper" hidden>
+              <a class="hero-submenu-photo" href="catalog.html?category=wallpaper" tabindex="-1" aria-hidden="true"><img src="img/floral.jpg" alt="" loading="lazy" decoding="async"></a>
+              <a href="catalog.html?category=wallpaper">Все обои</a>
+              <a href="catalog.html?category=wallpaper&amp;q=%D1%80%D0%B0%D1%81%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%BC">Растительный рисунок</a>
+              <a href="catalog.html?category=wallpaper&amp;q=%D0%B3%D0%B5%D0%BE%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%BC">Геометрический рисунок</a>
+            </div>
+          </div>
+          <div class="hero-category">
+            <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-fresco">Фрески</button>
+            <div class="hero-submenu" id="hero-category-fresco" hidden>
+              <a class="hero-submenu-photo" href="catalog.html?category=fresco" tabindex="-1" aria-hidden="true"><img src="img/int_crane_v.jpg" alt="" loading="lazy" decoding="async"></a>
+              <a href="catalog.html?category=fresco">Все фрески</a>
+              <a href="catalog.html?category=fresco&amp;q=%D0%BF%D0%B5%D0%B9%D0%B7%D0%B0%D0%B6">Пейзажи</a>
+              <a href="catalog.html?category=fresco&amp;q=%D1%86%D0%B2%D0%B5%D1%82%D1%8B">Цветы</a>
+              <a href="catalog.html?category=fresco&amp;q=%D0%BF%D1%82%D0%B8%D1%86%D1%8B">Птицы</a>
+            </div>
+          </div>
+          <div class="hero-category">
+            <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-panno">Панно</button>
+            <div class="hero-submenu" id="hero-category-panno" hidden>
+              <a class="hero-submenu-photo" href="catalog.html?category=panno" tabindex="-1" aria-hidden="true"><img src="img/int_panno_v.jpg" alt="" loading="lazy" decoding="async"></a>
+              <a href="catalog.html?category=panno">Все панно</a>
+              <a href="#custom-art">По вашему изображению</a>
+            </div>
+          </div>
+          <div class="hero-category">
+            <button class="hero-category-toggle" type="button" aria-expanded="false" aria-controls="hero-category-bamboo">Бамбуковые панели</button>
+            <div class="hero-submenu" id="hero-category-bamboo" hidden>
+              <a class="hero-submenu-photo" href="catalog.html?category=bamboo" tabindex="-1" aria-hidden="true"><img src="img/woven.jpg" alt="" loading="lazy" decoding="async"></a>
+              <a href="catalog.html?category=bamboo">BMB Home</a>
+              <a href="catalog.html?category=bamboo&amp;line=rr">Room Reform</a>
+            </div>
+          </div>
+            <a class="hero-catalog-all" href="catalog.html">Открыть каталог</a>
+          </div>
+        </div>
+        <a href="#about">О компании</a>
+      </nav>
+    </div>
+    <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
+    <div class="hero-header-actions">
+      <a class="hero-section-link" href="#services">Услуги</a>
+      <a class="hero-section-link" href="#contacts">Контакты</a>
+      <button id="site-search-toggle" class="hero-search-toggle" type="button" aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="site-search"><span aria-hidden="true"></span></button>
+      <a class="hero-cart" href="cart.html">Корзина</a>
+    </div>
+    <nav id="site-menu" class="hero-menu" aria-label="Информация о магазине" hidden>
+      <a href="#about">О нас и шоурум</a>
+      <a href="#brands">Наши бренды</a>
+      <a href="#directions">Как добраться</a>
+      <a href="#contacts">Контакты</a>
+      <a class="hero-compact-link" href="#services">Подбор и примерка</a>
+      <a class="hero-compact-link" href="#delivery">Доставка и оплата</a>
+      <a class="hero-menu-cart" href="cart.html">Корзина</a>
+    </nav>
+    <form id="site-search" class="hero-search" role="search" action="catalog.html" hidden>
+      <input id="hero-search-query" name="q" type="search" aria-label="Название или артикул" placeholder="Название или артикул" maxlength="120" required>
+      <button type="submit">Найти</button>
+    </form>
+  </div>
+</header>
+<div class="room-scene">
+  <img class="room-photo" src="img/living-room-hero.webp" alt="Гостиная с обоями, бамбуковыми панелями и панно на одной стене" fetchpriority="high">
+  <div class="room-zones">
+    <a class="room-zone" href="catalog.html?category=wallpaper"><span>Обои</span></a>
+    <a class="room-zone" href="catalog.html?category=bamboo"><span>Бамбуковые панели</span></a>
+    <a class="room-zone" href="catalog.html?category=panno"><span>Панно</span></a>
+  </div>
+  <div class="room-copy">
+    <h1>Декор для стен</h1>
+    <nav class="room-types" aria-label="Разделы каталога">
+      <a href="catalog.html?category=wallpaper">Обои</a>
+      <a href="catalog.html?category=fresco">Фрески</a>
+      <a href="catalog.html?category=panno">Панно</a>
+      <a href="catalog.html?category=bamboo">Бамбуковые панели</a>
+    </nav>
+    <a class="room-cta" href="catalog.html">Смотреть каталог <span aria-hidden="true">⟶</span></a>
+  </div>
+</div>
+</section>
+
+
+<div class="home-content">
+<!-- 1. Каталог -->
+<section id="catalog" class="wrap m-sec">
+<div class="m-head"><div><h2 class="m-h">Каталог</h2></div></div>
+<div class="m-cats">
+<a id="wallpaper" href="catalog.html?category=wallpaper" class="m-cat"><div class="ph"><img class="img" src="img/floral.jpg" alt="Обои с цветочным рисунком"></div><div class="t">Обои</div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
+<a id="panno" href="wall-art.html" class="m-cat"><div class="ph"><img class="img" src="img/int_crane_v.jpg" alt="Фреска с журавлём"></div><div class="t">Фрески | Панно</div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
+<a id="bamboo" href="catalog.html?category=bamboo" class="m-cat"><div class="ph"><img class="img" src="img/woven.jpg" alt=""></div><div class="t">Бамбуковые панели<span>Коллекции BMB Home и Room Reform</span></div><span class="category-action" aria-hidden="true">В каталог <span>⟶</span></span></a>
+</div>
+<div class="custom-art" id="custom-art">
+  <div class="custom-art-photo"><img src="img/custom-art-panno.webp" alt="Панно с журавлями в интерьере" loading="lazy" decoding="async"></div>
+  <div class="custom-art-copy">
+    <h3>Фреска или панно по вашему изображению</h3>
+    <p class="m-p">Пришлите фото, рисунок или эскиз. Мы сами отрисуем сюжет, адаптируем его под вашу стену и изготовим полотно по индивидуальным размерам.</p>
+    <a href="#form" class="m-btn" data-service="Фреска или панно по своему изображению">Обсудить свой сюжет</a>
+  </div>
+</div>
+</section>
+
+<section id="services" class="wrap m-sec">
+<div class="m-head"><h2 class="m-h">Подбор и примерка</h2></div>
+<div class="service-mosaic">
+  <a class="service-tile" href="#form" data-service="Подбор с дизайнером" data-service-dialog="design" aria-haspopup="dialog">
+    <img src="img/service-design.webp" alt="" loading="lazy" decoding="async">
+    <div class="service-caption">
+      <h3>Подбор с дизайнером</h3>
+      <p>Подберём обои, фрески, панно и панели под ваш интерьер.</p>
+    </div>
+  </a>
+  <a class="service-tile" href="#form" data-service="ИИ-примерка" data-service-dialog="preview" aria-haspopup="dialog">
+    <img src="img/service-preview.webp" alt="" loading="lazy" decoding="async">
+    <div class="service-caption">
+      <h3>ИИ-примерка</h3>
+      <p>Пришлите фото стены и выбранный декор. Покажем, как покрытие может выглядеть в комнате.</p>
+    </div>
+  </a>
+  <a class="service-tile" href="#form" data-service="Аренда каталога" data-service-dialog="rent" aria-haspopup="dialog">
+    <img src="img/service-samples.webp" alt="" loading="lazy" decoding="async">
+    <div class="service-caption">
+      <h3>Аренда каталога</h3>
+      <p>Уточните условия аренды, чтобы сравнить образцы при вашем освещении.</p>
+    </div>
+  </a>
+  <a class="service-tile" href="#form" data-service="Монтаж" data-service-dialog="install" aria-haspopup="dialog">
+    <img src="img/service-install.webp" alt="" loading="lazy" decoding="async">
+    <div class="service-caption">
+      <h3>Монтаж</h3>
+      <p>Обсудим монтаж выбранных покрытий. Можно уточнить подбор и установку плинтусов.</p>
+    </div>
+  </a>
+</div>
+<div class="service-invitation">
+  <p class="m-p"><strong>Не знаете, какие услуги вам подойдут?</strong> Расскажите, что планируете. Я помогу с выбором и отвечу на вопросы о вашем проекте.</p>
+  <a href="#form" class="m-btn" data-service-dialog="question" aria-haspopup="dialog">Обсудить со мной</a>
+</div>
+</section>
+
+<!-- 3. Калькулятор -->
+<section id="calc" class="wrap m-sec" aria-labelledby="calc-title">
+<div class="m-calc">
+  <h2 class="m-h" id="calc-title">Подберите размер фрески или панно</h2>
+  <p class="m-p">Введите размеры стены и выберите, как разместить полотно.</p>
+  <div class="m-calc-grid">
+    <svg class="m-wall-sketch" viewBox="0 0 440 280" aria-hidden="true">
+      <rect x="68" y="58" width="344" height="202" rx="2" fill="var(--bg)"/>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.25" stroke-linejoin="round">
+        <path d="M68 58h344v202H68zM62 58h356v8H62zM62 251h356v9H62zM53 260h374"/>
+        <path d="M84 83h66v152H84zM162 83h156v152H162zM330 83h66v152h-66z" opacity=".52"/>
+        <path d="M90 89h54v140H90zM168 89h144v140H168zM336 89h54v140h-54z" opacity=".35"/>
+      </g>
+      <rect id="wall-art-outline" fill="var(--wine)" fill-opacity=".08" stroke="var(--wine)" stroke-width="1.5" stroke-dasharray="5 4" visibility="hidden"/>
+      <g fill="none" stroke="var(--wine)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M68 34h344m-344 0 6-4m-6 4 6 4m338-4-6-4m6 4-6 4M68 24v24m344-24v24"/>
+        <path d="M43 58v202m0-202-4 6m4-6 4 6m-4 196-4-6m4 6 4-6M33 58h22M33 260h22"/>
+      </g>
+      <text id="wall-width" x="240" y="22" text-anchor="middle">— см</text>
+      <text id="wall-height" transform="translate(27 159) rotate(-90)" text-anchor="middle">— см</text>
+    </svg>
+    <div>
+      <div class="m-calc-fields">
+        <label for="wall-art-type">Декор
+          <select id="wall-art-type"><option value="fresco">Фреска</option><option value="panno">Панно</option></select>
+        </label>
+        <label for="wall-art-placement">Размещение
+          <select id="wall-art-placement"><option value="full">На всю стену</option><option value="inset">С отступами</option></select>
+        </label>
+      </div>
+      <div class="m-calc-fields">
+        <label for="cw">Ширина стены, см<input id="cw" type="number" min="0" step="any" inputmode="decimal" placeholder="400"></label>
+        <label for="ch">Высота стены, см<input id="ch" type="number" min="0" step="any" inputmode="decimal" placeholder="270"></label>
+      </div>
+      <div class="m-calc-fields m-calc-margins" id="wall-art-margins" hidden>
+        <label for="wall-art-side">Отступ слева и справа, см<input id="wall-art-side" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+        <label for="wall-art-edge">Отступ сверху и снизу, см<input id="wall-art-edge" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+      </div>
+      <div class="m-calc-result">
+        <label for="wall-art-size">Размер полотна (ширина × высота)</label>
+        <output id="wall-art-size" for="cw ch wall-art-placement wall-art-side wall-art-edge" aria-live="polite">—</output>
+        <p id="wall-art-error" class="m-calc-error" role="status" hidden>Укажите отступы от нуля. Сумма отступов должна быть меньше размера стены.</p>
+      </div>
+      <a href="#form" class="m-btn" data-service="Точный расчёт">Запросить точный расчёт</a>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 4. Шоурум -->
+<section id="about" class="wrap m-sec" aria-labelledby="showroom-title">
+<div class="m-show">
+<img class="m-show-media" src="img/int_pink_living.jpg" alt="Интерьер с розовой люстрой" loading="lazy" decoding="async">
+<div class="m-show-copy">
+<div class="m-cap">Шоурум</div>
+<h2 class="m-h" id="showroom-title">Потрогайте фактуры вживую</h2>
+<p class="m-p">Огромный выбор обоев, фресок, панно и бамбуковых панелей. Дизайнер выслушает пожелания и подберёт несколько вариантов: акцентную стену, компаньоны или обои во все комнаты.</p>
+<a class="m-link" href="#directions">Как до нас добраться</a>
+<a href="#form" class="m-btn">Записаться на подбор</a>
+</div>
+</div>
+</section>
+
+<!-- 5. Как мы работаем -->
+<section class="wrap m-sec">
+<div class="m-head"><div><div class="m-cap">Как мы работаем</div><h2 class="m-h">Четыре простых шага</h2></div></div>
+<div class="m-steps">
+<div><div class="n">01</div><div class="t">Выбираете</div><div class="d">В каталоге, в шоуруме или по своему изображению</div></div>
+<div><div class="n">02</div><div class="t">Присылаете размеры</div><div class="d">Посчитаем рулоны, листы или площадь фрески</div></div>
+<div><div class="n">03</div><div class="t">Утверждаете</div><div class="d">Дизайнер покажет варианты и макет для фрески</div></div>
+<div><div class="n">04</div><div class="t">Получаете</div><div class="d">Самовывоз из шоурума или доставка</div></div>
+</div>
+</section>
+
+<section class="wrap m-sec m-brands" id="brands" aria-labelledby="brands-title">
+  <h2 class="m-h" id="brands-title">Наши бренды</h2>
+  <ul class="m-brand-list">
+    <li><a href="catalog.html?category=fresco&amp;brand=Affresco">Affresco</a></li>
+    <li><a href="catalog.html?category=fresco&amp;brand=Alltowall">Alltowall</a></li>
+    <li><a href="catalog.html?q=Creativille">Creativille</a></li>
+    <li><a href="catalog.html?q=Room+Reform">Room Reform</a></li>
+    <li><a href="catalog.html?q=BMB+Home">BMB Home</a></li>
+    <li><a href="catalog.html?category=fresco&amp;brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84">Ортограф</a></li>
+  </ul>
+</section>
+
+<!-- 7. Вопросы -->
+<section class="wrap m-sec">
+<div id="delivery" class="m-head" style="justify-content:center;text-align:center"><div><div class="m-cap">Вопросы</div><h2 class="m-h">Частые вопросы</h2></div></div>
+<div class="m-faq">
+<details><summary>Можно заказать фреску или панно по своему изображению?</summary><p>Да. Пришлите изображение и размеры стены. Мы можем отрисовать сюжет с нуля по вашему референсу, согласовать макет и изготовить полотно в нужном размере.</p></details>
+<details><summary>Можно подобрать обои, если я не знаю, что хочу?</summary><p>Да — приезжайте в шоурум, дизайнер выслушает пожелания и предложит несколько вариантов.</p></details>
+<details><summary>Сколько листов бамбуковых панелей нужно на комнату?</summary><p>Пришлите размеры стены и выбранный артикул. Количество листов зависит от раскладки, формата панелей и подрезки.</p></details>
+<details><summary>Как оплатить и есть ли доставка?</summary><p>Оплата картой или по счёту. Доставляем по Москве, Московской области и в регионы России за счёт покупателя. Возможен самовывоз.</p></details>
+</div>
+</section>
+
+<!-- 8. Заявка -->
+<section id="form" class="wrap m-sec">
+<div class="m-cta">
+<div class="designer-portrait"><!-- Фото дизайнера после получения оригинала. --></div>
+<div>
+<h2 class="m-h" id="contact-title">Написать дизайнеру</h2>
+<p class="m-p">Укажите, что хотите подобрать или рассчитать. Для примерки приложите фото стены, для индивидуального заказа — изображение и размеры. Файлы можно добавить в почтовом приложении.</p>
+<a id="email-request" class="m-btn" href="mailto:lili.mulahanova@yandex.ru?subject=Panorama%20Decor">Написать на почту</a>
+</div>
+</div>
+</section>
+
+<section class="m-sec m-directions" id="directions" aria-labelledby="directions-title">
+  <h2 class="m-h" id="directions-title">Как до нас добраться</h2>
+  <div class="m-directions-map">
+    <div class="m-directions-card">
+      <h3>Обои и Фрески</h3>
+      <address>Московская область, городской округ Красногорск, Новорижское шоссе, 27-й километр, с1</address>
+      <a class="m-btn" href="https://yandex.ru/maps/?mode=routes&amp;rtext=~55.776716%2C37.226078" target="_blank" rel="noopener">Построить маршрут</a>
+      <a class="m-link" href="https://yandex.ru/maps/org/oboi_i_freski/211765018793/" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
+    </div>
+    <iframe src="https://yandex.ru/map-widget/v1/?ll=37.226078%2C55.776716&amp;mode=search&amp;oid=211765018793&amp;ol=biz&amp;z=16" title="Шоурум «Обои и Фрески» на Яндекс Картах" loading="lazy" allowfullscreen></iframe>
+  </div>
+</section>
+
+<footer id="contacts" class="m-foot">
+<div class="wrap">
+<div class="row">
+<a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
+<a class="showroom-address" href="#directions">г. о. Красногорск, Новорижское шоссе, 27-й километр, с1</a>
+<div><a href="mailto:lili.mulahanova@yandex.ru">lili.mulahanova@yandex.ru</a></div>
+</div>
+<div class="bot"><span>© 2026 Panorama Decor</span><span><a href="catalog.html">Каталог</a> · <a href="#delivery">Доставка и оплата</a></span></div>
+</div>
+</footer>
+<dialog id="service-dialog" class="service-dialog" aria-labelledby="service-dialog-title">
+  <form method="dialog" class="service-close">
+    <button type="submit" aria-label="Закрыть">×</button>
+  </form>
+  <h2 class="m-h" id="service-dialog-title"></h2>
+  <div id="service-overview">
+    <p id="service-summary"></p>
+    <ul id="service-includes"></ul>
+    <button id="service-apply" type="button" class="m-btn">Оставить заявку</button>
+  </div>
+  <form id="service-request" hidden>
+    <fieldset class="service-picks" id="service-picks">
+      <legend>Какие услуги нужны?</legend>
+      <div id="service-options" class="service-options"></div>
+      <p id="service-choice-error" role="alert" hidden>Выберите хотя бы одну услугу.</p>
+    </fieldset>
+    <label id="service-question-field" hidden>Ваш вопрос
+      <textarea name="question" rows="3" maxlength="500" placeholder="Например, что подойдёт для светлой гостиной?" required disabled></textarea>
+    </label>
+    <label>Имя<input name="name" autocomplete="name" maxlength="80" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="35" required></label>
+    <label>Удобный способ связи
+      <select name="method" required>
+        <option value="">Выбрать способ</option>
+        <option>Звонок</option><option>MAX</option><option>Telegram</option><option>Почта</option>
+      </select>
+    </label>
+    <label id="service-address-field" hidden><span id="service-address-label">Контакт</span><input name="address" maxlength="120"></label>
+    <label id="service-comment-field">Комментарий <span class="service-optional">(необязательно)</span><textarea name="comment" rows="2" maxlength="500"></textarea></label>
+    <p id="service-send-note">Откроется черновик письма. Отправьте его из почтового приложения.</p>
+    <div class="service-request-actions">
+      <button type="button" id="service-back">Назад</button>
+      <button type="submit" class="m-btn">Открыть письмо</button>
+    </div>
+  </form>
+</dialog>
+</div>
+
+</div>
+
+<script>
+const widthInput = document.getElementById('cw');
+const heightInput = document.getElementById('ch');
+const artType = document.getElementById('wall-art-type');
+const placement = document.getElementById('wall-art-placement');
+const margins = document.getElementById('wall-art-margins');
+const sideMargin = document.getElementById('wall-art-side');
+const edgeMargin = document.getElementById('wall-art-edge');
+const sizeOutput = document.getElementById('wall-art-size');
+const sizeError = document.getElementById('wall-art-error');
+const artOutline = document.getElementById('wall-art-outline');
+const widthLabel = document.getElementById('wall-width');
+const heightLabel = document.getElementById('wall-height');
+const emailRequest = document.getElementById('email-request');
+const contactTitle = document.getElementById('contact-title');
+const quoteLink = document.querySelector('#calc a[href="#form"]');
+const sizeFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 3});
+let selectedService = '';
+let quoteFromCalculator = false;
+
+function updateArtSize() {
+    const width = widthInput.valueAsNumber;
+    const height = heightInput.valueAsNumber;
+    const inset = placement.value === 'inset';
+    const side = inset ? sideMargin.valueAsNumber : 0;
+    const edge = inset ? edgeMargin.valueAsNumber : 0;
+    const artWidth = width - 2 * side;
+    const artHeight = height - 2 * edge;
+    const hasWall = width > 0 && height > 0;
+    const valid = hasWall && side >= 0 && edge >= 0 && artWidth > 0 && artHeight > 0;
+    const wallSize = hasWall ? sizeFormat.format(width) + ' × ' + sizeFormat.format(height) + ' см' : '';
+    const artSize = valid ? sizeFormat.format(artWidth) + ' × ' + sizeFormat.format(artHeight) + ' см' : '';
+    margins.hidden = !inset;
+    sizeError.hidden = !inset || !hasWall || valid;
+    widthLabel.textContent = (width > 0 ? sizeFormat.format(width) : '—') + ' см';
+    heightLabel.textContent = (height > 0 ? sizeFormat.format(height) : '—') + ' см';
+    sizeOutput.textContent = artSize || '—';
+    artOutline.setAttribute('visibility', valid ? 'visible' : 'hidden');
+    if (valid) {
+        artOutline.setAttribute('x', 68 + 344 * (side / width));
+        artOutline.setAttribute('y', 58 + 202 * (edge / height));
+        artOutline.setAttribute('width', 344 * (artWidth / width));
+        artOutline.setAttribute('height', 202 * (artHeight / height));
+    }
+
+    const product = artType.selectedOptions[0].textContent;
+    if (quoteFromCalculator) {
+        selectedService = 'Точный расчёт · ' + product;
+        contactTitle.textContent = selectedService;
+    }
+    const subject = selectedService ? 'Panorama Decor — ' + selectedService : 'Panorama Decor';
+    const details = wallSize ? ['Размеры стены: ' + wallSize] : [];
+    if (quoteFromCalculator && valid) details.push('Размер полотна: ' + artSize);
+    const body = details.length ? '&body=' + encodeURIComponent(details.join('\n')) : '';
+    emailRequest.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) + body;
+}
+document.getElementById('calc').addEventListener('input', updateArtSize);
+updateArtSize();
+document.querySelectorAll('a[href="#form"]:not([data-service-dialog])').forEach(link => {
+    link.addEventListener('click', () => {
+        quoteFromCalculator = link === quoteLink;
+        selectedService = link.dataset.service || '';
+        contactTitle.textContent = selectedService || 'Написать дизайнеру';
+        updateArtSize();
+    });
+});
+const roomHero = document.querySelector('.room-hero');
+const heroHeader = roomHero.querySelector('.hdr-over');
+const updateHeaderHeight = () => {
+    roomHero.style.setProperty('--room-header-height', heroHeader.getBoundingClientRect().height + 'px');
+};
+new ResizeObserver(updateHeaderHeight).observe(heroHeader);
+updateHeaderHeight();
+
+const catalogPanel = {button: document.getElementById('site-catalog-toggle'), content: document.getElementById('site-catalog-menu')};
+const headerPanels = [
+    {button: document.getElementById('site-menu-toggle'), content: document.getElementById('site-menu')},
+    catalogPanel,
+    {button: document.getElementById('site-search-toggle'), content: document.getElementById('site-search')}
+];
+const categoryToggles = [...catalogPanel.content.querySelectorAll('.hero-category-toggle')];
+const sideMenu = matchMedia('(min-width:621px) and (hover:hover)');
+const catalogControl = catalogPanel.button.parentElement;
+let catalogCloseTimer;
+
+function setActiveCategory(active) {
+    for (const button of categoryToggles) {
+        const open = button === active;
+        button.setAttribute('aria-expanded', String(open));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    }
+}
+
+for (const button of categoryToggles) {
+    button.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && sideMenu.matches) setActiveCategory(button);
+    });
+    button.addEventListener('click', event => {
+        if (sideMenu.matches && event.pointerType === 'mouse') {
+            setActiveCategory(button);
+        } else {
+            setActiveCategory(button.getAttribute('aria-expanded') === 'true' ? null : button);
+        }
+    });
+}
+
+function setPanelOpen(panel, open) {
+    panel.content.hidden = !open;
+    if (!open && panel === catalogPanel) setActiveCategory(null);
+    panel.button.setAttribute('aria-expanded', String(open));
+}
+function openHeaderPanel(panel) {
+    headerPanels.forEach(other => setPanelOpen(other, other === panel));
+}
+catalogControl.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(catalogCloseTimer);
+    if (catalogPanel.content.hidden) openHeaderPanel(catalogPanel);
+});
+catalogControl.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(catalogCloseTimer);
+    catalogCloseTimer = setTimeout(() => {
+        if (!catalogPanel.content.contains(document.activeElement)) setPanelOpen(catalogPanel, false);
+    }, 220);
+});
+for (const panel of headerPanels) {
+    panel.button.addEventListener('click', event => {
+        clearTimeout(catalogCloseTimer);
+        const open = panel.content.hidden || (panel === catalogPanel && event.pointerType === 'mouse');
+        if (open) openHeaderPanel(panel);
+        else setPanelOpen(panel, false);
+        if (open) panel.content.querySelector('input')?.focus();
+    });
+    panel.content.addEventListener('click', event => {
+        if (event.target.closest('a')) setPanelOpen(panel, false);
+    });
+}
+document.addEventListener('click', event => {
+    for (const panel of headerPanels) {
+        if (!panel.content.hidden && !panel.content.contains(event.target) && !panel.button.contains(event.target)) setPanelOpen(panel, false);
+    }
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const panel = headerPanels.find(entry => !entry.content.hidden);
+    if (panel) {
+        setPanelOpen(panel, false);
+        panel.button.focus();
+    }
+});
+</script>
+<script src="service-request.js" defer></script>
+
+
+</body>
+</html>

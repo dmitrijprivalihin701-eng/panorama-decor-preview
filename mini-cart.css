@@ -1,0 +1,17 @@
+.mini-cart {width:min(500px,100% - 32px);max-height:calc(100dvh - 32px);margin:clamp(20px,8vh,92px) max(16px,5vw) auto auto;padding:clamp(18px,4vw,36px);border:1px solid #d4c3b6;background:#f4eee6;color:#30231d;box-sizing:border-box}
+.mini-cart::backdrop {background:#24171399}
+.mini-cart h2 {margin:0 40px 18px 0;font:400 clamp(25px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif}
+.mini-cart-close {position:absolute;top:10px;right:10px;margin:0}
+.mini-cart-close button {display:grid;place-items:center;width:42px;height:42px;border:1px solid #d4c3b6;background:transparent;color:inherit;font:26px/1 system-ui;cursor:pointer}
+.mini-cart-count {margin:0}
+.mini-cart-items {display:grid;gap:12px;max-height:min(42vh,360px);overflow:auto;padding:0;list-style:none}
+.mini-cart-items li {display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;border-bottom:1px solid #d4c3b6;padding-bottom:10px}
+.mini-cart-photo {display:block;width:64px;height:53px;background:#e8dbce}
+.mini-cart-photo img {display:block;width:100%;height:100%;object-fit:cover}
+.mini-cart-items a {color:inherit;overflow-wrap:anywhere}
+.mini-cart-items small {display:block;margin-top:3px}
+.mini-cart-checkout {display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;background:#6b1f33;color:#fff7ec;text-decoration:none}
+.mini-cart-checkout:hover {background:#532032;color:#fff7ec}
+.mini-cart-checkout[hidden],.shop-cart-count[hidden] {display:none}
+.mini-cart :is(a,button):focus-visible {outline:2px solid #6b1f33;outline-offset:3px}
+.shop-cart-count {display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:20px;background:#6b1f33;color:#fff7ec;font:11px/1 system-ui,sans-serif;box-sizing:border-box}

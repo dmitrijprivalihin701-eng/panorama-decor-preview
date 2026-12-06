@@ -1,0 +1,23 @@
+.wall-art-main {padding-bottom:clamp(32px,5vw,70px)}
+.wall-art-choice {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(24px,3vw,46px);
+  padding-top:clamp(18px,2.4vw,36px);
+  border-top:1px solid var(--catalog-rule);
+}
+.wall-art-card .catalog-brand-image {aspect-ratio:auto;height:clamp(280px,49vh,650px)}
+.wall-art-card .catalog-brand-image img {object-position:center}
+.wall-art-card h2 {
+  margin:0 0 15px;
+  padding:13px 0 11px;
+  border-bottom:1px solid var(--catalog-rule);
+  font:400 clamp(25px,3vw,42px)/1.1 var(--catalog-serif);
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.wall-art-card:is(:hover,:focus-visible) .catalog-card-more {background:var(--wine);color:#fff7ec}
+@media(max-width:640px) {
+  .wall-art-choice {grid-template-columns:1fr}
+  .wall-art-card .catalog-brand-image {height:auto;aspect-ratio:7/5}
+}

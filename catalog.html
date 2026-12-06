@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог — Panorama Decor</title>
+<link rel="stylesheet" href="catalog.css?v=wallpaper-preview-fade">
+<script src="fresco-data.js?v=ortograf-labels" defer></script>
+<script src="fresco-info.js?v=ortograf-import" defer></script>
+<script src="bmb-data.js" defer></script>
+<script src="room-reform-data.js" defer></script>
+<script src="catalog-textures.js?v=ortograf-import" defer></script>
+<script src="wallpaper-collections-data.js" defer></script>
+<script src="wallpaper-product-data.js" defer></script>
+<script src="wallpaper-collections.js?v=wallpaper-cards-2" defer></script>
+<script src="panno-facets.js" defer></script>
+<script src="shop.js?v=cart-preview" defer></script>
+<script src="catalog-request.js" defer></script>
+<script src="catalog.js?v=wallpaper-gallery-preview" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
+<link rel="stylesheet" href="wordmark.css">
+<link rel="stylesheet" href="mini-cart.css?v=cart-preview">
+</head>
+<body class="catalog-page">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
+    <nav aria-label="Главное меню">
+      <a href="catalog.html" aria-current="page">Каталог</a>
+      <a href="index-minimal.html#services">Подбор и примерка</a>
+      <a href="index-minimal.html#about">Шоурум</a>
+    </nav>
+    <div class="catalog-header-actions">
+      <a href="index-minimal.html#delivery">Доставка и оплата</a>
+      <a class="header-cart" href="cart.html">Корзина</a>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+  <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / Каталог<span id="breadcrumb-category"></span></div>
+  <section aria-labelledby="category-title">
+    <h1 id="category-title"></h1>
+    <div class="catalog-toolbar">
+      <nav id="categories" class="categories category-list" aria-label="Категории каталога"></nav>
+      <div class="catalog-controls">
+        <button type="button" id="catalog-search-toggle" aria-expanded="false" aria-controls="catalog-search-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          Поиск
+        </button>
+        <button type="button" id="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M1 5h10m5 0h7M1 12h3m5 0h14M1 19h13m5 0h4"/><circle cx="13.5" cy="5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="16.5" cy="19" r="2.5"/></svg>
+          Фильтры
+        </button>
+      </div>
+    </div>
+    <div class="catalog-results">
+        <nav id="wallpaper-navigation" class="categories category-list wallpaper-navigation" aria-label="Разделы каталога обоев" hidden>
+          <a href="?category=wallpaper&amp;view=products">Карточки товаров</a>
+          <a href="?category=wallpaper&amp;view=collections">Коллекции по брендам</a>
+        </nav>
+        <section id="wallpaper-collections" aria-label="Коллекции обоев по брендам" hidden>
+          <div class="wallpaper-controls">
+            <label class="catalog-visually-hidden" for="wallpaper-collection-search">Поиск по коллекциям</label>
+            <input type="search" id="wallpaper-collection-search" placeholder="Название коллекции или бренда">
+          </div>
+          <p id="wallpaper-collection-count" class="catalog-visually-hidden" role="status"></p>
+          <div id="wallpaper-collection-list" class="catalog-brand-grid art-cover-grid"></div>
+        </section>
+        <div id="catalog-product-results">
+        <nav class="catalog-fresco-navigation" aria-label="Навигация по брендам фресок" hidden>
+          <a id="fresco-return" href="?category=fresco">← Все бренды</a>
+        </nav>
+        <section id="fresco-brands" aria-label="Бренды фресок" hidden>
+          <div class="catalog-brand-grid" id="fresco-brand-cards"></div>
+        </section>
+        <nav id="panel-collections" class="categories panel-lines" aria-label="Коллекции бамбуковых панелей" hidden>
+          <a href="?category=bamboo">BMB Home</a>
+          <a href="?category=bamboo&amp;line=rr">Room Reform</a>
+        </nav>
+        <div class="catalog-search" id="catalog-search-panel" role="search" hidden>
+          <label class="catalog-visually-hidden" for="search">Поиск по каталогу</label>
+          <input id="search" type="search">
+        </div>
+        <form class="filters" id="catalog-filters" aria-label="Фильтры каталога" hidden>
+          <div id="catalog-topics" class="catalog-topics" role="group" aria-label="Подборки по сюжетам" hidden></div>
+          <div class="filter-fields" id="filter-fields"></div>
+          <details class="filter-field catalog-sort" id="sort">
+            <summary><strong>Сортировка</strong><span class="filter-value">По умолчанию</span></summary>
+            <div class="filter-options" role="group" aria-label="Сортировка">
+              <label><input type="radio" name="sort" value="" checked><span>По умолчанию</span></label>
+              <label><input type="radio" name="sort" value="asc"><span>По названию, А–Я</span></label>
+              <label><input type="radio" name="sort" value="desc"><span>По названию, Я–А</span></label>
+            </div>
+          </details>
+          <div class="filter-actions">
+            <button type="submit" class="filter-apply">Применить</button>
+            <button type="button" id="clear">Сбросить фильтры</button>
+          </div>
+        </form>
+        <div id="applied-filters" class="applied-filters" role="group" aria-label="Применённые условия" hidden></div>
+        <p id="count" role="status" tabindex="-1"></p>
+        <div class="cards" id="cards"></div>
+        <nav class="pagination" id="pagination" aria-label="Страницы каталога" hidden></nav>
+        </div>
+    </div>
+  </section>
+  <noscript>Включите JavaScript, чтобы просмотреть каталог.</noscript>
+  </div>
+  <section class="catalog-consult catalog-custom-art" id="catalog-custom-art" aria-labelledby="catalog-custom-title" hidden>
+    <div class="wrap">
+      <h2 id="catalog-custom-title">Фреска или панно по вашему изображению</h2>
+      <p>Отрисуем ваш сюжет и изготовим полотно по размерам стены.</p>
+      <button type="button" data-catalog-request="custom" aria-haspopup="dialog">Обсудить свой сюжет</button>
+    </div>
+  </section>
+  <section class="catalog-consult catalog-designer" aria-labelledby="consult-title">
+    <div class="wrap">
+      <h2 id="consult-title">Подбор с дизайнером</h2>
+      <p>Пришлите фото стены и расскажите, какое покрытие ищете.</p>
+      <button type="button" data-catalog-request="design" aria-haspopup="dialog">Подбор и примерка</button>
+    </div>
+  </section>
+</main>
+<dialog class="catalog-dialog" id="catalog-request-dialog" aria-labelledby="catalog-request-title">
+  <form method="dialog" class="catalog-dialog-close"><button type="submit" class="catalog-close" aria-label="Закрыть">×</button></form>
+  <h2 id="catalog-request-title"></h2>
+  <form id="catalog-request">
+    <label>Имя<input name="name" autocomplete="name" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Как с вами связаться<select name="method"><option>По телефону</option><option>В Telegram</option><option>По электронной почте</option></select></label>
+    <label id="catalog-contact-field" hidden><span>Контакт</span><input name="contact" disabled></label>
+    <label>Расскажите о вашем проекте<textarea name="comment" rows="3"></textarea></label>
+    <button class="catalog-dialog-action" type="submit">Подготовить письмо</button>
+    <small>Откроется черновик письма. Фото можно приложить в почтовом приложении.</small>
+  </form>
+</dialog>
+<footer class="wrap footer"><a href="index-minimal.html#services">Подбор с дизайнером</a><a href="index-minimal.html#form">Контакты</a></footer>
+</body>
+</html>

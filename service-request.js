@@ -1,0 +1,218 @@
+(() => {
+    const services = {
+        design: {
+            title: 'Подбор с дизайнером',
+            summary: 'Дизайнер поможет подобрать покрытие под интерьер, размеры стены и бюджет.',
+            includes: [
+                'Обсудим комнату, стиль и пожелания.',
+                'Подберём подходящие обои, фрески, панно или панели.',
+                'Подскажем, как сочетать оттенки и фактуры.'
+            ]
+        },
+        preview: {
+            title: 'ИИ-примерка',
+            summary: 'Посмотрите, как выбранное покрытие может выглядеть на вашей стене.',
+            includes: [
+                'Пришлите фото стены и укажите выбранный декор.',
+                'Подготовим визуализацию покрытия в вашей комнате.',
+                'По визуализации можно обсудить цвет, рисунок и масштаб.'
+            ]
+        },
+        rent: {
+            title: 'Аренда каталога',
+            summary: 'Уточните условия аренды, чтобы сравнить образцы при вашем освещении.',
+            includes: []
+        },
+        install: {
+            title: 'Монтаж',
+            summary: 'Обсудим монтаж выбранных покрытий. Можно уточнить подбор и установку плинтусов.',
+            includes: []
+        }
+    };
+    const dialog = document.getElementById('service-dialog');
+    const title = document.getElementById('service-dialog-title');
+    const overview = document.getElementById('service-overview');
+    const form = document.getElementById('service-request');
+    const apply = document.getElementById('service-apply');
+    const contact = document.getElementById('service-address-field');
+    const contactLabel = document.getElementById('service-address-label');
+    const note = document.getElementById('service-send-note');
+    const fields = form.elements;
+    const options = document.getElementById('service-options');
+    const error = document.getElementById('service-choice-error');
+    const picks = document.getElementById('service-picks');
+    const questionField = document.getElementById('service-question-field');
+    const commentField = document.getElementById('service-comment-field');
+    const back = document.getElementById('service-back');
+    let activeService;
+    let questionMode = false;
+
+    let openHint = null;
+
+    function closeHint() {
+        if (!openHint) return;
+        openHint.setAttribute('aria-expanded', 'false');
+        openHint = null;
+    }
+
+    for (const [key, service] of Object.entries(services)) {
+        const option = document.createElement('div');
+        option.className = 'service-option';
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.name = 'services';
+        input.value = key;
+        label.append(input, service.title);
+
+        const hint = document.createElement('span');
+        hint.className = 'service-hint';
+        hint.id = 'service-hint-' + key;
+        hint.textContent = service.summary;
+
+        const info = document.createElement('button');
+        info.type = 'button';
+        info.className = 'service-info';
+        info.textContent = 'i';
+        info.setAttribute('aria-label', 'Что входит: ' + service.title);
+        info.setAttribute('aria-controls', hint.id);
+        info.setAttribute('aria-expanded', 'false');
+        info.addEventListener('click', () => {
+            const wasOpen = openHint === info;
+            closeHint();
+            if (!wasOpen) {
+                info.setAttribute('aria-expanded', 'true');
+                openHint = info;
+            }
+        });
+        option.append(label, info, hint);
+        options.append(option);
+    }
+
+    dialog.addEventListener('click', event => {
+        if (!event.target.closest('.service-info')) closeHint();
+    });
+    dialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && openHint) {
+            event.preventDefault();
+            closeHint();
+        }
+    });
+    dialog.addEventListener('close', closeHint);
+
+    function selectedServices() {
+        return [...options.querySelectorAll('input:checked')].map(input => services[input.value].title);
+    }
+
+    function syncOptions() {
+        error.hidden = true;
+        const preview = options.querySelector('[value="preview"]');
+        note.textContent = !questionMode && preview.checked
+            ? 'Откроется черновик письма. Приложите фото стены для ИИ-примерки и отправьте письмо.'
+            : 'Откроется черновик письма. Отправьте его из почтового приложения.';
+    }
+    options.addEventListener('change', syncOptions);
+
+    function syncContact() {
+        const method = fields.method.value;
+        const needsAddress = ['Telegram', 'Почта'].includes(method);
+        contact.hidden = !needsAddress;
+        fields.address.disabled = !needsAddress;
+        fields.address.required = needsAddress;
+        fields.address.type = method === 'Почта' ? 'email' : 'text';
+        contactLabel.textContent = method === 'Почта' ? 'Адрес электронной почты' : 'Имя пользователя в Telegram';
+        fields.address.placeholder = method === 'Telegram' ? '@username' : '';
+    }
+
+    document.querySelectorAll('[data-service-dialog]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (typeof dialog.showModal !== 'function') return;
+            event.preventDefault();
+            const key = link.dataset.serviceDialog;
+            questionMode = key === 'question';
+            picks.hidden = questionMode;
+            picks.disabled = questionMode;
+            questionField.hidden = !questionMode;
+            fields.question.disabled = !questionMode;
+            commentField.hidden = questionMode;
+            fields.comment.disabled = questionMode;
+            back.hidden = questionMode;
+
+            if (questionMode) {
+                title.textContent = 'Вопрос дизайнеру';
+            } else {
+                const service = services[key];
+                activeService = service;
+                title.textContent = service.title;
+                options.querySelector('[value="' + key + '"]').checked = true;
+                document.getElementById('service-summary').textContent = service.summary;
+                document.getElementById('service-includes').replaceChildren(...service.includes.map(text => {
+                    const li = document.createElement('li');
+                    li.textContent = text;
+                    return li;
+                }));
+            }
+            overview.hidden = questionMode;
+            form.hidden = !questionMode;
+            fields.phone.setCustomValidity('');
+            fields.question.setCustomValidity('');
+            syncContact();
+            syncOptions();
+            dialog.showModal();
+            if (questionMode) fields.question.focus();
+        });
+    });
+
+    apply.addEventListener('click', () => {
+        title.textContent = 'Заявка на услуги';
+        overview.hidden = true;
+        form.hidden = false;
+        fields.name.focus();
+    });
+    back.addEventListener('click', () => {
+        title.textContent = activeService.title;
+        form.hidden = true;
+        overview.hidden = false;
+        apply.focus();
+    });
+    fields.method.addEventListener('change', syncContact);
+    fields.phone.addEventListener('input', () => fields.phone.setCustomValidity(''));
+
+    fields.question.addEventListener('input', () => fields.question.setCustomValidity(''));
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const selected = selectedServices();
+        if (!questionMode && !selected.length) {
+            error.hidden = false;
+            options.querySelector('input').focus();
+            return;
+        }
+        const question = fields.question.value.trim();
+        if (questionMode && !question) {
+            fields.question.setCustomValidity('Напишите, с чем нужна помощь.');
+            fields.question.reportValidity();
+            return;
+        }
+        const phone = fields.phone.value.trim();
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 10 || digits.length > 15) {
+            fields.phone.setCustomValidity('Введите номер телефона с кодом города или страны.');
+            fields.phone.reportValidity();
+            return;
+        }
+        const body = [
+            questionMode ? 'Вопрос: ' + question : 'Услуги: ' + selected.join(', '),
+            'Имя: ' + fields.name.value.trim(),
+            'Телефон: ' + phone,
+            'Удобный способ связи: ' + fields.method.value,
+            !fields.address.disabled && contactLabel.textContent + ': ' + fields.address.value.trim(),
+            !questionMode && fields.comment.value.trim() && 'Комментарий: ' + fields.comment.value.trim()
+        ].filter(Boolean).join('\r\n');
+        const subject = questionMode ? 'вопрос дизайнеру' : selected.length === 1 ? selected[0] : 'заявка на услуги';
+        const draft = document.createElement('a');
+        draft.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
+            encodeURIComponent('Panorama Decor — ' + subject) + '&body=' + encodeURIComponent(body);
+        draft.click();
+    });
+})();

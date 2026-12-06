@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фреска — Panorama Decor</title>
+<link rel="stylesheet" href="catalog.css?v=ortograf-labels">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
+<link rel="stylesheet" href="wordmark.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="fresco.css?v=product-editorial">
+<script src="shop.js?v=product-editorial" defer></script>
+<script src="fresco-data.js?v=ortograf-labels" defer></script>
+<script src="fresco-info.js?v=ortograf-import" defer></script>
+<script src="catalog-textures.js?v=ortograf-import" defer></script>
+<script src="fresco.js?v=product-editorial" defer></script>
+<link rel="stylesheet" href="mini-cart.css?v=cart-preview">
+</head>
+<body class="catalog-page shop-page product-page">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
+    <nav aria-label="Главное меню">
+      <a href="catalog.html" aria-current="page">Каталог</a>
+      <a href="index-minimal.html#services">Подбор и примерка</a>
+      <a href="index-minimal.html#about">Шоурум</a>
+    </nav>
+    <div class="catalog-header-actions">
+      <a href="index-minimal.html#delivery">Доставка и оплата</a>
+      <a class="header-cart" href="cart.html">Корзина <span class="shop-cart-count" hidden></span></a>
+    </div>
+  </div>
+</header>
+<main class="wrap fresco-main">
+  <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / <a href="catalog.html">Каталог</a> / <a id="product-category" href="catalog.html?category=fresco">Фрески</a> / <span id="product-name-crumb"></span></div>
+  <section id="product" class="fresco-layout" hidden>
+    <figure id="product-photo" class="fresco-photo"><div class="shop-gallery-stage"><img id="product-image" alt=""><p id="product-image-missing" class="card-image-fallback" hidden>Фото пока недоступно</p></div><div id="product-gallery" class="fresco-gallery" aria-label="Фотографии товара" hidden></div></figure>
+    <div class="fresco-copy">
+      <div class="product-identification"><span class="product-type" id="product-type"></span><span class="shop-kicker" id="product-kind"></span></div>
+      <h1 id="product-title"></h1>
+      <p class="shop-kicker product-article">Артикул <span id="product-code"></span></p>
+      <section id="product-colors" aria-labelledby="color-heading" hidden>
+        <h2 id="color-heading">Выберите цвет</h2>
+        <div class="product-color-grid" id="color-grid"></div>
+      </section>
+      <p class="fresco-price" id="product-price"></p>
+      <form id="fresco-request">
+        <div class="product-configurator">
+        <fieldset><legend>Рассчитать стоимость</legend>
+          <div class="fresco-dimensions">
+            <label>Ширина, см<input name="width" type="number" inputmode="decimal" min="0.1" step="any" required></label>
+            <label>Высота, см<input name="height" type="number" inputmode="decimal" min="0.1" step="any" required></label>
+          </div>
+          <p id="product-area" aria-live="polite"></p>
+        </fieldset>
+        <section id="product-swatches" aria-labelledby="swatch-heading" hidden>
+          <label id="texture-choice"><span id="swatch-heading">Фактура</span><select name="texture" id="product-texture"></select></label>
+          <div class="product-swatch-grid" id="swatch-grid"></div>
+        </section>
+        </div>
+        <div class="shop-product-actions">
+          <button type="submit" class="shop-button shop-button-primary" value="cart">В корзину</button>
+          <button type="submit" class="shop-button" value="quote">Запросить расчёт</button>
+        </div>
+        <small>Запрос расчёта открывается в почтовом приложении.</small>
+        <p class="shop-status" id="product-cart-status" role="status" hidden></p>
+      </form>
+    </div>
+    <div class="shop-product-details">
+      <nav class="product-detail-nav" aria-label="Информация о товаре">
+        <a href="#product-description-title">Описание</a>
+        <a id="product-texture-link" href="#product-swatches" hidden>Материалы и фактуры</a>
+        <a href="#product-details-title">Характеристики</a>
+      </nav>
+      <div class="product-detail-grid">
+        <section aria-labelledby="product-description-title">
+          <h2 id="product-description-title">Описание</h2>
+          <div class="product-description" id="product-description"></div>
+        </section>
+        <section aria-labelledby="product-details-title">
+          <h2 id="product-details-title">Характеристики</h2>
+          <dl id="product-specs" class="shop-specs"></dl>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section class="product-related" id="product-related" hidden>
+    <div class="product-related-heading"><h2>Похожие дизайны</h2><a>Смотреть все →</a></div>
+    <div class="product-related-grid"></div>
+  </section>
+  <p id="product-missing" hidden>Товар не найден. <a href="wall-art.html">Вернуться к выбору раздела</a>.</p>
+  <noscript>Включите JavaScript, чтобы просмотреть карточку.</noscript>
+</main>
+</body>
+</html>
