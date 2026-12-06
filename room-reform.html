@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=product-editorial">
+<link rel="stylesheet" href="fresco.css?v=panel-installation">
 <script src="shop.js?v=product-editorial" defer></script>
 <script src="room-reform-data.js" defer></script>
-<script src="room-reform.js?v=product-editorial" defer></script>
+<script src="room-reform.js?v=panel-installation" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 </head>
 <body class="catalog-page shop-page product-page">
@@ -50,6 +50,7 @@
       <nav class="product-detail-nav" aria-label="Информация о серии">
         <a href="#series-description-title">Описание</a>
         <a id="series-samples-link" href="#samples-heading" hidden>Образцы серии</a>
+        <a href="#series-installation">Монтаж</a>
       </nav>
       <section class="product-detail-grid" aria-labelledby="series-description-title">
         <div>
@@ -61,6 +62,19 @@
     <section id="series-samples" aria-labelledby="samples-heading" hidden>
       <h2 id="samples-heading">Образцы серии</h2>
       <div id="sample-pages" class="rr-samples"></div>
+    </section>
+    <section id="series-installation" class="panel-installation" aria-labelledby="series-installation-title">
+      <h2 id="series-installation-title">Монтаж</h2>
+      <p>Room Reform выпускает металлические профили и плинтусы для панелей толщиной 5 и 8 мм. Длина профилей — 3 м. Выберите тип примыкания и сверьте толщину панели перед заказом.</p>
+      <details class="installation-profiles">
+        <summary>Профили и плинтусы Room Reform</summary>
+        <table class="installation-profile-table">
+          <caption class="catalog-visually-hidden">Артикулы профилей и плинтусов Room Reform</caption>
+          <thead><tr><th scope="col">Тип профиля</th><th scope="col">Для панелей 5 мм</th><th scope="col">Для панелей 8 мм</th></tr></thead>
+          <tbody id="series-profile-codes"></tbody>
+        </table>
+        <p>BR — бронзовый, BL — чёрный.</p>
+      </details>
     </section>
   </section>
   <p id="series-missing" hidden>Серия не найдена. <a href="catalog.html?category=bamboo&amp;line=rr">Вернуться к сериям</a>.</p>

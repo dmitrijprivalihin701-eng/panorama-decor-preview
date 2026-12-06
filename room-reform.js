@@ -9,6 +9,7 @@ function showSeries(entry) {
     document.getElementById('series-title').textContent = entry.title;
     document.getElementById('series-breadcrumb').textContent = ' / ' + entry.title;
     renderShopDescription(document.getElementById('series-description'), entry.description);
+    renderSeriesInstallation();
     const cover = document.getElementById('series-cover');
     cover.src = roomReformImage(entry.cover);
     cover.alt = entry.title + ' · иллюстрация из презентации';
@@ -40,4 +41,35 @@ function showSeries(entry) {
     document.getElementById('series-request').href =
         'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject);
     document.getElementById('series').hidden = false;
+}
+
+function renderSeriesInstallation() {
+    const table = document.getElementById('series-profile-codes');
+    const profiles = [
+        ['Соединительный закрытый', 'CC'],
+        ['Соединительный открытый', 'CO'],
+        ['Стартовый с подсветкой', 'SL'],
+        ['Соединительный с подсветкой', 'CL'],
+        ['Наружный угловой', 'CEC'],
+        ['Наружный угловой', 'OEC'],
+        ['Внутренний угловой', 'IC'],
+        ['Завершающий', 'ET'],
+        ['Плинтус с подсветкой', 'LS'],
+        ['Плинтус без подсветки', 'S']
+    ];
+    for (const [title, code] of profiles) {
+        const row = table.insertRow();
+        const type = document.createElement('th');
+        type.scope = 'row';
+        type.textContent = title;
+        row.append(type);
+        for (const thickness of [5, 8]) {
+            const cell = row.insertCell();
+            for (const color of ['BR', 'BL']) {
+                const sku = document.createElement('span');
+                sku.textContent = `${code}-${thickness}-${color}`;
+                cell.append(sku);
+            }
+        }
+    }
 }

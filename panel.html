@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=product-editorial">
+<link rel="stylesheet" href="fresco.css?v=panel-installation">
 <script src="shop.js?v=product-editorial" defer></script>
 <script src="bmb-data.js" defer></script>
-<script src="bmb-panel.js?v=product-editorial" defer></script>
+<script src="bmb-panel.js?v=panel-installation" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 </head>
 <body class="catalog-page shop-page product-page">
@@ -31,7 +31,7 @@
   </div>
 </header>
 <main class="wrap fresco-main">
-  <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / <a id="panel-category" href="catalog.html?category=bamboo">Бамбуковые панели</a><span id="panel-code"></span></div>
+  <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / <a id="panel-category" href="catalog.html?category=bamboo&amp;line=bmb">Бамбуковые панели</a><span id="panel-code"></span></div>
   <section class="fresco-layout" id="panel" hidden>
     <figure class="fresco-photo" id="panel-photo"><div class="shop-gallery-stage"><img id="panel-img" alt=""><p id="panel-image-missing" class="card-image-fallback" hidden>Фото пока недоступно</p></div><div id="panel-gallery" class="fresco-gallery" aria-label="Фотографии товара" hidden></div></figure>
     <div class="fresco-copy">
@@ -49,6 +49,7 @@
       <nav class="product-detail-nav" aria-label="Информация о товаре">
         <a href="#panel-description-title">Описание</a>
         <a href="#panel-details-title">Характеристики</a>
+        <a id="panel-installation-link" href="#panel-installation" hidden>Монтаж</a>
       </nav>
       <div class="product-detail-grid">
         <section aria-labelledby="panel-description-title">
@@ -60,13 +61,21 @@
           <dl id="panel-specs" class="shop-specs"></dl>
         </section>
       </div>
+      <section id="panel-installation" class="panel-installation" aria-labelledby="panel-installation-title" hidden>
+        <h2 id="panel-installation-title">Монтаж</h2>
+        <p>Для стыков, углов, краёв и подсветки используются алюминиевые профили BMB Home. Подбирайте размер по толщине панели и форме примыкания.</p>
+        <details class="installation-profiles">
+          <summary>Алюминиевые профили BMB Home</summary>
+          <ul id="panel-mounting-profiles" class="installation-profile-list"></ul>
+        </details>
+      </section>
     </div>
   </section>
   <section class="product-related" id="panel-related" hidden>
     <div class="product-related-heading"><h2>Похожие дизайны</h2><a>Смотреть все →</a></div>
     <div class="product-related-grid"></div>
   </section>
-  <p id="panel-missing" hidden>Позиция не найдена. <a href="catalog.html?category=bamboo">Вернуться в каталог</a>.</p>
+  <p id="panel-missing" hidden>Позиция не найдена. <a href="catalog.html?category=bamboo&amp;line=bmb">Вернуться в каталог</a>.</p>
 </main>
 </body>
 </html>

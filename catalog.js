@@ -13,7 +13,9 @@ const categoryKey = Object.hasOwn(categories, selected) ? selected : 'wallpaper'
 const category = categories[categoryKey];
 const isBamboo = !searchAll && categoryKey === 'bamboo';
 const isWallArt = categoryKey === 'fresco' || categoryKey === 'panno';
-const isBmb = isBamboo && params.get('line') !== 'rr';
+const panelLine = params.get('line') || (initialQuery ? 'bmb' : 'rr');
+const isBmb = isBamboo && panelLine !== 'rr';
+const isRoomReform = isBamboo && !isBmb;
 const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
     params.get('view') === 'collections';
 const wallpaperCollection = categoryKey === 'wallpaper' && !showWallpaperCollections
@@ -51,7 +53,7 @@ function recordsFor(key, panelLine) {
 
 const categoryRecords = searchAll
     ? [...Object.keys(categories).flatMap(key => recordsFor(key)), ...recordsFor('bamboo', 'rr')]
-    : recordsFor(categoryKey, params.get('line')).filter(item =>
+    : recordsFor(categoryKey, panelLine).filter(item =>
         (!wallpaperBrand || item.brand === wallpaperBrand) &&
         (!wallpaperCollection || item.collectionId === wallpaperCollection.collectionId));
 if (!searchAll && categoryKey === 'wallpaper') {
@@ -91,6 +93,7 @@ if (inlineSearch) {
 let appliedFilters = {group: [], material: [], texture: [], author: [], color: [], theme: [], brand: [], collection: []};
 let appliedSort = '';
 const cards = document.getElementById('cards');
+if (isRoomReform) cards.classList.add('art-cover-grid', 'panel-series-grid');
 const count = document.getElementById('count');
 const sort = document.getElementById('sort');
 const sortInputs = [...sort.querySelectorAll('input')];
@@ -131,17 +134,6 @@ function createFeature() {
             href: 'index-minimal.html#custom-art',
             action: 'Обсудить свой сюжет'
         };
-    } else if (isBamboo && !isBmb) {
-        const series = roomReformSeries.find(item => item.id === 'wood');
-        feature = {
-            label: 'Серия бамбуковых панелей',
-            title: series.title,
-            description: 'Декоры с древесным рисунком. На странице серии можно посмотреть образцы и сравнить оттенки.',
-            image: roomReformImage(series.cover),
-            alt: 'Деревянная серия Room Reform',
-            href: roomReformLink(series),
-            action: 'Смотреть серию'
-        };
     } else if (isBmb) {
         const sample = bmbProducts.find(item => item.sku === '212003');
         feature = {
@@ -151,7 +143,7 @@ function createFeature() {
             image: sample.img,
             alt: 'Тёмный орех из коллекции «Дерево Natural»',
             fallback: 'img/living-room-hero.webp',
-            href: '?category=bamboo&q=Natural',
+            href: '?category=bamboo&line=bmb&q=Natural',
             action: 'Смотреть коллекцию'
         };
     }
@@ -243,7 +235,7 @@ search.placeholder = (inlineSearch || searchAll || isWallArt) ? 'Названи�
 if (isBamboo) {
     const collections = document.getElementById('panel-collections');
     collections.hidden = false;
-    collections.querySelectorAll('a')[isBmb ? 0 : 1].setAttribute('aria-current', 'page');
+    collections.querySelectorAll('a')[isBmb ? 1 : 0].setAttribute('aria-current', 'page');
 }
 for (const [key, entry] of Object.entries(categories)) {
     const link = document.createElement('a');
@@ -253,6 +245,39 @@ for (const [key, entry] of Object.entries(categories)) {
     link.textContent = entry.title;
     if (!searchAll && key === categoryKey) link.setAttribute('aria-current', 'page');
     document.getElementById('categories').append(link);
+}
+
+function createCoverCard(titleText, source, href, actionText, fallback) {
+    const link = document.createElement('a');
+    link.className = 'catalog-brand-card';
+    link.href = href;
+    const media = document.createElement('div');
+    media.className = 'catalog-brand-image';
+    if (source) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => {
+            if (fallback && fallback !== source) {
+                image.addEventListener('error', () => image.remove(), {once: true});
+                image.src = fallback;
+            } else {
+                image.remove();
+            }
+        }, {once: true});
+        image.src = source;
+        media.append(image);
+    }
+    const copy = document.createElement('div');
+    copy.className = 'catalog-brand-copy';
+    const title = document.createElement('h2');
+    title.textContent = titleText;
+    const action = document.createElement('span');
+    action.textContent = actionText;
+    copy.append(title, action);
+    link.append(media, copy);
+    return link;
 }
 
 const brandIndex = document.getElementById('fresco-brands');
@@ -271,45 +296,13 @@ if (showBrandIndex) {
     const grid = document.getElementById('fresco-brand-cards');
     grid.classList.add('art-cover-grid');
     if (categoryKey === 'panno') grid.classList.add('panno-brand-grid');
-    function brandCard(titleText, source, href, actionText, fallback) {
-        const link = document.createElement('a');
-        link.className = 'catalog-brand-card';
-        link.href = href;
-        const media = document.createElement('div');
-        media.className = 'catalog-brand-image';
-        if (source) {
-            const image = document.createElement('img');
-            image.alt = '';
-            image.loading = 'lazy';
-            image.referrerPolicy = 'no-referrer';
-            image.addEventListener('error', () => {
-                if (fallback && fallback !== source) {
-                    image.addEventListener('error', () => image.remove(), {once: true});
-                    image.src = fallback;
-                } else {
-                    image.remove();
-                }
-            }, {once: true});
-            image.src = source;
-            media.append(image);
-        }
-        const copy = document.createElement('div');
-        copy.className = 'catalog-brand-copy';
-        const title = document.createElement('h2');
-        title.textContent = titleText;
-        const action = document.createElement('span');
-        action.textContent = actionText;
-        copy.append(title, action);
-        link.append(media, copy);
-        return link;
-    }
     for (const [brand, items] of artBrands) {
         const fallback = items.find(item => item.img)?.img;
-        grid.append(brandCard(wallArtBrandTitle(brand, categoryKey), covers[brand] || fallback,
+        grid.append(createCoverCard(wallArtBrandTitle(brand, categoryKey), covers[brand] || fallback,
             '?' + new URLSearchParams({category: categoryKey, brand}),
             items.length.toLocaleString('ru-RU') + ' в каталоге →', fallback));
     }
-    const all = brandCard(categoryKey === 'panno' ? 'Смотреть все панно' : 'Смотреть все фрески',
+    const all = createCoverCard(categoryKey === 'panno' ? 'Смотреть все панно' : 'Смотреть все фрески',
         categoryKey === 'panno' ? 'img/custom-art-panno.webp' : 'img/fresco-cover-all.webp',
         '?' + new URLSearchParams({category: categoryKey, view: 'all'}), 'Открыть каталог →', 'img/custom-art-panno.webp');
     all.classList.add('catalog-all-cover');
@@ -551,6 +544,9 @@ function addWallpaperPreview(media, item) {
 }
 
 function createCard(item) {
+    if (isRoomReform) {
+        return createCoverCard(item.title, roomReformImage('cover-' + item.id), item.href, 'Смотреть серию →', item.img);
+    }
     const card = document.createElement('article');
     card.className = 'card';
     const media = document.createElement(item.href ? 'a' : 'div');

@@ -37,6 +37,7 @@ function renderPanel(item) {
         specs.append(row);
     }
     renderShopDescription(document.getElementById('panel-description'), item.description);
+    if (!isWallpaperProduct && item.kind !== 'Профиль') renderPanelInstallation();
     const related = (isWallpaperProduct ? wallpaperProducts : bmbProducts)
         .filter(row => row !== item && row.img && (isWallpaperProduct
             ? row.collectionId === item.collectionId && row.brand === item.brand
@@ -62,4 +63,31 @@ function renderPanel(item) {
     request.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
         encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     document.getElementById('panel').hidden = false;
+}
+
+function renderPanelInstallation() {
+    const list = document.getElementById('panel-mounting-profiles');
+    const profiles = bmbProducts.filter(item => item.kind === 'Профиль');
+    if (!profiles.length) return;
+    for (const profile of profiles) {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = 'panel.html?' + new URLSearchParams({id: profile.id});
+        const image = document.createElement('img');
+        image.src = profile.img;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.loading = 'lazy';
+        const name = document.createElement('span');
+        name.textContent = profile.title.replace(' mm', ' мм').replace('наружний', 'наружный').replace(/^Cкрытый/, 'Скрытый');
+        const code = document.createElement('small');
+        code.textContent = profile.sku;
+        const copy = document.createElement('span');
+        copy.append(name, code);
+        link.append(image, copy);
+        row.append(link);
+        list.append(row);
+    }
+    document.getElementById('panel-installation-link').hidden = false;
+    document.getElementById('panel-installation').hidden = false;
 }

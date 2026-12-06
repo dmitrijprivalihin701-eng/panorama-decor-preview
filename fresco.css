@@ -51,6 +51,21 @@
 .product-detail-nav a:first-child,.product-detail-nav a:hover,.product-detail-nav a:focus-visible {color:var(--wine)}
 .product-detail-grid {display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);gap:clamp(20px,3.8vw,60px);padding-top:24px}
 .product-detail-grid > section + section {border-left:1px solid var(--line);padding-left:clamp(14px,2.4vw,36px)}
+.panel-installation {margin-top:clamp(26px,4vw,52px);padding-top:18px;border-top:1px solid var(--catalog-rule)}
+.product-page .panel-installation h2 {margin:0 0 12px}
+.panel-installation p {max-width:72ch;margin:0 0 14px}
+.installation-profiles {border-block:1px solid var(--line)}
+.installation-profiles summary {padding:11px 0;color:var(--wine);cursor:pointer}
+.installation-profile-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0;padding:0;list-style:none}
+.installation-profile-list li {border-top:1px solid var(--line)}
+.installation-profile-list a {display:flex;align-items:center;gap:12px;padding:8px 0;color:var(--ink);text-decoration:none}
+.installation-profile-list a:hover {color:var(--wine);text-decoration:underline}
+.installation-profile-list img {width:64px;height:48px;flex:none;object-fit:contain;background:#fff8ee}
+.installation-profile-list small {display:block;color:#624f46}
+.installation-profile-table {width:100%;margin-bottom:10px;border-collapse:collapse;text-align:left;font-size:clamp(14px,1.3vw,17px)}
+.installation-profile-table th,.installation-profile-table td {border-top:1px solid var(--line);padding:7px;vertical-align:top}
+.installation-profile-table th[scope="row"] {font-weight:500}
+.installation-profile-table td span {display:block}
 .shop-product-details h2,.shop-specs {margin:0 0 15px}
 .shop-product-details h2 {font:500 clamp(19px,2.3vw,29px)/1.12 var(--catalog-serif);letter-spacing:.13em;text-transform:uppercase}
 .shop-specs {display:grid;gap:0}
@@ -89,5 +104,5 @@
   .fresco-photo {display:flex;flex-direction:column;gap:8px}
   .fresco-gallery {display:flex;width:100%;overflow:auto}
   .fresco-gallery button {flex:0 0 58px}
-  .rr-samples,.shop-product-actions,.product-related-grid {grid-template-columns:1fr}
+  .rr-samples,.shop-product-actions,.product-related-grid,.installation-profile-list {grid-template-columns:1fr}
 }
