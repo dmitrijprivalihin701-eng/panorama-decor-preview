@@ -10,7 +10,12 @@ const frescoProfiles = {
     Affresco: {
         material: 'Флизелиновая основа и декоративная штукатурка',
         description: 'Изображение наносится на рельефную декоративную штукатурку с защитным покрытием. Полотно изготавливается по размерам стены.',
-        textures: ['Velure', 'Beze', 'Velatura', 'Sabbia', 'Pietra', 'Craquelure', 'Colore', 'Colore Light', 'Satin', 'Savanna']
+        minimumArea: '2 м²',
+        production: '5–7 рабочих дней по прайсу фабрики',
+        showReferencePrices: true,
+        textures: Object.entries({Velure:3900, Beze:5200, Velatura:5800, Sabbia:6200, Pietra:7600,
+            Craquelure:7000, Colore:5200, 'Colore Light':5200, Satin:3600, Savanna:4700})
+            .map(([name, price]) => ({name, price}))
     },
     Alltowall: {
         minimumArea: '3 м²',

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Каталог — Panorama Decor</title>
-<link rel="stylesheet" href="catalog.css?v=readable-brand-names">
+<link rel="stylesheet" href="catalog.css?v=discovery">
 <script src="fresco-data.js?v=ortograf-labels" defer></script>
-<script src="fresco-info.js?v=ortograf-import" defer></script>
+<script src="fresco-info.js?v=affresco-rates" defer></script>
 <script src="room-reform-data.js" defer></script>
 <script src="standart-data.js?v=panel-price" defer></script>
 <script src="catalog-textures.js?v=ortograf-import" defer></script>
@@ -16,7 +16,8 @@
 <script src="panno-facets.js" defer></script>
 <script src="shop.js?v=cart-preview" defer></script>
 <script src="catalog-request.js" defer></script>
-<script src="catalog.js?v=standart-cover" defer></script>
+<script src="catalog-discovery.js" defer></script>
+<script src="catalog.js?v=discovery" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
@@ -83,17 +84,19 @@
           <label class="catalog-visually-hidden" for="search">Поиск по каталогу</label>
           <input id="search" type="search">
         </div>
+        <div id="catalog-topics" class="catalog-topics" role="group" aria-label="Быстрые фильтры по сюжету" hidden></div>
+        <div id="catalog-browse-actions" class="catalog-browse-actions" hidden>
+          <label for="sort" class="catalog-visually-hidden">Сортировка</label>
+          <select id="sort">
+            <option value="">По умолчанию</option>
+            <option value="popular">По популярности</option>
+            <option value="new">Сначала новинки</option>
+            <option value="price-low">Сначала дешевле</option>
+            <option value="price-high">Сначала дороже</option>
+          </select>
+        </div>
         <form class="filters" id="catalog-filters" aria-label="Фильтры каталога" hidden>
-          <div id="catalog-topics" class="catalog-topics" role="group" aria-label="Подборки по сюжетам" hidden></div>
           <div class="filter-fields" id="filter-fields"></div>
-          <details class="filter-field catalog-sort" id="sort">
-            <summary><strong>Сортировка</strong><span class="filter-value">По умолчанию</span></summary>
-            <div class="filter-options" role="group" aria-label="Сортировка">
-              <label><input type="radio" name="sort" value="" checked><span>По умолчанию</span></label>
-              <label><input type="radio" name="sort" value="asc"><span>По названию, А–Я</span></label>
-              <label><input type="radio" name="sort" value="desc"><span>По названию, Я–А</span></label>
-            </div>
-          </details>
           <div class="filter-actions">
             <button type="submit" class="filter-apply">Применить</button>
             <button type="button" id="clear">Сбросить фильтры</button>

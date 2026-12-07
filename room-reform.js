@@ -34,12 +34,12 @@ function showSeries(entry, sample) {
     renderShopDescription(description, sample
         ? `Образец фактуры из серии «${entry.title}».`
         : roomReformDescriptions[entry.id]);
-    renderSeriesInstallation();
+    const updateMountingPanelPrice = renderSeriesInstallation();
 
     const cover = document.getElementById('series-cover');
     cover.src = sample ? roomReformSampleImage(sample) : roomReformImage(entry.cover);
     cover.alt = sample ? title + ' · ' + entry.title : entry.title + ' в интерьере';
-    setupSeriesConfigurator(entry, sample);
+    setupSeriesConfigurator(entry, sample, updateMountingPanelPrice);
     if (!sample && entry.samples.length) renderSeriesSamples(entry);
     setupSeriesTabs();
     document.getElementById('series').hidden = false;
@@ -67,7 +67,7 @@ function renderSeriesSamples(entry) {
     document.getElementById('series-samples-tab').hidden = false;
 }
 
-function setupSeriesConfigurator(entry, sample) {
+function setupSeriesConfigurator(entry, sample, updateMountingPanelPrice) {
     const form = document.getElementById('series-configurator');
     const thickness = form.elements.thickness;
     const weights = form.querySelectorAll('[data-panel-weight]');
@@ -89,6 +89,7 @@ function setupSeriesConfigurator(entry, sample) {
         const [, unitPrice, panelPrice, discount10, discount20] = rows[thickness.value === '8' ? 1 : 0];
         const startingPrice = from || options.length > 1;
         const price = roomReformMoney(panelPrice, startingPrice);
+        updateMountingPanelPrice(panelPrice, startingPrice);
         const formatUnit = amount => amount === null ? roomReformMoney(amount) :
             roomReformMoney(amount, startingPrice) + ' / ' + unit;
         const size = '1 220 × 3 000 мм';
@@ -261,4 +262,37 @@ function renderSeriesInstallation() {
             }
         }
     }
+
+    const task = document.getElementById('rr-mounting-task');
+    const include = document.getElementById('rr-mounting-add');
+    const photo = document.getElementById('rr-mounting-photo');
+    const name = document.getElementById('rr-mounting-name');
+    const profilePrice = 1300;
+    let panelPrice = 0;
+    let startingPrice = false;
+    document.getElementById('rr-mounting-rate').textContent = roomReformMoney(profilePrice) + ' / шт.';
+
+    function updateTotals() {
+        const accessories = include.checked ? profilePrice : 0;
+        document.getElementById('rr-mounting-panel-price').textContent = roomReformMoney(panelPrice, startingPrice);
+        document.getElementById('rr-mounting-profile-price').textContent = roomReformMoney(accessories);
+        document.getElementById('rr-mounting-total').textContent = roomReformMoney(panelPrice + accessories, startingPrice);
+    }
+
+    function updateProfile() {
+        const [title, code] = panelProfileExamples.find(([, code]) => code === task.value);
+        name.textContent = title;
+        photo.src = 'img/room-reform/profiles/' + code.toLowerCase() + '-installation.webp';
+        photo.alt = title;
+        include.checked = false;
+        updateTotals();
+    }
+    task.addEventListener('change', updateProfile);
+    include.addEventListener('change', updateTotals);
+    updateProfile();
+    return (price, from) => {
+        panelPrice = price;
+        startingPrice = from;
+        updateTotals();
+    };
 }

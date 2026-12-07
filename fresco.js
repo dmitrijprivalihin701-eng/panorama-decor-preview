@@ -12,6 +12,7 @@ function productPriceLabel(info, reference = info.supplierPrice) {
 }
 
 function showProduct(info, description) {
+    recordCatalogView(info);
     document.title = info.title + ' — Panorama Decor';
     document.getElementById('product-code').textContent = info.sku;
     document.getElementById('product-name-crumb').textContent = info.title;
@@ -35,6 +36,11 @@ function showProduct(info, description) {
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
         document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || info.img);
     const selectedColor = configureColors(info.colorOptions, showPhoto);
+    addInteriorPreview(product, info, () => {
+        const color = selectedColor()?.image;
+        const flatPhoto = photos.find(url => /\/picture\/|[_-]preview\.|\/textures\//i.test(url));
+        return color || info.sourceImage || info.largeImage || flatPhoto || photos[0];
+    });
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
@@ -136,6 +142,25 @@ function configureRequest(info, selectedColor, productKind) {
     const textures = productTextures(info);
     const grid = document.getElementById('swatch-grid');
     const isRoomReformPanno = info.brand === 'Room Reform' && info.kind === 'Фотопанно';
+    const quoteOnly = info.brand === 'Affresco' && wallArtCategory(info) === 'panno';
+    if (quoteOnly) {
+        form.querySelector('[value="cart"]').remove();
+        form.querySelector('[value="quote"]').classList.add('shop-button-primary');
+        form.classList.add('fresco-quote-only');
+    }
+    const guided = ['Ортограф','Affresco','Alltowall'].includes(info.brand) && textures.length > 0;
+    if (guided) {
+        textures.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+        configureTextureGuide(info, textures);
+        document.getElementById('product-swatches').classList.add('guided-textures');
+        const assistance = document.getElementById('texture-assistance');
+        assistance.hidden = false;
+        assistance.addEventListener('click', () => {
+            form.dataset.textureAssistance = 'true';
+            form.requestSubmit(form.querySelector('[value="quote"]'));
+            delete form.dataset.textureAssistance;
+        });
+    }
     if (textures.length) {
         if (isRoomReformPanno) document.getElementById('swatch-heading').textContent = 'Материал';
         texture.add(new Option(isRoomReformPanno ? 'Выбрать материал' : 'Выбрать фактуру', ''));
@@ -185,23 +210,53 @@ function configureRequest(info, selectedColor, productKind) {
     function dimensions() {
         return [form.elements.width.valueAsNumber, form.elements.height.valueAsNumber];
     }
-    form.addEventListener('input', () => {
+    const updateEstimate = () => {
         const [width, height] = dimensions();
-        areaOutput.textContent = width > 0 && height > 0
-            ? 'Площадь: ' + numberFormat.format(width * height / 10000) + ' м²'
-            : '';
-    });
+        const area = width > 0 && height > 0 ? width * height / 10000 : 0;
+        areaOutput.textContent = area ? 'Площадь: ' + numberFormat.format(area) + ' м²' : '';
+        const option = textures.find(entry => entry.name === texture.value);
+        const estimate = document.getElementById('product-estimate');
+        estimate.hidden = !(area && info.showReferencePrices && option?.price);
+        if (estimate.hidden) return;
+        const minimum = Number.parseFloat(String(info.minimumArea || '').replace(',', '.')) || 0;
+        const billedArea = Math.max(area, minimum);
+        document.getElementById('product-estimate-total').textContent = numberFormat.format(billedArea * option.price) + ' ₽';
+        document.getElementById('product-estimate-calculation').textContent =
+            numberFormat.format(billedArea) + ' м² × ' + frescoPricePerMeter(option.price) +
+            (billedArea > area ? ' · минимальная площадь заказа' : '') +
+            (info.brand === 'Affresco' ? ' · по прайсу фабрики, цену уточним' : '');
+    };
+    form.addEventListener('input', updateEstimate);
     texture.addEventListener('change', () => {
         for (const swatch of grid.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
         const option = textures.find(entry => entry.name === texture.value);
         const reference = option?.price ? frescoPricePerMeter(option.price) : info.supplierPrice;
         document.getElementById('product-price').textContent = option?.retailPrice || productPriceLabel(info, reference);
+        updateEstimate();
     });
+    if (guided) {
+        texture.value = textures[0].name;
+        texture.dispatchEvent(new Event('change'));
+        const more = document.getElementById('texture-more');
+        if (textures.length > 4) {
+            const updateGrid = expanded => {
+                for (const [index, swatch] of [...grid.children].entries()) swatch.hidden = !expanded && index >= 4;
+                more.setAttribute('aria-expanded', String(expanded));
+                more.textContent = expanded ? 'Показать меньше' : 'Все фактуры (' + textures.length + ')';
+            };
+            more.hidden = false;
+            updateGrid(false);
+            more.addEventListener('click', () => updateGrid(more.getAttribute('aria-expanded') === 'false'));
+            texture.addEventListener('change', () => {
+                if ([...grid.children].some(swatch => swatch.hidden && swatch.dataset.texture === texture.value)) updateGrid(true);
+            });
+        }
+    }
     form.addEventListener('submit', event => {
         event.preventDefault();
         const [width, height] = dimensions();
         const color = selectedColor();
-        if (event.submitter?.value === 'cart') {
+        if (!quoteOnly && event.submitter?.value === 'cart') {
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
@@ -214,11 +269,54 @@ function configureRequest(info, selectedColor, productKind) {
             'Хочу рассчитать: ' + info.title,
             'Артикул: ' + info.sku,
             'Коллекция: ' + info.brand,
-            'Размер стены: ' + width + ' × ' + height + ' см',
+            width > 0 && height > 0 && 'Размер стены: ' + width + ' × ' + height + ' см',
             color && color.label,
-            texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value
+            form.dataset.textureAssistance ? 'Нужна консультация по выбору фактуры.' :
+                texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value
         ].filter(Boolean);
         location.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) +
             '&body=' + encodeURIComponent(lines.join('\r\n'));
     });
+}
+
+function configureTextureGuide(info, textures) {
+    const guide = document.getElementById('texture-guide');
+    const trigger = document.getElementById('texture-guide-trigger');
+    const list = document.getElementById('texture-guide-options');
+    const uses = {
+        Terra: 'Равномерная кварцевая шероховатость. Подойдёт для матовой акцентной стены и природных сюжетов.',
+        Tempera: 'Рельеф напоминает штрихи кисти. Подчёркивает живописный рисунок и объём при боковом свете.',
+        Aura: 'Лёгкий перламутровый эффект и мягкий рельеф. Подойдёт для спокойного интерьера с деликатным отблеском.',
+        Velure: 'Матовая слегка шероховатая поверхность. Подходит для спокойных сюжетов и стен с равномерным светом.',
+        Velatura: 'Поверхность с рельефом широких мазков. Подчёркивает живописный характер рисунка.',
+        Beze: 'Выраженный рельеф венецианской штукатурки. Подходит для акцентной стены.',
+        Sabbia: 'Песчаный рельеф. Фабрика допускает применение во влажных помещениях.',
+        Pietra: 'Каменная фактура. Фабрика допускает применение во влажных помещениях.',
+        Craquelure: 'Сетка декоративных трещин даёт эффект старинной стены.',
+        Colore: 'Цветная фактура. Фабрика предусматривает цветопробу для оценки оттенка.',
+        'Colore Light': 'Версия Colore. Сравните образцы и согласуйте цветопробу.',
+        Satin: 'Для визуально более ровной стены. Оцените блеск на образце при боковом свете.',
+        Savanna: 'Выразительная декоративная поверхность. Подходит для акцентной стены.',
+    };
+    for (const option of textures) {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        term.textContent = option.name;
+        detail.textContent = uses[option.name] ||
+            (/кракелюр/i.test(option.name) ? 'Декоративные трещины создают эффект состаренной стены.' :
+            /золото|серебро|перламутр/i.test(option.name) ? 'Декоративный отблеск заметнее при боковом свете.' :
+            /бархат/i.test(option.name) ? 'Бархатистая поверхность. Подходит для спокойных сюжетов и плавных переходов цвета.' :
+            /суперфасад/i.test(option.name) ? 'Фасадный вариант. Условия применения подтвердим при расчёте.' :
+            'Сравните рельеф с соседними вариантами на образце при освещении вашей комнаты.');
+        row.append(term, detail);
+        list.append(row);
+    }
+    if (info.brand === 'Affresco') {
+        const note = document.createElement('p');
+        note.textContent = 'Цены показаны по опубликованному прайсу Affresco. Подтвердим их при расчёте заказа.';
+        list.after(note);
+    }
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => guide.showModal());
 }

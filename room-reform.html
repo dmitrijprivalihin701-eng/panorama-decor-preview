@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=rr-decor-thumbnails">
+<link rel="stylesheet" href="fresco.css?v=rr-mounting-task">
 <script src="shop.js?v=rr-panel-options" defer></script>
 <script src="room-reform-data.js?v=rr-prices" defer></script>
 <script src="panel-profiles.js" defer></script>
-<script src="room-reform.js?v=shared-panel-profiles" defer></script>
+<script src="room-reform.js?v=rr-mounting-task" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 </head>
 <body class="catalog-page shop-page product-page">
@@ -103,10 +103,29 @@
       </section>
       <section id="series-installation" class="panel-installation" role="tabpanel" aria-labelledby="series-installation-tab" hidden>
         <h2 id="series-installation-title">Монтаж</h2>
-        <p>Room Reform выпускает металлические профили и плинтусы для панелей толщиной 5 и 8 мм. Длина профилей — 3 м. Выберите тип примыкания и сверьте толщину панели перед заказом.</p>
-        <div id="series-profile-gallery" class="rr-profile-gallery"></div>
+        <div class="rr-mounting-picker">
+          <label>Место монтажа
+            <select id="rr-mounting-task">
+              <option value="CC">Стык двух панелей</option>
+              <option value="IC">Внутренний угол</option>
+              <option value="ET">Край панели</option>
+              <option value="LS">Стык стены и пола</option>
+            </select>
+          </label>
+          <label class="rr-mounting-option">
+            <img id="rr-mounting-photo" alt="">
+            <span><strong id="rr-mounting-name"></strong><small>Длина 3 м</small><span id="rr-mounting-rate"></span></span>
+            <input id="rr-mounting-add" type="checkbox" aria-label="Учесть профиль в расчёте">
+          </label>
+          <dl class="rr-variant-specs" aria-live="polite">
+            <div><dt>Панель · 1 шт.</dt><dd id="rr-mounting-panel-price"></dd></div>
+            <div><dt>Комплектующие</dt><dd id="rr-mounting-profile-price"></dd></div>
+            <div class="rr-mounting-total"><dt>Итого за материалы</dt><dd id="rr-mounting-total"></dd></div>
+          </dl>
+        </div>
         <details class="installation-profiles">
           <summary>Профили и плинтусы Room Reform</summary>
+          <div id="series-profile-gallery" class="rr-profile-gallery"></div>
           <table class="installation-profile-table">
             <caption class="catalog-visually-hidden">Артикулы профилей и плинтусов Room Reform</caption>
             <thead><tr><th scope="col">Тип профиля</th><th scope="col">Для панелей 5 мм</th><th scope="col">Для панелей 8 мм</th></tr></thead>

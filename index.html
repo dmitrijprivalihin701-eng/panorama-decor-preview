@@ -184,6 +184,14 @@ a{color:var(--ink)}
 .room-copy {position:absolute;z-index:2;top:51%;left:0;right:0;transform:translateY(-50%);display:grid;justify-items:center;gap:clamp(8px,1vw,16px);padding-inline:16px;text-align:center;pointer-events:none}
 .room-copy h1 {font:400 clamp(34px,4.35vw,90px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.13em;text-transform:uppercase}
 .room-copy a {pointer-events:auto}
+.room-promise {margin:0;max-width:38ch;color:var(--ink);font:500 clamp(13px,1.35vw,22px)/1.18 "Cormorant Garamond",Georgia,serif;text-shadow:0 0 12px #fff3e7}
+.room-promise a {text-decoration:underline;text-underline-offset:.2em}
+.m-popular {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.m-popular a {display:grid;gap:6px;align-content:start;color:inherit}
+.m-popular img {width:100%;aspect-ratio:3/2;object-fit:cover}
+.m-popular strong {font:500 clamp(17px,2vw,24px)/1.15 "Cormorant Garamond",Georgia,serif}
+.m-popular small {color:var(--wine)}
+@media(max-width:720px){.m-popular{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.room-promise{max-width:35ch}}
 .room-types {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:clamp(8px,1.15vw,18px)}
 .room-types a {display:inline-flex;align-items:center;min-height:26px;font:600 clamp(10px,1vw,17px)/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.13em;text-transform:uppercase}
 .room-types a + a::before {content:"";width:3px;height:3px;margin-right:clamp(8px,1.15vw,18px);color:var(--wine);background:currentColor;border-radius:50%}
@@ -482,6 +490,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     </div>
     <nav id="site-menu" class="hero-menu" aria-label="Информация о магазине" hidden>
       <a href="#about">О компании</a>
+      <a href="#popular">Популярные товары</a>
       <a href="#brands">Наши бренды</a>
       <a href="#directions">Как добраться</a>
       <a href="#contacts">Контакты</a>
@@ -505,6 +514,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
   </div>
   <div class="room-copy">
     <h1>Декор для стен</h1>
+    <p class="room-promise">Декор под ваш интерьер. <a href="#services">Проконсультируем</a>, рассчитаем, подготовим и смонтируем.</p>
     <nav class="room-types" aria-label="Разделы каталога">
       <a href="catalog.html?category=wallpaper">Обои</a>
       <a href="catalog.html?category=fresco">Фрески</a>
@@ -534,6 +544,16 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     <a href="#form" class="m-btn" data-service="Фреска или панно по своему изображению">Обсудить свой сюжет</a>
   </div>
 </div>
+</section>
+
+<section id="popular" class="wrap m-sec" aria-labelledby="popular-title">
+  <div class="m-head"><h2 class="m-h" id="popular-title">Популярные товары</h2></div>
+  <div class="m-popular">
+    <a href="fresco.html?brand=Affresco&amp;sku=ID139729"><img src="img/textures/photo-affresco-id139729.jpg" alt="" loading="lazy" decoding="async"><strong>Плакучая ива</strong><small>Фреска · Affresco</small></a>
+    <a href="fresco.html?brand=Alltowall&amp;sku=s742"><img src="https://alltowall.ru/upload/shop_5/9/9/8/item_9987/s742_interior.jpg" alt="" loading="lazy" decoding="async"><strong>Альстромерии</strong><small>Фреска · Alltowall</small></a>
+    <a href="fresco.html?brand=Room+Reform&amp;sku=C8301"><img src="img/textures/photo-room-reform-c8301.jpg" alt="" loading="lazy" decoding="async"><strong>Arazzo</strong><small>Панно · Room Reform</small></a>
+    <a href="wallpaper.html?id=bigi-5064-1"><img src="https://oboi-ma.ru/f/product/5064_2_89.jpg" alt="" loading="lazy" decoding="async"><strong>Bigi 5064-1</strong><small>Обои · Bernardo Bartalucci</small></a>
+  </div>
 </section>
 
 <section id="services" class="wrap m-sec">

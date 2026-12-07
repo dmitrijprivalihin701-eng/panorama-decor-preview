@@ -20,6 +20,8 @@ function renderPanel(item) {
     document.getElementById('panel-price').textContent = item.availability || item.retailPrice ||
         (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
     if (isWallpaperProduct) {
+        recordCatalogView(item);
+        addInteriorPreview(document.getElementById('panel'), item, () => item.img || item.photos[0]);
         const categoryLink = document.getElementById('panel-category');
         categoryLink.href = 'catalog.html?' + new URLSearchParams({category: 'wallpaper', view: 'products', brand: item.brand, collection: item.collectionId});
         categoryLink.textContent = item.collection;

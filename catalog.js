@@ -81,7 +81,8 @@ const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
         const [colors = [], themes = []] = item.category === 'panno'
             ? pannoFacets[item.brand]?.[item.sku] || []
             : [];
-        return {...item, colors, themes: item.themes || themes, swatches: productTextures(item)};
+        const record = {...item, colors: [...new Set([...(item.colors || []), ...colors])], themes: item.themes || themes, swatches: productTextures(item)};
+        return {...record, discovery: catalogDiscovery(record)};
     });
 
 const search = document.getElementById('search');
@@ -98,26 +99,26 @@ if (inlineSearch) {
     searchPanel.classList.add('catalog-search-inline');
     searchPanel.hidden = false;
 }
-let appliedFilters = {group: [], material: [], texture: [], author: [], color: [], theme: [], brand: [], collection: []};
+let appliedFilters = {group: [], material: [], texture: [], author: [], color: [], theme: [], brand: [], collection: [],
+    coating: [], subject: [], room: [], style: [], priceBand: []};
 let appliedSort = '';
 const cards = document.getElementById('cards');
 if (isRoomReform) cards.classList.add('art-cover-grid', 'panel-series-grid');
 const count = document.getElementById('count');
 const sort = document.getElementById('sort');
-const sortInputs = [...sort.querySelectorAll('input')];
-const sortLabel = input => input.nextElementSibling.textContent;
-function updateSortLabel() {
-    sort.querySelector('.filter-value').textContent = sortLabel(sortInputs.find(input => input.checked));
-}
-sort.addEventListener('change', updateSortLabel);
-sort.querySelector('summary').addEventListener('click', () => closeFilters(sort));
+const browseActions = document.getElementById('catalog-browse-actions');
+browseActions.prepend(filtersToggle);
+browseActions.hidden = false;
+sort.addEventListener('change', () => {
+    appliedSort = sort.value;
+    render();
+});
 const pagination = document.getElementById('pagination');
 const topics = document.getElementById('catalog-topics');
 const collator = new Intl.Collator('ru', {numeric: true});
 const pageSize = 12;
 const twoColumns = matchMedia('(max-width: 960px)');
 let activeTopic = '';
-let pendingTopic = '';
 
 function createFeature() {
     let feature;
@@ -318,7 +319,9 @@ function itemGroup(item) {
 }
 
 function itemTextureNames(item) {
-    return [item.texture, ...item.swatches.map(option => option.name)];
+    const recorded = [item.texture, item.specs?.['Фактура'], item.specifications?.['Фактура'],
+        ...item.swatches.map(option => option.name)].filter(Boolean);
+    return recorded.length ? recorded : ['Не указана'];
 }
 
 function createFilter(name, title, emptyLabel, values, images) {
@@ -409,9 +412,18 @@ const authorName = item => item.author || 'Автор не указан';
 if (categoryKey === 'panno') {
     filterFields.classList.add('panno-filter-fields');
     updateFilterSummaries.push(
-        createFilter('color', 'Цвет', 'Все цвета', records.flatMap(item => item.colors).sort(collator.compare)),
         createFilter('author', 'Автор работы', 'Все авторы', records.map(authorName).sort(collator.compare)),
         createFilter('theme', 'Тематика', 'Все темы', records.flatMap(item => item.themes).sort(collator.compare))
+    );
+}
+if (categoryKey !== 'bamboo' || searchAll) {
+    updateFilterSummaries.push(
+        createFilter('coating', 'Тип покрытия', 'Все покрытия', records.map(item => item.discovery.coating)),
+        createFilter('color', 'Цвет', 'Все цвета', records.flatMap(item => item.discovery.colors).sort(collator.compare)),
+        createFilter('subject', 'Сюжет', 'Все сюжеты', Object.keys(catalogSubjects)),
+        createFilter('room', 'Помещение', 'Все помещения', Object.keys(catalogRooms)),
+        createFilter('style', 'Стиль интерьера', 'Все стили', Object.keys(catalogStyles)),
+        createFilter('priceBand', 'Стоимость', 'Любая стоимость', ['До 3 000 ₽','3 000–5 999 ₽','6 000–9 999 ₽','От 10 000 ₽','По запросу'])
     );
 }
 if (isWallArt && !(categoryKey === 'panno' && artBrand)) {
@@ -434,9 +446,9 @@ filterForm.addEventListener('keydown', event => {
     }
 });
 
-if (categoryKey === 'fresco') {
+if (['fresco','panno','wallpaper'].includes(categoryKey)) {
     topics.hidden = false;
-    for (const [label, value] of [['Все сюжеты', ''], ['Пейзажи', 'пейзаж'], ['Растения', 'растени'], ['Цветы', 'цветы'], ['Птицы', 'птиц'], ['Абстракция', 'абстракц'], ['Детские', 'детск']]) {
+    for (const [label, value] of [['Все', ''], ...Object.keys(catalogSubjects).map(label => [label, label])]) {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
@@ -447,14 +459,15 @@ if (categoryKey === 'fresco') {
     topics.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
-        pendingTopic = button.dataset.topic;
+        activeTopic = button.dataset.topic;
         updateTopicButtons();
+        render();
     });
 }
 
 function updateTopicButtons() {
     for (const button of topics.children) {
-        button.setAttribute('aria-pressed', String(button.dataset.topic === pendingTopic));
+        button.setAttribute('aria-pressed', String(button.dataset.topic === activeTopic));
     }
 }
 
@@ -494,16 +507,14 @@ function updateAppliedChips() {
     if (activeTopic) {
         const label = [...topics.children].find(button => button.dataset.topic === activeTopic).textContent;
         add(label, () => {
-            if (pendingTopic === activeTopic) pendingTopic = '';
             activeTopic = '';
             updateTopicButtons();
         });
     }
     if (appliedSort) {
-        const label = sortLabel(sortInputs.find(input => input.value === appliedSort));
+        const label = sort.selectedOptions[0].textContent;
         add(label, () => {
-            if (sortInputs.find(input => input.checked).value === appliedSort) sortInputs[0].checked = true;
-            updateSortLabel();
+            sort.value = '';
             appliedSort = '';
         });
     }
@@ -686,7 +697,6 @@ function render(page = 1) {
     const browsingBrands = showBrandIndex && !query && !activeTopic &&
         !Object.values(appliedFilters).some(values => values.length) && !appliedSort;
     brandIndex.hidden = !browsingBrands;
-    if (categoryKey === 'panno') filtersToggle.hidden = browsingBrands;
     cards.hidden = browsingBrands;
     count.hidden = browsingBrands;
     if (browsingBrands) {
@@ -700,25 +710,44 @@ function render(page = 1) {
             !appliedFilters.group.includes(group)) return false;
         const subjects = [item.title, item.collection, ...(item.tags || []), ...item.themes];
         const textureNames = itemTextureNames(item);
-        const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...item.colors, ...textureNames, categories[item.category].title];
+        const {discovery} = item;
+        const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...discovery.colors, ...textureNames, categories[item.category].title];
+        const facetMatches = (name, values) => !appliedFilters[name].length || appliedFilters[name].some(value => values.includes(value));
         return (!appliedFilters.group.length || appliedFilters.group.includes(group)) &&
             (!appliedFilters.brand.length || appliedFilters.brand.includes(item.brand)) &&
             (!appliedFilters.collection.length || appliedFilters.collection.includes(item.collection)) &&
             (!appliedFilters.material.length || appliedFilters.material.includes(item.material)) &&
             (!appliedFilters.author.length || appliedFilters.author.includes(authorName(item))) &&
-            (!appliedFilters.color.length || appliedFilters.color.some(color => item.colors.includes(color))) &&
+            facetMatches('color', discovery.colors) &&
+            facetMatches('coating', [discovery.coating]) &&
+            facetMatches('subject', discovery.subjects) &&
+            facetMatches('room', discovery.rooms) &&
+            facetMatches('style', discovery.styles) &&
+            facetMatches('priceBand', [catalogPriceBand(discovery.price)]) &&
             (!appliedFilters.theme.length || appliedFilters.theme.some(theme => item.themes.includes(theme))) &&
             (!appliedFilters.texture.length || appliedFilters.texture.some(name => textureNames.includes(name))) &&
-            (!activeTopic || subjects.some(value => value && normalize(value).includes(activeTopic))) &&
+            (!activeTopic || discovery.subjects.includes(activeTopic)) &&
             (!query || searchable.some(value => value && normalize(value).includes(query)));
     });
     updateAppliedChips();
     count.classList.toggle('catalog-visually-hidden', Boolean(matches.length));
     count.textContent = matches.length ? 'Найдено: ' + matches.length : 'Ничего не найдено. Измените запрос или сбросьте фильтры.';
-    if (appliedSort) {
-        matches.sort((a, b) => appliedSort === 'asc'
-            ? collator.compare(a.title, b.title)
-            : collator.compare(b.title, a.title));
+    if (appliedSort === 'popular') {
+        const views = readCatalogViews();
+        const score = item => (Number(views[item.brand + ':' + item.sku]) || 0) * 10 +
+            Number(featuredCatalogCodes.includes(item.sku));
+        matches.sort((a, b) => score(b) - score(a));
+    } else if (appliedSort === 'new') {
+        matches.sort((a, b) => b.discovery.novelty - a.discovery.novelty || b.discovery.date - a.discovery.date);
+    } else if (appliedSort) {
+        const direction = appliedSort === 'price-low' ? 1 : -1;
+        matches.sort((a, b) => {
+            const first = a.discovery.price;
+            const second = b.discovery.price;
+            return first === null || second === null
+                ? Number(first === null) - Number(second === null)
+                : direction * (first - second);
+        });
     }
     const start = (page - 1) * pageSize;
     cards.replaceChildren(...matches.slice(start, start + pageSize).map(createCard));
@@ -754,8 +783,6 @@ document.addEventListener('keydown', event => {
 function applyFilters() {
     const data = new FormData(filterForm);
     appliedFilters = Object.fromEntries(Object.keys(appliedFilters).map(name => [name, data.getAll(name)]));
-    appliedSort = data.get('sort') || '';
-    activeTopic = pendingTopic;
     showCatalogPanel(null);
     render();
     filtersToggle.focus();
@@ -766,9 +793,10 @@ filterForm.addEventListener('submit', event => {
 });
 document.getElementById('clear').addEventListener('click', () => {
     filterForm.reset();
-    updateSortLabel();
+    sort.value = '';
+    appliedSort = '';
     for (const update of updateFilterSummaries) update?.();
-    pendingTopic = '';
+    activeTopic = '';
     updateTopicButtons();
     applyFilters();
 });
