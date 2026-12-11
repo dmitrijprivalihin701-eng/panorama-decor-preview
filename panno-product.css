@@ -158,12 +158,21 @@
 .panno-zoom-artwork {position:relative;margin:auto;width:min(100%,var(--zoom-width,100vh));aspect-ratio:var(--crop-ratio,1.5);overflow:hidden;background:#e8dbce;border:1px dashed var(--panno-wine)}
 .panno-zoom-artwork img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .wall-art-try-on .interior-pattern {inset:auto;opacity:1;mix-blend-mode:normal;object-fit:cover;object-position:center;box-shadow:0 0 0 1px #47312655}
+.wall-art-try-on .interior-fresco-fill .interior-pattern {transform:translate(-50%, -50%);object-fit:fill;box-shadow:none}
 .wall-art-try-on .interior-stage img {max-width:none}
 .wall-art-try-on .interior-base {display:block;width:100%;height:auto}
 .wall-art-try-on .interior-upload {position:relative;display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1px solid var(--panno-wine);border-radius:7px;font:500 24px/1 Arial;color:var(--panno-wine);cursor:pointer}
 .wall-art-try-on .interior-upload input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .wall-art-try-on .interior-upload:focus-within {outline:2px solid var(--panno-wine);outline-offset:2px}
 .wall-art-try-on .interior-preview-tools {display:grid;gap:8px;padding:10px;border:1px solid var(--panno-line);border-radius:6px;background:#f4e8dc;font-size:13px}
+.wall-art-try-on .interior-preview-tools label {display:flex;align-items:center;gap:8px}
+.interior-fresco-controls {box-sizing:border-box;width:100%;min-width:0;margin:0;padding:12px;border:1px solid var(--panno-line);border-radius:6px;font-size:14px}
+.interior-fresco-controls legend {padding:0 5px;font-weight:700}
+.interior-fresco-dimensions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.interior-fresco-controls input[type="number"] {box-sizing:border-box;width:100%;padding:7px 8px;border:1px solid var(--panno-line);border-radius:4px;background:#fff8ef;color:var(--panno-ink);font:inherit}
+.interior-fresco-controls input[type="range"] {width:100%;min-width:0;margin:0;accent-color:var(--panno-wine)}
+.interior-fresco-controls .interior-fresco-zoom {display:grid;grid-template-columns:1fr auto;margin-top:12px}
+.interior-fresco-zoom input {grid-column:1/-1}
 .wall-art-try-on .interior-controls {margin:7px 0}
 .wall-art-try-on .interior-controls input {accent-color:var(--panno-wine)}
 .wall-art-try-on .interior-policies {display:none}

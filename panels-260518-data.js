@@ -15,6 +15,9 @@ const panels260518Profiles = [
     {code: 'GDHSNJ-0809', title: 'Завершающий прямой', color: 'Серый'}
 ];
 
+// Bamburum lists these prices per unit for each matched panel and slat.
+const panels260518SupplierRates = {'Стеновая панель': 8900, 'Рейка': 2380};
+
 // Dimensions and individual source pages verified against the Bamburum catalogue.
 const panels260518Specs = {
     '002': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-002'],
@@ -128,6 +131,7 @@ const panels260518Products = [
     const base = {...item, collection: panels260518Collection.title};
     if (!reference) return base;
     const [width, length, thickness, slug] = reference;
+    const supplierUnitPrice = panels260518SupplierRates[item.kind];
     const isSpc = thickness === 3;
     const conflictingMaterial = ['7101', '7102', '7103', '7104', '7105'].includes(code);
     const material = conflictingMaterial ? 'Уточняется у поставщика'
@@ -138,6 +142,9 @@ const panels260518Products = [
         size: width + ' × ' + length + ' мм',
         width: width / 10,
         height: length / 10,
+        supplierUnitPrice,
+        supplierPrice: supplierUnitPrice ? supplierUnitPrice.toLocaleString('ru-RU') + ' ₽ / шт.' : '',
+        showReferencePrices: Boolean(supplierUnitPrice),
         specs: {
             'Фактура': item.texture,
             'Состав': material,

@@ -108,6 +108,7 @@ function renderPanel(item) {
         putInShopCart({
             href: shopProductHref(), image: item.img || item.photos[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
+            priceLabel: isSupplierPanel ? item.supplierPrice : undefined,
             ...selectedStandart?.(), profiles: order?.profileLabel() || undefined
         }, document.getElementById('panel-cart-status'), order?.count() ?? 1);
     });
@@ -136,7 +137,7 @@ function renderPanel(item) {
                 width: variant.width, height: variant.height,
                 price: variant.unitPrice * variant.width * variant.height / 10000,
                 from: true, image: item.img
-            } : {width: item.width, height: item.height, price: null, image: item.img});
+            } : {width: item.width, height: item.height, price: item.supplierUnitPrice ?? null, image: item.img});
         };
         if (selectedStandart) document.getElementById('standart-panel-options').addEventListener('change', refreshOrder);
         refreshOrder();

@@ -246,7 +246,7 @@ function setupPannoDimensions(form, getArtwork, referenceSize, category, customS
             ? values.map(value => value.toLocaleString('ru-RU')).join(' × ') + ' см' : 'Укажите ширину и высоту';
     }
     fields.forEach(field => field.addEventListener('input', syncDimensions));
-    syncDimensions();
+    fields[0].dispatchEvent(new Event('input', {bubbles:true}));
 }
 
 function setupPannoInfo(details, info, interior, isPanno) {
