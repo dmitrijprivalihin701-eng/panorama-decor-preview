@@ -263,3 +263,14 @@
 #wall-size-link {display:inline-block;margin-top:8px;color:var(--wine);text-decoration:underline;text-underline-offset:.2em}
 #apply-wall-size:disabled {opacity:.55;cursor:default}
 @media (max-width:760px){.m-calc-grid{grid-template-columns:1fr;gap:16px}}
+
+.wallpaper-try-on .interior-wallpaper-zoom input {
+  width:100%;
+  margin:0;
+  accent-color:var(--wine);
+}
+.wallpaper-try-on .interior-preview-tools label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}

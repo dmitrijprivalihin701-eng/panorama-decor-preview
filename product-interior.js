@@ -1,16 +1,3 @@
-const previewRooms = [
-    {name:'Гостиная', photo:'img/wallpaper-preview-room.webp',
-        wall:'0 0,100% 0,100% 82%,60% 82%,57% 72%,48% 65%,16% 65%,6% 70%,0 76%'},
-    {name:'Спальня', photo:'img/bedroom.jpg',
-        wall:'58% 23%,96% 12%,96% 61%,85% 70%,72% 54%,58% 48%'},
-    {name:'Кухня', photo:'img/int_kitchen.jpg',
-        wall:'2% 55%,36% 55%,36% 95%,2% 95%'},
-    {name:'Прихожая', photo:'img/int_blue_hall.jpg',
-        wall:'59% 0,100% 0,100% 61%,78% 58%,65% 62%,59% 63%'},
-    {name:'Ванная', photo:'img/vannaya_poster.jpg',
-        wall:'3% 3%,97% 3%,97% 54%,69% 54%,70% 22%,63% 14%,51% 11%,39% 15%,32% 24%,31% 55%,4% 55%'}
-];
-
 const wallArtRooms = [
     {name:'Гостиная', photo:'img/panno-preview-living.webp', bounds:[17,10,68,52],
         wall:[[4,0],[95.2,0],[94.6,73.6],[89.6,72.8],[89.8,67.6],[78.9,67.8],[77.4,66.6],
@@ -41,12 +28,19 @@ const wallArtRooms = [
             [14.5,69.8],[11.3,70.2],[10,72.3],[7.5,74],[6.8,80],[6.7,93],[5.2,93],[5.2,7]]}
 ];
 
+const wallpaperRooms = [
+    ...wallArtRooms,
+    {name:'Ванная', photo:'img/wallpaper-preview-bathroom.webp',
+        wall:[[0,0],[100,0],[100,65.8],[0,65.8]]}
+];
+
 function addInteriorPreview(product, item, getTexture, artType) {
     const wallArt = Boolean(artType);
     const fullFresco = artType === 'fresco';
-    const roomOptions = wallArt ? wallArtRooms : previewRooms;
+    const roomOptions = wallArt ? wallArtRooms : wallpaperRooms;
     const section = document.createElement('section');
     section.className = 'product-interior shop-product-details';
+    if (!wallArt) section.classList.add('wallpaper-try-on');
     section.id = 'interior-preview';
     section.innerHTML = `
       <h2>Посмотреть в интерьере</h2>
@@ -58,7 +52,7 @@ function addInteriorPreview(product, item, getTexture, artType) {
           <div class="interior-corners" hidden></div>
         </figure>
         <div class="interior-copy">
-          <p>Эскиз помогает оценить рисунок в комнате. Масштаб, цвет и свет при монтаже могут отличаться.</p>
+          <p>Выберите комнату или добавьте своё фото. Ползунок меняет масштаб рисунка на стене.</p>
           <label>Примерить на моём фото <input type="file" accept="image/*"></label>
           ${fullFresco ? `<fieldset class="interior-fresco-controls">
             <legend>Размер стены</legend>
@@ -78,8 +72,11 @@ function addInteriorPreview(product, item, getTexture, artType) {
           </div>`}
           <div class="interior-wall-tools" hidden>
             <p>Перетащите четыре точки к углам стены. С клавиатуры используйте стрелки.</p>
-            <label data-texture-scale>Масштаб текстуры <input type="range" min="20" max="100" value="45"></label>
           </div>
+          ${wallArt ? '' : `<label class="interior-wallpaper-zoom" data-texture-scale>Масштаб рисунка
+            <input type="range" min="20" max="100" value="42">
+          </label>`}
+          <div class="interior-preview-tools"><label><input type="checkbox" data-hide-art> Показать комнату без рисунка</label></div>
           <small class="interior-status" role="status"></small>
           <a class="shop-button" data-tryon>Запросить ИИ-примерку</a>
         </div>
@@ -100,8 +97,8 @@ function addInteriorPreview(product, item, getTexture, artType) {
         picker.setAttribute('aria-label', 'Добавить фото комнаты');
         section.querySelector('.interior-rooms').append(upload);
         section.querySelector('.interior-copy > p').textContent = 'Выберите комнату или добавьте своё фото.';
-        section.querySelector('.interior-fresco-controls, .interior-controls').insertAdjacentHTML('beforebegin',
-            '<div class="interior-preview-tools"><label><input type="checkbox" data-hide-art> Показать комнату без рисунка</label></div>');
+        const tools = section.querySelector('.interior-preview-tools');
+        section.querySelector('.interior-fresco-controls, .interior-controls').before(tools);
     }
     const details = product.querySelector('.shop-product-details');
     details.before(section);
@@ -127,8 +124,7 @@ function addInteriorPreview(product, item, getTexture, artType) {
     const surface = section.querySelector('.interior-surface');
     const corners = section.querySelector('.interior-corners');
     const wallTools = section.querySelector('.interior-wall-tools');
-    const scale = wallTools.querySelector('input');
-    const scaleField = scale.closest('label');
+    const scale = section.querySelector('[data-texture-scale] input');
     const initialCorners = [[15, 13], [85, 13], [85, 77], [15, 77]];
     let points = initialCorners.map(point => [...point]);
     const controls = section.querySelector('.interior-controls');
@@ -228,17 +224,16 @@ function addInteriorPreview(product, item, getTexture, artType) {
             pattern.src = image;
         }
         const custom = customWall();
-        const tiled = custom && !wallArt;
-        const paintedWall = custom ? points : fullFresco ? roomOptions[activeRoom].wall : null;
-        const mask = paintedWall ? paintedWall.map(([left, top]) => left + '% ' + top + '%').join(',')
-            : !wallArt && roomOptions[activeRoom]?.wall;
+        const tiled = !wallArt;
+        const paintedWall = custom ? points : (fullFresco || tiled) ? roomOptions[activeRoom].wall : null;
+        const mask = paintedWall?.map(([left, top]) => left + '% ' + top + '%').join(',');
         surface.style.clipPath = mask ? 'polygon(' + mask + ')' : '';
         surface.classList.toggle('interior-tiled', tiled);
         surface.classList.toggle('interior-fresco-fill', fullFresco);
         const ready = Boolean(image && pattern.dataset.ready && !pattern.dataset.failed && !compare?.checked);
         surface.hidden = !ready;
         surface.style.backgroundImage = tiled && ready ? 'url(' + JSON.stringify(pattern.currentSrc || pattern.src) + ')' : '';
-        surface.style.backgroundSize = scale.value + '% auto';
+        if (tiled) surface.style.backgroundSize = scale.value + '% auto';
         if (custom) {
             for (const [index, [left, top]] of points.entries()) {
                 handles[index].style.left = left + '%';
@@ -288,7 +283,6 @@ function addInteriorPreview(product, item, getTexture, artType) {
         const custom = customWall();
         corners.hidden = !custom;
         wallTools.hidden = !custom;
-        scaleField.hidden = wallArt;
         if (controls) controls.hidden = !wallArt;
         if (wallArt && controls && room) controls.querySelector('[data-wall="size"]').value = 95;
         for (const [position, button] of buttons.entries()) button.setAttribute('aria-pressed', String(position === index));
@@ -327,7 +321,7 @@ function addInteriorPreview(product, item, getTexture, artType) {
         showRoom(-1);
     });
     controls?.addEventListener('input', updateWall);
-    scale.addEventListener('input', updateWall);
+    scale?.addEventListener('input', updateWall);
     compare?.addEventListener('change', updateWall);
     if (wallArt) form?.addEventListener('input', updateWall);
     product.querySelector('#color-grid')?.addEventListener('click', updateWall);
