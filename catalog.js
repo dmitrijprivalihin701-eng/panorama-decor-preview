@@ -15,6 +15,7 @@ const isPanelCatalog = !searchAll && categoryKey === 'bamboo';
 const panelLine = params.get('line');
 const isStandart = isPanelCatalog && panelLine === 'standart';
 const isRoomReform = isPanelCatalog && panelLine === 'rr';
+const isBmbHome = isPanelCatalog && panelLine === 'bmb';
 const isPanels260518 = isPanelCatalog && panelLine === panels260518Collection.line;
 const panelBrandIndex = isPanelCatalog && params.get('view') === 'brands';
 const panelTextureIndex = isPanelCatalog && params.get('view') === 'textures';
@@ -22,13 +23,12 @@ const panelGroupView = panelBrandIndex || panelTextureIndex;
 const isWallArt = categoryKey === 'fresco' || categoryKey === 'panno';
 const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
     params.get('view') === 'collections';
-const wallpaperCollection = categoryKey === 'wallpaper' && !showWallpaperCollections
-    ? wallpaperProducts.find(item => item.collectionId === params.get('collection') &&
-        (!params.has('brand') || item.brand === params.get('brand')))
-    : null;
-const wallpaperBrand = !searchAll && categoryKey === 'wallpaper' && !showWallpaperCollections
-    ? wallpaperProducts.find(item => item.brand === params.get('brand'))?.brand
-    : '';
+const filterWallpaper = !searchAll && categoryKey === 'wallpaper' && !showWallpaperCollections;
+const wallpaperCollectionId = filterWallpaper ? params.get('collection') : null;
+const wallpaperBrand = filterWallpaper ? params.get('brand') : null;
+const wallpaperCollection = wallpaperCollectionId ? wallpaperProducts.find(item =>
+    item.collectionId === wallpaperCollectionId && (!wallpaperBrand || item.brand === wallpaperBrand)
+) : null;
 
 function recordsFor(key) {
     if (key === 'fresco' || key === 'panno') {
@@ -50,6 +50,8 @@ function recordsFor(key) {
         }));
         const standart = panelCards(standartProducts);
         const newCollection = panelCards(panels260518Products);
+        const bmbHome = panelCards(bmbProducts.filter(item => item.kind !== 'Профиль'));
+        if (isBmbHome) return bmbHome;
         if (isStandart) return standart;
         if (isRoomReform) return roomReform;
         if (isPanels260518) return newCollection;
@@ -60,8 +62,8 @@ function recordsFor(key) {
             retailPrice: roomReformPanelPrice(roomReformPriceOptions(series.id, sku)),
             href: series.href + '&' + new URLSearchParams({sku})
         })));
-        return Array.from({length: Math.max(decors.length, standart.length, newCollection.length)}, (_, index) =>
-            [decors[index], standart[index], newCollection[index]].filter(Boolean)).flat();
+        return Array.from({length: Math.max(decors.length, standart.length, newCollection.length, bmbHome.length)}, (_, index) =>
+            [decors[index], standart[index], newCollection[index], bmbHome[index]].filter(Boolean)).flat();
     }
     return [
         ...wallpaperProducts.map(item => ({
@@ -75,7 +77,7 @@ const categoryRecords = searchAll
     ? Object.keys(categories).flatMap(recordsFor)
     : recordsFor(categoryKey).filter(item =>
         (!wallpaperBrand || item.brand === wallpaperBrand) &&
-        (!wallpaperCollection || item.collectionId === wallpaperCollection.collectionId));
+        (!wallpaperCollectionId || item.collectionId === wallpaperCollectionId));
 if (!searchAll && categoryKey === 'wallpaper') {
     configureWallpaperCollections(showWallpaperCollections);
 }
@@ -235,8 +237,8 @@ function renderPagination(totalPages, currentPage) {
 
 const artBrandTitle = wallArtBrandTitle(artBrand, categoryKey);
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
-    isPanels260518 ? panels260518Collection.title :
-    artBrandTitle || wallpaperCollection?.collection || wallpaperBrand || category.title;
+    isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
+    artBrandTitle || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
 document.getElementById('breadcrumb-category').textContent = artBrand || isStandart || isPanels260518
@@ -730,7 +732,8 @@ function renderPanelGroupIndex(query) {
             panels260518Collection.title, panels260518Collection.cover,
             '?' + new URLSearchParams({category: 'bamboo', line: panels260518Collection.line}),
             'Смотреть панели →'
-        ]
+        ],
+        ['BMB Home', 'img/collection-covers/panel-wood.webp', '?category=bamboo&line=bmb', 'Смотреть панели →']
     ] : Array.from(new Map(records.map(item => [item.texture, item.img])), ([texture, image]) => [
         texture, image, '?' + new URLSearchParams({category: 'bamboo', texture}), 'Смотреть панели →'
     ]).sort(([first], [second]) => collator.compare(first, second));

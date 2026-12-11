@@ -146,3 +146,13 @@ body:not(.home-preview) .home-content {
 @media (max-width: 620px) {
   .home-content .m-directions-card { position: static; transform: none; }
 }
+
+.home-content .m-brand-list {border:1px solid var(--line);gap:1px;background:var(--line)}
+.home-content .m-brand-list li {border:0;background:var(--bg)}
+.home-content .m-popular a > span {color:var(--muted);font-size:13px}
+.home-content .m-popular a:hover .popular-photo {outline:1px solid var(--wine);outline-offset:3px}
+.home-content .service-invitation {justify-content:space-between;margin-top:clamp(20px,4vw,36px);padding:clamp(22px,4vw,42px);background:#622137;color:#fff4e8}
+.home-content .service-invitation h3 {margin:0 0 8px;color:inherit;font:500 clamp(26px,4vw,46px)/1.07 'Cormorant Garamond',Georgia,serif}
+.home-content .service-invitation p {color:inherit}
+.home-content .service-invitation .m-btn {background:#fff4e8;color:#622137}
+.home-content .service-invitation .m-btn:hover {background:#ecddc9;color:#4f1728}

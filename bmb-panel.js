@@ -9,11 +9,11 @@ else document.getElementById('panel-missing').hidden = false;
 
 function renderPanel(item) {
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
-    const isSupplierPanel = !isWallpaperProduct && item.brand === panels260518Collection.title;
+    const isSupplierPanel = !isWallpaperProduct && item.collection === panels260518Collection.title;
     document.title = item.title + ' — Panorama Decor';
     document.getElementById('panel-title').textContent = item.title;
     document.getElementById('panel-type').textContent = item.kind || (isWallpaperProduct ? 'Обои' : 'Бамбуковые панели');
-    document.getElementById('panel-brand').textContent = [item.brand || (!isWallpaperProduct && 'BMB Home'), item.collection].filter(Boolean).join(' · ');
+    document.getElementById('panel-brand').textContent = [item.brand || (!isWallpaperProduct && !isSupplierPanel && 'BMB Home'), item.collection].filter(Boolean).join(' · ');
     const article = document.getElementById('panel-article');
     article.textContent = item.sku ? 'Артикул ' + item.sku : '';
     article.hidden = !item.sku;
@@ -48,6 +48,20 @@ function renderPanel(item) {
         term.textContent = label;
         detail.textContent = value;
         row.append(term, detail);
+        specs.append(row);
+    }
+    if (item.specsSource) {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const description = document.createElement('dd');
+        const source = document.createElement('a');
+        term.textContent = 'Источник характеристик';
+        source.textContent = 'Bamburum · артикул ' + item.specs['Артикул поставщика'];
+        source.href = item.specsSource;
+        source.target = '_blank';
+        source.rel = 'noopener';
+        description.append(source);
+        row.append(term, description);
         specs.append(row);
     }
     if (isWallpaperProduct) renderShopDescription(document.getElementById('panel-description'), item.description);
@@ -122,7 +136,7 @@ function renderPanel(item) {
                 width: variant.width, height: variant.height,
                 price: variant.unitPrice * variant.width * variant.height / 10000,
                 from: true, image: item.img
-            } : {price: null});
+            } : {width: item.width, height: item.height, price: null, image: item.img});
         };
         if (selectedStandart) document.getElementById('standart-panel-options').addEventListener('change', refreshOrder);
         refreshOrder();

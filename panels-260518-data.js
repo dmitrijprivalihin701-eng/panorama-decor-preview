@@ -1,5 +1,5 @@
 const panels260518Collection = {
-    title: 'Коллекция 260518',
+    title: 'Китайская коллекция',
     line: '260518',
     cover: 'img/panels-260518/37-detail.webp'
 };
@@ -14,6 +14,61 @@ const panels260518Profiles = [
     {code: 'GDHSSK-0801', title: 'Завершающий', color: 'Чёрный'},
     {code: 'GDHSNJ-0809', title: 'Завершающий прямой', color: 'Серый'}
 ];
+
+// Dimensions and individual source pages verified against the Bamburum catalogue.
+const panels260518Specs = {
+    '002': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-002'],
+    '0027': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-0027'],
+    '003': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-003'],
+    '004': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-004'],
+    '0067': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-12'],
+    '0177': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-0177'],
+    '018': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-018'],
+    '026': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-026'],
+    '1020': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-10'],
+    '208': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-208'],
+    '210': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-210'],
+    '3011': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-3011'],
+    '577': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-577'],
+    '209': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-209'],
+    '1021': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-9'],
+    '005': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-005'],
+    '1015': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-5'],
+    '5308': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-8'],
+    '6611': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-7'],
+    '6672': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-6'],
+    '1017': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-4'],
+    '1019': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-3'],
+    '1022': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya'],
+    '1023': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-2'],
+    '7103': [1220, 2800, 7, 'mramornaya-kroshka-pvh-metallicheskaya-s'],
+    '7101': [1220, 2800, 7, 'mramornaya-kroshka-pvh-metallicheskaya-s-5'],
+    '7102': [1220, 2800, 7, 'mramornaya-kroshka-pvh-metallicheskaya-s-4'],
+    '7104': [1220, 2800, 7, 'mramornaya-kroshka-pvh-metallicheskaya-s-3'],
+    '7105': [1220, 2800, 7, 'mramornaya-kroshka-pvh-metallicheskaya-s-2'],
+    '7106': [1200, 2800, 7, 'bambukovoe-volokno-pvh-odnotonnaya-se-2'],
+    '7107': [1200, 2800, 7, 'bambukovoe-volokno-pvh-odnotonnaya-se'],
+    '676': [1200, 2800, 3, 'mramornaya-kroshka-pvh-derevyannaya-seri-2'],
+    '688': [1200, 2800, 3, 'mramornaya-kroshka-pvh-derevyannaya-seri-3'],
+    '988': [1200, 2800, 3, 'mramornaya-kroshka-pvh-derevyannaya-seri-4'],
+    '00699': [1200, 2800, 3, 'mramornaya-kroshka-pvh-derevyannaya-seri'],
+    'К021': [1220, 2800, 7, 'bambukovoe-volokno-pvh-derevyannaya-se'],
+    'К031': [1220, 2800, 7, 'bambukovoe-volokno-pvh-derevyannaya-se-2'],
+    'С040': [1220, 2800, 7, 'bambukovoe-volokno-pvh-derevyannaya-se-3'],
+    '7113': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser'],
+    '7114': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser-2'],
+    'К024': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser-3'],
+    'К144': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser-4'],
+    'С064': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser-5'],
+    'С100': [1220, 2800, 7, 'bambukovoe-volokno-pvh-mramornaya-ser-6'],
+    '1779': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya-1779'],
+    'С032': [1200, 2800, 3, 'mramornaya-kroshka-pvh-kamennaya-seriya'],
+    '1778': [1200, 2800, 3, 'mramornaya-kroshka-pvh-mramornaya-seriya-11'],
+    'К011': [195, 2950, 12, 'rejka-bambukovoe-volokno-pvh-k011'],
+    'К119': [195, 2950, 12, 'rejka-bambukovoe-volokno-pvh-k119'],
+    'К121': [195, 2950, 12, 'rejka-bambukovoe-volokno-pvh-k121'],
+    'С058': [195, 2950, 12, 'rejka-bambukovoe-volokno-pvh-s058'],
+};
 
 const panels260518Products = [
     {"id": "panels-260518-01", "sku": "KKC (SSS) - 002", "title": "Панель KKC (SSS) - 002", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/01-detail.webp", "photos": ["img/panels-260518/01-detail.webp", "img/panels-260518/01-panel.webp"]},
@@ -60,15 +115,38 @@ const panels260518Products = [
     {"id": "panels-260518-42", "sku": "БсМС-К144", "title": "Панель БсМС-К144", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/42-detail.webp", "photos": ["img/panels-260518/42-detail.webp", "img/panels-260518/42-panel.webp"]},
     {"id": "panels-260518-43", "sku": "БсМс-С064", "title": "Панель БсМс-С064", "kind": "Стеновая панель", "texture": "Однотонная", "img": "img/panels-260518/43-detail.webp", "photos": ["img/panels-260518/43-detail.webp", "img/panels-260518/43-panel.webp"]},
     {"id": "panels-260518-44", "sku": "БсМС-С100", "title": "Панель БсМС-С100", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/44-detail.webp", "photos": ["img/panels-260518/44-detail.webp", "img/panels-260518/44-panel.webp"]},
-    {"id": "panels-260518-45", "sku": "К011", "title": "Панель К011", "kind": "Стеновая панель", "texture": "Рельефная", "img": "img/panels-260518/45-detail.webp", "photos": ["img/panels-260518/45-detail.webp", "img/panels-260518/45-panel.webp"]},
-    {"id": "panels-260518-46", "sku": "К119", "title": "Панель К119", "kind": "Стеновая панель", "texture": "Рельефная", "img": "img/panels-260518/46-detail.webp", "photos": ["img/panels-260518/46-detail.webp", "img/panels-260518/46-panel.webp"]},
-    {"id": "panels-260518-47", "sku": "К121", "title": "Панель К121", "kind": "Стеновая панель", "texture": "Рельефная", "img": "img/panels-260518/47-detail.webp", "photos": ["img/panels-260518/47-detail.webp", "img/panels-260518/47-panel.webp"]},
+    {"id": "panels-260518-45", "sku": "К011", "title": "Рейка К011", "kind": "Рейка", "texture": "Рельефная", "img": "img/panels-260518/45-detail.webp", "photos": ["img/panels-260518/45-detail.webp", "img/panels-260518/45-panel.webp"]},
+    {"id": "panels-260518-46", "sku": "К119", "title": "Рейка К119", "kind": "Рейка", "texture": "Рельефная", "img": "img/panels-260518/46-detail.webp", "photos": ["img/panels-260518/46-detail.webp", "img/panels-260518/46-panel.webp"]},
+    {"id": "panels-260518-47", "sku": "К121", "title": "Рейка К121", "kind": "Рейка", "texture": "Рельефная", "img": "img/panels-260518/47-detail.webp", "photos": ["img/panels-260518/47-detail.webp", "img/panels-260518/47-panel.webp"]},
     {"id": "panels-260518-48", "sku": "ККС-1779", "title": "Панель ККС-1779", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/48-detail.webp", "photos": ["img/panels-260518/48-detail.webp", "img/panels-260518/48-panel.webp"]},
     {"id": "panels-260518-49", "sku": "ККС-С032", "title": "Панель ККС-С032", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/49-detail.webp", "photos": ["img/panels-260518/49-detail.webp", "img/panels-260518/49-panel.webp"]},
     {"id": "panels-260518-50", "sku": "КМС-1778", "title": "Панель КМС-1778", "kind": "Стеновая панель", "texture": "Каменная", "img": "img/panels-260518/50-detail.webp", "photos": ["img/panels-260518/50-detail.webp", "img/panels-260518/50-panel.webp"]},
-    {"id": "panels-260518-51", "sku": "С058", "title": "Панель С058", "kind": "Стеновая панель", "texture": "Рельефная", "img": "img/panels-260518/51-detail.webp", "photos": ["img/panels-260518/51-detail.webp", "img/panels-260518/51-panel.webp"]}
-].map(item => ({
-    ...item,
-    brand: panels260518Collection.title,
-    material: 'Бамбуковая основа'
-}));
+    {"id": "panels-260518-51", "sku": "С058", "title": "Рейка С058", "kind": "Рейка", "texture": "Рельефная", "img": "img/panels-260518/51-detail.webp", "photos": ["img/panels-260518/51-detail.webp", "img/panels-260518/51-panel.webp"]}
+].map(item => {
+    const code = item.sku.split(/\s*-\s*/).at(-1);
+    const reference = panels260518Specs[code];
+    const base = {...item, collection: panels260518Collection.title};
+    if (!reference) return base;
+    const [width, length, thickness, slug] = reference;
+    const isSpc = thickness === 3;
+    const conflictingMaterial = ['7101', '7102', '7103', '7104', '7105'].includes(code);
+    const material = conflictingMaterial ? 'Уточняется у поставщика'
+        : isSpc ? 'Мраморная крошка и ПВХ' : 'Бамбуковое волокно и ПВХ';
+    return {
+        ...base,
+        material,
+        size: width + ' × ' + length + ' мм',
+        width: width / 10,
+        height: length / 10,
+        specs: {
+            'Фактура': item.texture,
+            'Состав': material,
+            'Толщина': thickness + ' мм',
+            'Структура слоёв': conflictingMaterial || item.kind === 'Рейка' ? '' : isSpc
+                ? 'Основа SPC, декоративная плёнка, защитный УФ-слой'
+                : 'Декоративная плёнка, волоконно-полимерная основа, защитное УФ-покрытие',
+            'Артикул поставщика': code
+        },
+        specsSource: 'https://bamburum.ru/product/' + slug + '/'
+    };
+});

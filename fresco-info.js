@@ -28,7 +28,6 @@ const frescoProfiles = {
     },
     Alltowall: {
         minimumArea: '3 м²',
-        textures: [{name: 'Terra', price: 5900}, {name: 'Tempera', price: 6300}, {name: 'Aura', price: 6500}],
         showReferencePrices: true
     },
     'Ортограф': {showReferencePrices: true}
@@ -74,6 +73,10 @@ const frescoDetails = {
         minimumArea: '3 м²',
         description: 'Пастельный цветочный сюжет с альстромериями для спокойного интерьера спальни или гостиной.'
     },
+    'Alltowall:s280': {
+        excludedTextures: ['AURA'],
+        sourceImage: 'https://alltowall.ru/upload/shop_5/6/4/6/item_6461/s280_preview_original.jpg'
+    },
     'Room Reform:C8301': {
         photos: ['img/textures/photo-room-reform-c8301.jpg']
     },
@@ -103,7 +106,11 @@ function frescoInfo(item) {
         combined.textures = catalogTextures['Ортограф'];
     }
     if (item.kind === 'Фактура фрески') combined.img ||= productTextures(item)[0]?.image || '';
-    const rates = (combined.textures || []).map(texture => texture.price).filter(price => Number.isFinite(price) && price > 0);
+    if (item.brand === 'Alltowall') {
+        combined.textures = catalogTextures.Alltowall.filter(texture =>
+            !combined.excludedTextures?.includes(texture.name));
+    }
+    const rates = (combined.textures || []).filter(texture => !texture.unavailable).map(texture => texture.price).filter(price => Number.isFinite(price) && price > 0);
     if (rates.length) {
         combined.supplierPrice = 'от ' + frescoPricePerMeter(Math.min(...rates));
     }

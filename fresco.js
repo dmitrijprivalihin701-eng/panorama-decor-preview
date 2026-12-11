@@ -33,7 +33,10 @@ function showProduct(info, description) {
     const productPhotos = info.photos?.length
         ? [...new Set((category === 'panno' ? info.photos : [...info.photos, info.img]).filter(Boolean))]
         : [info.largeImage || info.img].filter(Boolean);
-    const source = info.sourceImage || productPhotos.find(url => /[_-]preview\./i.test(url));
+    const allToWallImage = info.brand === 'Alltowall' &&
+        info.img?.match(/^(https:\/\/alltowall\.ru\/upload\/shop_\d+\/.+\/)(?:small_)?(s[a-z0-9]+)_interior/i);
+    const source = info.sourceImage || productPhotos.find(url => /[_-]preview[_.]/i.test(url)) ||
+        (allToWallImage && allToWallImage[1] + allToWallImage[2] + '_preview.jpg');
     const photos = category === 'panno' && source
         ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
@@ -42,7 +45,7 @@ function showProduct(info, description) {
     const getArtwork = () => selectedColor()?.image || source ||
         (category === 'fresco' ? info.largeImage || productPhotos[0] : '');
     const interior = addInteriorPreview(product, info, getArtwork,
-        (category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески');
+        category !== 'wallpaper' && info.kind !== 'Фактура фрески' ? category : undefined);
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
@@ -171,14 +174,31 @@ function configureRequest(info, selectedColor, productKind) {
         });
     }
     if (textures.length) {
+        const groups = new Map();
+        if (info.brand === 'Alltowall') {
+            document.getElementById('swatch-heading').textContent = 'Материалы Alltowall · ' + textures.length;
+        }
         if (isRoomReformPanno) document.getElementById('swatch-heading').textContent = 'Материал';
         texture.add(new Option(isRoomReformPanno ? 'Выбрать материал' : 'Выбрать фактуру', ''));
         for (const option of textures) {
-            texture.add(new Option(option.name, option.name));
+            const choice = new Option(option.name, option.name);
+            choice.disabled = Boolean(option.unavailable);
+            if (option.format) {
+                if (!groups.has(option.format)) {
+                    const group = document.createElement('optgroup');
+                    group.label = option.format;
+                    groups.set(option.format, group);
+                    texture.append(group);
+                }
+                groups.get(option.format).append(choice);
+            } else {
+                texture.add(choice);
+            }
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'product-swatch';
             button.dataset.texture = option.name;
+            button.disabled = Boolean(option.unavailable);
             button.setAttribute('aria-pressed', 'false');
             const fallback = document.createElement('small');
             fallback.textContent = option.image ? '' : 'Фото по запросу';
@@ -199,7 +219,12 @@ function configureRequest(info, selectedColor, productKind) {
             const label = document.createElement('span');
             label.textContent = option.name;
             button.append(label);
-            if (info.showReferencePrices && option.price) {
+            if (option.format) {
+                const format = document.createElement('small');
+                format.textContent = option.unavailable ? option.format + ' · временно недоступен' : option.format;
+                button.append(format);
+            }
+            if (info.showReferencePrices && option.price && !option.unavailable) {
                 const rate = document.createElement('span');
                 rate.className = 'product-swatch-rate';
                 rate.textContent = frescoPricePerMeter(option.price);
@@ -233,18 +258,19 @@ function configureRequest(info, selectedColor, productKind) {
         document.getElementById('product-estimate-calculation').textContent =
             numberFormat.format(billedArea) + ' м² × ' + frescoPricePerMeter(option.price) +
             (billedArea > area ? ' · минимальная площадь заказа' : '') +
-            (info.brand === 'Affresco' ? ' · по прайсу фабрики, цену уточним' : '');
+            (['Affresco', 'Alltowall'].includes(info.brand) ? ' · по прайсу фабрики, цену уточним' : '');
     };
     form.addEventListener('input', updateEstimate);
     texture.addEventListener('change', () => {
         for (const swatch of grid.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
         const option = textures.find(entry => entry.name === texture.value);
+        if (option?.format) document.getElementById('product-type').textContent = option.format;
         const reference = option?.price ? frescoPricePerMeter(option.price) : info.supplierPrice;
         document.getElementById('product-price').textContent = option?.retailPrice || productPriceLabel(info, reference);
         updateEstimate();
     });
     if (guided) {
-        texture.value = textures[0].name;
+        texture.value = textures.find(option => !option.unavailable)?.name || '';
         texture.dispatchEvent(new Event('change'));
         const more = document.getElementById('texture-more');
         if (textures.length > 4) {
@@ -332,7 +358,7 @@ function configureTextureGuide(info, textures) {
         const term = document.createElement('dt');
         const detail = document.createElement('dd');
         term.textContent = option.name;
-        detail.textContent = uses[option.name] ||
+        detail.textContent = option.description || uses[option.name] ||
             (/кракелюр/i.test(option.name) ? 'Декоративные трещины создают эффект состаренной стены.' :
             /золото|серебро|перламутр/i.test(option.name) ? 'Декоративный отблеск заметнее при боковом свете.' :
             /бархат/i.test(option.name) ? 'Бархатистая поверхность. Подходит для спокойных сюжетов и плавных переходов цвета.' :
@@ -340,6 +366,14 @@ function configureTextureGuide(info, textures) {
             'Сравните рельеф с соседними вариантами на образце при освещении вашей комнаты.');
         row.append(term, detail);
         list.append(row);
+    }
+    if (info.brand === 'Alltowall') {
+        const link = document.createElement('a');
+        link.href = 'https://alltowall.ru/theory/';
+        link.textContent = 'Материалы и характеристики на сайте Alltowall';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        list.after(link);
     }
     if (info.brand === 'Affresco') {
         const note = document.createElement('p');

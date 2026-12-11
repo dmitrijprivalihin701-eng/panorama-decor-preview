@@ -185,17 +185,16 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const result = node('wallpaper-wall-result');
     const apply = node('wallpaper-apply-count');
     const repeatField = form.elements.repeat;
-    let calculated;
+    let calculated = null;
     trigger.hidden = !size.width || !size.length;
     repeatField.closest('label').hidden = size.repeat !== null;
     trigger.addEventListener('click', () => dialog.showModal());
     node('wallpaper-wall-close').addEventListener('click', () => dialog.close());
-    form.addEventListener('input', () => {
+    function calculate() {
+        calculated = null;
         apply.disabled = true;
         result.textContent = '';
-    });
-    form.addEventListener('submit', event => {
-        event.preventDefault();
+        if (!form.checkValidity()) return;
         const width = Math.round(form.elements.width.valueAsNumber * 10);
         const height = Math.round(form.elements.height.valueAsNumber * 10);
         const repeat = size.repeat ?? (repeatField.value ? Math.round(repeatField.valueAsNumber * 10) : null);
@@ -204,7 +203,6 @@ function setupWallpaperOrder(item, price, amount, from, size) {
         const stripsPerRoll = Math.floor(size.length / cut);
         if (!stripsPerRoll) {
             result.textContent = 'Для этой высоты рулона не хватает на целое полотно с припуском. Уточните раскрой у специалиста.';
-            apply.disabled = true;
             return;
         }
         const strips = Math.ceil(width / size.width);
@@ -213,8 +211,14 @@ function setupWallpaperOrder(item, price, amount, from, size) {
             panelNumber.format(calculated) + ' шт. · полотен на стену: ' + panelNumber.format(strips) +
             (repeat === null ? '. Уточните раппорт перед заказом.' : '.');
         apply.disabled = calculated > max;
+    }
+    form.addEventListener('input', calculate);
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        calculate();
     });
     apply.addEventListener('click', () => {
+        if (calculated === null || calculated > max) return;
         setCount(calculated);
         dialog.close();
         quantity.focus();

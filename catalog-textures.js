@@ -13,9 +13,24 @@ const catalogTextures = {
         {"name": "Savanna", "image": "img/textures/affresco-10.jpg", "source": "https://affresco.ru/upload/iblock/7af/zlrpj7eux2306ojgwkl6ki2xoh8s8y9q/Savanna.jpg"}
     ],
     "Alltowall": [
-        {"name": "Terra", "image": "img/textures/alltowall-01.jpg", "source": "https://alltowall.ru/upload/content/materials/terra-2.jpg"},
-        {"name": "Tempera", "image": "https://alltowall.ru/upload/content/materials/tempera-1.jpg"},
-        {"name": "Aura", "image": "https://alltowall.ru/upload/content/materials/aura-1.jpg"}
+        {name: 'SCANDI', format: 'Обои по рулонам', description: 'Флизелин, мелкий песок', price: 2850,
+            image: 'https://alltowall.ru/upload/information_system_39/4/2/6/item_426/information_items_property_2040.jpg', source: 'https://alltowall.ru/theory/scandi/'},
+        {name: 'KANTRI', format: 'Обои по рулонам', description: 'Флизелин, холст', price: 2850,
+            image: 'https://alltowall.ru/upload/information_system_39/1/7/1/item_1716/information_items_property_3135.jpg', source: 'https://alltowall.ru/theory/kantri/'},
+        {name: 'PRO', format: 'Обои по рулонам', description: 'Гладкий флизелин с защитным матовым покрытием', price: 3450,
+            image: 'https://alltowall.ru/upload/information_system_39/5/6/4/item_564/information_items_property_2043.jpg', source: 'https://alltowall.ru/theory/pro/'},
+        {name: 'NEO', format: 'Бесшовные обои', description: 'Полиэстер, акварельная бумага', price: 3600,
+            image: 'https://alltowall.ru/upload/information_system_39/1/7/1/item_1715/information_items_property_3136.jpg', source: 'https://alltowall.ru/theory/neo/'},
+        {name: 'SHINE', format: 'Бесшовные обои', description: 'Полиэстер, микроблёстки', price: 3950,
+            image: 'https://alltowall.ru/upload/information_system_39/3/4/4/item_3447/information_items_property_5044.jpg', source: 'https://alltowall.ru/theory/shine/', unavailable: true},
+        {name: 'OPTIMA', format: 'Бесшовные обои', description: 'Полиэстер, ткань повышенной прочности', price: 4800,
+            image: 'https://alltowall.ru/upload/information_system_39/2/9/4/item_2940/information_items_property_4216.jpg', source: 'https://alltowall.ru/theory/optima/'},
+        {name: 'TERRA', format: 'Бесшовные фрески', description: 'Нетканая основа, фактура кварца', price: 5900,
+            image: 'https://alltowall.ru/upload/information_system_39/5/2/7/item_5277/information_items_property_8083.jpg', source: 'https://alltowall.ru/theory/terra/'},
+        {name: 'TEMPERA', format: 'Бесшовные фрески', description: 'Нетканая основа, штрихи кисти', price: 6300,
+            image: 'https://alltowall.ru/upload/information_system_39/5/2/7/item_5278/information_items_property_8085.jpg', source: 'https://alltowall.ru/theory/tempera/'},
+        {name: 'AURA', format: 'Бесшовные фрески', description: 'Нетканая основа, мягкий рельеф и перламутровый эффект', price: 6500,
+            image: 'https://alltowall.ru/upload/information_system_39/5/2/7/item_5279/information_items_property_8087.jpg', source: 'https://alltowall.ru/theory/aura/'},
     ],
     "Ортограф": [
         {"name": "ECO Фреска «Бархат»", "code": "FX", "price": 3190},

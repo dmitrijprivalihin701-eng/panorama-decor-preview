@@ -72,6 +72,8 @@ function setupPanelOrder(container, installationId, refreshRequest) {
     const wallWidth = container.querySelector('[data-wall-width]');
     const wallHeight = container.querySelector('[data-wall-height]');
     const wallResult = container.querySelector('[data-wall-result]');
+    const apply = container.querySelector('[data-apply-wall]');
+    let wallQuantity;
     const area = container.querySelector('[data-panel-area]');
     const subtotal = container.querySelector('[data-panel-subtotal]');
     const total = container.querySelector('[data-panel-total]');
@@ -143,7 +145,7 @@ function setupPanelOrder(container, installationId, refreshRequest) {
     });
     container.querySelector('.panel-order-services').addEventListener('change', render);
     wallTrigger.addEventListener('click', () => {
-        wallResult.textContent = '';
+        updateWallResult();
         wallDialog.showModal();
         wallWidth.focus();
     });
@@ -155,7 +157,6 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         const dimension = container.querySelector(label);
         field.addEventListener('input', () => {
             dimension.textContent = field.valueAsNumber > 0 ? panelNumber.format(field.valueAsNumber) + ' см' : defaultText;
-            wallResult.textContent = '';
         });
         field.addEventListener('keydown', event => {
             if (event.key !== 'Enter') return;
@@ -163,9 +164,15 @@ function setupPanelOrder(container, installationId, refreshRequest) {
             applyWall();
         });
     }
-    container.querySelector('[data-apply-wall]').addEventListener('click', applyWall);
+    for (const field of [wallWidth, wallHeight, insets, side, edge]) {
+        field.addEventListener('input', updateWallResult);
+    }
+    apply.addEventListener('click', applyWall);
 
-    function applyWall() {
+    function updateWallResult() {
+        wallQuantity = null;
+        apply.disabled = true;
+        if (!variant?.width || !variant.height) return;
         if (!(wallWidth.valueAsNumber > 0 && wallHeight.valueAsNumber > 0)) {
             wallResult.textContent = 'Введите ширину и высоту стены.';
             return;
@@ -179,11 +186,19 @@ function setupPanelOrder(container, installationId, refreshRequest) {
             return;
         }
         const needed = Math.ceil(width / variant.width) * Math.ceil(height / variant.height);
-        if (needed > 9999) {
+        if (!Number.isSafeInteger(needed) || needed > 9999) {
             wallResult.textContent = 'Для такого объёма запросите расчёт специалиста.';
             return;
         }
-        quantity.value = needed;
+        wallQuantity = needed;
+        wallResult.textContent = 'Для этой стены: ' + panelNumber.format(needed) + ' шт.';
+        apply.disabled = false;
+    }
+
+    function applyWall() {
+        updateWallResult();
+        if (wallQuantity === null) return;
+        quantity.value = wallQuantity;
         render();
         wallDialog.close();
         quantity.focus();
@@ -202,7 +217,7 @@ function setupPanelOrder(container, installationId, refreshRequest) {
             variant = selected;
             if (selected.image) drawing.style.setProperty('--wall-texture', 'url("' + new URL(selected.image, location.href).href + '")');
             wallTrigger.hidden = !variant.width || !variant.height;
-            wallResult.textContent = '';
+            updateWallResult();
             render();
         }
     };

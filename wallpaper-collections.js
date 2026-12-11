@@ -96,6 +96,11 @@ function configureWallpaperCollections(showCollections) {
             const loaded = imported.get(item.url);
             if (loaded) {
                 link.href = productsUrl(brand, loaded.id);
+                link.setAttribute('aria-label', 'Смотреть все обои коллекции ' + item.title);
+                const action = document.createElement('span');
+                action.className = 'wallpaper-collection-link-action';
+                action.textContent = 'Смотреть все →';
+                link.append(action);
             } else {
                 link.href = item.url;
                 link.target = '_blank';
@@ -108,7 +113,7 @@ function configureWallpaperCollections(showCollections) {
         const all = document.createElement('a');
         all.className = 'wallpaper-brand-all';
         all.href = productsUrl(brand);
-        all.textContent = 'Показать все →';
+        all.textContent = 'Все обои бренда →';
         all.setAttribute('aria-label', `Показать все обои ${brand}`);
         panel.append(rows, all);
         card.append(trigger, panel);

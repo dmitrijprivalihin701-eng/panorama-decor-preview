@@ -174,4 +174,4 @@
 .panno-product-page .header-inner nav a,.panno-product-page .catalog-header-actions a {font-size:clamp(12px,1vw,16px);letter-spacing:.1em}
 .wall-art-image-credit {justify-self:start;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 .panno-size-preview .panno-crop img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.wall-art-try-on .interior-controls {display:grid;gap:6px}
+.wall-art-try-on .interior-controls {gap:6px}

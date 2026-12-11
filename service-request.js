@@ -37,6 +37,8 @@
     const contact = document.getElementById('service-address-field');
     const contactLabel = document.getElementById('service-address-label');
     const note = document.getElementById('service-send-note');
+    const send = document.getElementById('service-send');
+    const consultationEndpoint = form.dataset.consultationEndpoint;
     const fields = form.elements;
     const options = document.getElementById('service-options');
     const error = document.getElementById('service-choice-error');
@@ -47,6 +49,7 @@
     let activeService;
     let questionMode = false;
     let consultationMode = false;
+    let sending = false;
 
     let openHint = null;
 
@@ -108,6 +111,12 @@
     function syncOptions() {
         error.hidden = true;
         const preview = options.querySelector('[value="preview"]');
+        const online = consultationMode && Boolean(consultationEndpoint);
+        send.textContent = online ? 'Отправить заявку' : 'Открыть письмо';
+        if (online) {
+            note.textContent = 'Дизайнер использует эти данные, чтобы ответить на вашу заявку.';
+            return;
+        }
         note.textContent = !questionMode && !consultationMode && preview.checked
             ? 'Откроется черновик письма. Приложите фото стены для ИИ-примерки и отправьте письмо.'
             : 'Откроется черновик письма. Отправьте его из почтового приложения.';
@@ -160,6 +169,7 @@
             overview.hidden = directForm;
             form.hidden = !directForm;
             fields.phone.setCustomValidity('');
+            fields.name.setCustomValidity('');
             fields.question.setCustomValidity('');
             syncContact();
             syncOptions();
@@ -183,11 +193,13 @@
     });
     fields.method.addEventListener('change', syncContact);
     fields.phone.addEventListener('input', () => fields.phone.setCustomValidity(''));
+    fields.name.addEventListener('input', () => fields.name.setCustomValidity(''));
 
     fields.question.addEventListener('input', () => fields.question.setCustomValidity(''));
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
         event.preventDefault();
+        if (sending) return;
         const selected = selectedServices();
         if (!questionMode && !consultationMode && !selected.length) {
             error.hidden = false;
@@ -207,9 +219,41 @@
             fields.phone.reportValidity();
             return;
         }
+        const name = fields.name.value.trim();
+        if (!name) {
+            fields.name.setCustomValidity('Введите ваше имя.');
+            fields.name.reportValidity();
+            return;
+        }
+        if (consultationMode && consultationEndpoint) {
+            const application = new FormData(form);
+            application.set('name', name);
+            application.set('phone', phone);
+            application.set('request', 'Консультация');
+            sending = true;
+            send.disabled = true;
+            note.textContent = 'Отправляем заявку…';
+            try {
+                const response = await fetch(consultationEndpoint, {
+                    method: 'POST',
+                    headers: {Accept: 'application/json'},
+                    body: application
+                });
+                if (!response.ok) throw new Error('Request failed');
+                form.reset();
+                syncContact();
+                note.textContent = 'Заявка отправлена дизайнеру.';
+            } catch {
+                note.textContent = 'Заявку не удалось отправить. Проверьте подключение и повторите попытку.';
+            } finally {
+                sending = false;
+                send.disabled = false;
+            }
+            return;
+        }
         const body = [
             questionMode ? 'Вопрос: ' + question : consultationMode ? 'Запрос консультации' : 'Услуги: ' + selected.join(', '),
-            'Имя: ' + fields.name.value.trim(),
+            'Имя: ' + name,
             'Телефон: ' + phone,
             'Удобный способ связи: ' + fields.method.value,
             !fields.address.disabled && contactLabel.textContent + ': ' + fields.address.value.trim(),

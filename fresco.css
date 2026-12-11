@@ -110,6 +110,14 @@
 .interior-layout {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 .interior-stage {position:relative;max-width:560px;margin:0;background:#e8dbce}
 .interior-base {display:block;width:100%;height:auto}
+.interior-surface,.interior-corners {position:absolute;inset:0;pointer-events:none}
+.interior-surface[hidden],.interior-corners[hidden],.interior-wall-tools[hidden],.interior-wall-tools [hidden] {display:none}
+.interior-tiled {background-repeat:repeat;opacity:.73;mix-blend-mode:multiply}
+.interior-tiled .interior-pattern {visibility:hidden}
+.interior-fresco-fill {mix-blend-mode:multiply}
+.interior-corner {position:absolute;z-index:1;display:grid;place-items:center;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border:2px solid white;border-radius:50%;background:#6b1f33;color:#fff;font:700 13px Manrope,sans-serif;pointer-events:auto;touch-action:none;cursor:grab}
+.interior-corner:focus-visible {outline:3px solid #fff;outline-offset:3px}
+.interior-wall-tools p {margin:8px 0}
 .interior-pattern {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.68;mix-blend-mode:multiply;pointer-events:none}
 .interior-copy {display:grid;gap:10px;justify-items:start;min-width:0}
 .interior-copy p,.interior-policies {margin:0}
