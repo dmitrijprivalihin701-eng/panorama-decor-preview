@@ -295,7 +295,7 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
 #wallpaper-collection-list {margin-top:clamp(20px,3vw,42px)}
 .wallpaper-brand-card {position:relative;min-width:0}
 .wallpaper-brand-trigger {width:100%;border:0;padding:0;background:none;cursor:pointer}
-.wallpaper-brand-trigger .catalog-brand-image {min-height:250px;background-position:center;background-size:cover}
+.wallpaper-brand-trigger .catalog-brand-image {min-height:0;background-position:center;background-size:cover}
 .wallpaper-brand-trigger .catalog-brand-image img {position:absolute;inset:0}
 .art-cover-grid .wallpaper-brand-trigger::after {background:#25171080}
 .wallpaper-brand-trigger .wallpaper-brand-title {font:500 clamp(29px,3.35vw,52px)/1.08 var(--catalog-serif);letter-spacing:.07em;text-wrap:balance;text-shadow:0 1px 5px #20130c82}

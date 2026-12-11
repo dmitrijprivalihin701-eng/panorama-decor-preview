@@ -1,7 +1,7 @@
 .panno-product {
   --panno-serif:var(--site-type,Arial,sans-serif);
   --panno-ink:#30241f;
-  --panno-wine:#721c35;
+  --panno-wine:var(--site-accent, #6b1f33);
   --panno-line:#e0d2c3;
   --panno-paper:#fbf7f0;
   --wine:var(--panno-wine);

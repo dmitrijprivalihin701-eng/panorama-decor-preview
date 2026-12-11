@@ -266,4 +266,8 @@
             encodeURIComponent('Panorama Decor — ' + subject) + '&body=' + encodeURIComponent(body);
         draft.click();
     });
+
+    if (new URLSearchParams(location.search).get('consultation') === '1') {
+        document.querySelector('[data-service-dialog="consultation"]')?.click();
+    }
 })();

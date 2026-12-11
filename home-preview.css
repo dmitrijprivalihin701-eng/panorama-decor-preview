@@ -116,7 +116,7 @@ body:not(.home-preview) .home-content {
 .home-content .category-action { justify-content: space-between; margin-top: auto; color: var(--wine); }
 .home-content .m-cat:is(:hover, :focus-visible) .category-action { background: var(--wine); color: #fff7ec; }
 
-.home-content :is(.custom-art, .m-calc, .m-show, .m-show-copy, .m-cta, .designer-portrait, .m-directions-card, .service-dialog) { border-radius: 0; }
+.home-content :is(.custom-art, .m-calc, .m-show, .m-show-copy, .m-cta, .designer-portrait, .m-directions-card) { border-radius: 0; }
 .home-content .custom-art { margin-top: clamp(44px, 6vw, 90px); background: transparent; border-inline: 0; }
 .home-content .service-mosaic { gap: clamp(14px, 2.3vw, 34px); }
 .home-content .service-tile { display: block; min-height: 0; border-radius: 0; color: var(--ink); background: none; border-bottom: 1px solid var(--rule); }

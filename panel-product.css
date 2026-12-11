@@ -2,7 +2,7 @@
   --panel-paper:#faf6f0;
   --panel-fill:#f0e7dc;
   --panel-text:#30241f;
-  --panel-wine:#721c35;
+  --panel-wine:var(--site-accent, #6b1f33);
   --panel-sans:var(--site-type, Arial, sans-serif);
   --panel-serif:var(--panel-sans);
 }
