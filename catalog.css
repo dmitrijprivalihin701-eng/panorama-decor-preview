@@ -310,3 +310,5 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
 .wallpaper-brand-panel li a {display:block;padding:7px 2px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 .wallpaper-brand-panel li a:hover {color:var(--wine);text-decoration:underline}
 .wallpaper-brand-all {display:block;padding:10px 4px 3px;border-top:1px solid var(--catalog-rule);font:500 14px/1.3 system-ui,sans-serif}
+.panel-catalog-offer:not([hidden]) {display:grid;gap:4px;padding:12px 14px;margin:12px 0;border-left:3px solid var(--wine);background:#f8f2ea}
+.panel-catalog-offer strong {color:var(--wine)}

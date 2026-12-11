@@ -232,3 +232,26 @@
   .fresco-gallery button {flex:0 0 58px}
   .shop-product-actions,.product-related-grid,.installation-profile-list {grid-template-columns:1fr}
 }
+
+/* Калькулятор размера полотна */
+.m-calc{background:#faf6f0;border:1px solid var(--line);padding:clamp(20px,4vw,48px)}
+.wall-size-intro{margin-top:10px;color:var(--ink)}
+.m-calc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);margin-top:24px}
+.m-wall-sketch{display:block;width:100%;max-width:520px;justify-self:center}
+.m-wall-sketch text{fill:var(--wine);font:600 16px Manrope,sans-serif}
+.m-calc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.m-calc label{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--ink)}
+.m-calc :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:48px;border:1px solid var(--line);background:var(--paper);padding:0 12px;color:var(--ink);font:inherit}
+.m-calc input{font:500 26px 'Cormorant Garamond',serif}
+.m-calc :is(input,select):focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.m-calc-fields + .m-calc-fields,.m-calc-margins{margin-top:12px}
+.m-calc-margins[hidden],.m-calc-error[hidden]{display:none}
+.m-calc-error{margin:8px 0 0;color:var(--wine);font-size:13px}
+.m-calc-result{margin:16px 0;padding:12px 16px;background:var(--paper);font-size:13px}
+.m-calc-result output{display:block;color:var(--wine);font:600 clamp(28px,3.8vw,42px)/1.1 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.wall-size-calculator {grid-column:1/-1;scroll-margin-top:22px}
+.wall-size-calculator[hidden],#wall-size-link[hidden] {display:none}
+.m-calc h2 {margin:0;font:400 clamp(25px,3vw,40px)/1.1 var(--catalog-serif);letter-spacing:.08em;text-transform:uppercase}
+#wall-size-link {display:inline-block;margin-top:8px;color:var(--wine);text-decoration:underline;text-underline-offset:.2em}
+#apply-wall-size:disabled {opacity:.55;cursor:default}
+@media (max-width:760px){.m-calc-grid{grid-template-columns:1fr;gap:16px}}

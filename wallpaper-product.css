@@ -1,0 +1,91 @@
+.wallpaper-media {min-width:0}
+.wallpaper-product-page .fresco-layout[hidden] {display:none}
+.wallpaper-product-page .shop-gallery-stage > img {width:100%;max-height:none;object-fit:contain}
+.wallpaper-product-page .shop-gallery-stage > img[hidden] {display:none}
+.wallpaper-favorite {
+  position:absolute;top:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;
+  padding:0;border:0;border-radius:50%;background:#faf4e9e8;color:var(--panel-text);font-size:23px;cursor:pointer
+}
+.wallpaper-favorite[aria-pressed="true"] {color:var(--panel-wine)}
+.wallpaper-photo-tools {display:flex;align-items:center;gap:12px;margin:9px 0 0}
+.wallpaper-photo-tools .fresco-gallery:not([hidden]) {flex:1;min-width:0;margin:0}
+.wallpaper-photo-tools .shop-button {flex:none;margin-left:auto;max-width:180px;text-wrap:balance}
+.wallpaper-product-page .shop-button {
+  min-height:40px;border-radius:7px;padding:7px 12px;font:700 13px/1.3 var(--panel-sans);
+  letter-spacing:0;text-transform:none;text-align:center
+}
+.wallpaper-product-page .fresco-copy > .shop-product-actions {grid-template-columns:1fr}
+.wallpaper-product-page .wallpaper-details {margin-top:14px}
+.wallpaper-details [role="tabpanel"] {padding-top:12px;min-height:110px}
+.wallpaper-details [role="tabpanel"][hidden] {display:none}
+.wallpaper-details [role="tabpanel"] > p {margin:0 0 8px;max-width:66ch}
+.wallpaper-roll-info {
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;
+  margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-paper)
+}
+.wallpaper-roll-info > section + section {padding-left:12px;border-left:1px solid var(--line)}
+.wallpaper-roll-info h2,.wallpaper-quick-specs h2 {margin:0 0 7px;font-size:16px;line-height:1.2;text-transform:none;letter-spacing:0}
+.wallpaper-roll-diagram {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:55px auto;
+  column-gap:9px;row-gap:5px;align-items:center;padding-left:9px;margin:0 0 0 8px;color:var(--panel-wine)
+}
+.roll-drawing {
+  position:relative;display:block;height:100%;border:1px solid #877263;border-radius:4px;
+  background:linear-gradient(110deg,#ede0cf,#f7efe5)
+}
+.roll-drawing::before {
+  content:"";position:absolute;top:-3px;bottom:-1px;left:-9px;width:19px;
+  transform:skewX(-19deg);border:1px solid #877263;border-radius:22px;background:#efe2d2
+}
+.roll-drawing::after {
+  content:"";position:absolute;left:-19px;bottom:-1px;width:16px;height:15px;
+  border:1px solid #877263;border-radius:50%;
+  background:radial-gradient(circle,#8a7563 0 1px,#e6d5c1 2px 4px,#8a7563 4px 5px,#efe2d2 5px)
+}
+.roll-width,.roll-length {position:relative;font-size:12px;font-weight:700;white-space:nowrap}
+.roll-width {display:flex;align-items:center;align-self:stretch;border-left:1px solid;padding-left:6px}
+.roll-length {border-top:1px solid;text-align:center;padding-top:2px}
+.roll-width::before,.roll-width::after,.roll-length::before,.roll-length::after {
+  content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor
+}
+.roll-width::before {left:-2.5px;top:0}
+.roll-width::after {left:-2.5px;bottom:0}
+.roll-length::before {left:0;top:-2.5px}
+.roll-length::after {right:0;top:-2.5px}
+.wallpaper-repeat-value {display:flex;align-items:center;gap:8px;margin:5px 0}
+.wallpaper-repeat-value span {width:26px;height:26px;border:1px dashed var(--panel-wine);border-radius:2px;flex:none}
+.wallpaper-repeat-value strong {color:var(--panel-wine)}
+.wallpaper-repeat-value .shop-button {min-height:28px;padding:3px 8px;font-size:12px}
+.wallpaper-quantity {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:10px}
+.wallpaper-quantity > div > label {display:block;margin-bottom:4px;font-weight:700}
+.wallpaper-quantity .panel-quantity-stepper input {width:54px}
+.wallpaper-quantity .panel-wall-trigger {font-size:13px}
+.wallpaper-price-summary {margin:12px 0;border:1px solid var(--panel-wine);border-radius:7px}
+.wallpaper-price-summary div {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 10px}
+.wallpaper-price-summary div + div {border-top:1px solid var(--line)}
+.wallpaper-price-summary [hidden] {display:none}
+.wallpaper-price-summary dd {margin:0;color:var(--panel-wine);font-weight:700}
+.wallpaper-spec-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px;margin:0 0 10px;font-size:12px}
+.wallpaper-spec-list div {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:5px;padding:4px 0;align-items:start}
+.wallpaper-spec-list dd {margin:0;text-align:left;overflow-wrap:anywhere}
+.wallpaper-services {border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--panel-paper)}
+.wallpaper-services > div {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.wallpaper-services input {margin:0}
+.wallpaper-service-info {border:1px solid var(--line);border-radius:50%;width:26px;height:26px;flex:none;background:none;color:var(--panel-wine);cursor:pointer}
+.wallpaper-wall-repeat:not([hidden]) {display:grid;gap:3px;margin:8px 0}
+.wallpaper-wall-repeat input {min-height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;color:inherit;background:var(--panel-paper)}
+.wallpaper-product-page #wallpaper-wall-result {display:block;margin-top:8px;color:var(--panel-wine);font-weight:700}
+.wallpaper-product-page #wallpaper-apply-count:disabled {opacity:.55;cursor:default}
+.wallpaper-preview-dialog {width:min(980px,calc(100% - 24px))}
+.wallpaper-preview-dialog .product-interior {margin-top:8px}
+@media(max-width:900px) {
+  .wallpaper-product-page .wallpaper-media {display:contents}
+  .wallpaper-product-page .wallpaper-details {grid-row:3}
+}
+@media(max-width:480px) {
+  .wallpaper-photo-tools {flex-wrap:wrap}
+  .wallpaper-photo-tools .fresco-gallery:not([hidden]) {flex-basis:100%}
+  .wallpaper-photo-tools .shop-button {max-width:none}
+  .wallpaper-quantity {grid-template-columns:1fr}
+  .wallpaper-product-page .wallpaper-spec-list {grid-template-columns:1fr}
+}

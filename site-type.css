@@ -1,0 +1,11 @@
+:root {
+  --site-type: Arial, Helvetica, sans-serif;
+  --catalog-serif: var(--site-type);
+}
+body :where(*):not(.wordmark, .wordmark *) {
+  font-family: var(--site-type) !important;
+  text-shadow: none;
+}
+body :where(h1,h2,h3):not(.wordmark, .wordmark *) {
+  letter-spacing: .01em;
+}

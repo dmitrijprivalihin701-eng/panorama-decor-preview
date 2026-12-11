@@ -36,3 +36,7 @@
 @media(max-width:760px) {
   .hdr-over .wordmark,.header-inner .wordmark {font-size:24px}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  html {scroll-behavior:smooth}
+}

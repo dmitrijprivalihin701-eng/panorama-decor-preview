@@ -14,8 +14,11 @@ const category = categories[categoryKey];
 const isPanelCatalog = !searchAll && categoryKey === 'bamboo';
 const panelLine = params.get('line');
 const isStandart = isPanelCatalog && panelLine === 'standart';
-const showPanelCollection = isPanelCatalog && !isStandart && panelLine !== 'rr';
-const isRoomReform = isPanelCatalog && !isStandart;
+const isRoomReform = isPanelCatalog && panelLine === 'rr';
+const isPanels260518 = isPanelCatalog && panelLine === panels260518Collection.line;
+const panelBrandIndex = isPanelCatalog && params.get('view') === 'brands';
+const panelTextureIndex = isPanelCatalog && params.get('view') === 'textures';
+const panelGroupView = panelBrandIndex || panelTextureIndex;
 const isWallArt = categoryKey === 'fresco' || categoryKey === 'panno';
 const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
     params.get('view') === 'collections';
@@ -34,22 +37,31 @@ function recordsFor(key) {
         }));
     }
     if (key === 'bamboo') {
+        const panelTextures = {
+            silk: 'Имитация шёлка', wood: 'Древесная', metal: 'Металлическая', stone: 'Каменная',
+            leather: 'Кожаная', textile: 'Тканевая', solid: 'Однотонная', italian: 'Итальянская серия'
+        };
         const roomReform = roomReformSeries.map(series => ({
             ...series, material: 'Бамбуковая основа', texture: series.title, img: roomReformImage(series.cover),
             category: key, brand: 'Room Reform', href: roomReformLink(series)
         }));
-        const standart = standartProducts.map(panel => ({
+        const panelCards = panels => panels.map(panel => ({
             ...panel, category: key, href: 'panel.html?' + new URLSearchParams({id: panel.id})
         }));
-        if (searchAll) return [...roomReform, ...standart];
+        const standart = panelCards(standartProducts);
+        const newCollection = panelCards(panels260518Products);
         if (isStandart) return standart;
-        if (!showPanelCollection) return roomReform;
-        const collection = {
-            id: 'standart', category: key, title: 'Standart · ДЗСП', brand: 'ДЗСП',
-            material: 'ДПК на основе бамбука', texture: 'Standart',
-            img: 'img/collection-covers/panel-standart.webp', href: '?category=bamboo&line=standart'
-        };
-        return [collection, ...roomReform];
+        if (isRoomReform) return roomReform;
+        if (isPanels260518) return newCollection;
+        const decors = roomReform.flatMap(series => series.samples.map(sku => ({
+            id: 'rr-' + sku, sku, title: 'Панель ' + sku, collection: series.title, category: key,
+            kind: 'Стеновая панель', material: series.material, brand: series.brand, texture: panelTextures[series.id],
+            img: 'img/room-reform/samples/' + sku.toLowerCase() + '.webp',
+            retailPrice: roomReformPanelPrice(roomReformPriceOptions(series.id, sku)),
+            href: series.href + '&' + new URLSearchParams({sku})
+        })));
+        return Array.from({length: Math.max(decors.length, standart.length, newCollection.length)}, (_, index) =>
+            [decors[index], standart[index], newCollection[index]].filter(Boolean)).flat();
     }
     return [
         ...wallpaperProducts.map(item => ({
@@ -81,7 +93,10 @@ const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
         const [colors = [], themes = []] = item.category === 'panno'
             ? pannoFacets[item.brand]?.[item.sku] || []
             : [];
-        const record = {...item, colors: [...new Set([...(item.colors || []), ...colors])], themes: item.themes || themes, swatches: productTextures(item)};
+        const swatches = item.category === 'bamboo' && item.sku && item.texture
+            ? [{name: item.texture, image: item.img}]
+            : productTextures(item);
+        const record = {...item, colors: [...new Set([...(item.colors || []), ...colors])], themes: item.themes || themes, swatches};
         return {...record, discovery: catalogDiscovery(record)};
     });
 
@@ -103,12 +118,12 @@ let appliedFilters = {group: [], material: [], texture: [], author: [], color: [
     coating: [], subject: [], room: [], style: [], priceBand: []};
 let appliedSort = '';
 const cards = document.getElementById('cards');
-if (isRoomReform) cards.classList.add('art-cover-grid', 'panel-series-grid');
+if (isRoomReform || panelGroupView) cards.classList.add('art-cover-grid', 'panel-series-grid');
 const count = document.getElementById('count');
 const sort = document.getElementById('sort');
 const browseActions = document.getElementById('catalog-browse-actions');
 browseActions.prepend(filtersToggle);
-browseActions.hidden = false;
+browseActions.hidden = panelGroupView;
 sort.addEventListener('change', () => {
     appliedSort = sort.value;
     render();
@@ -220,18 +235,20 @@ function renderPagination(totalPages, currentPage) {
 
 const artBrandTitle = wallArtBrandTitle(artBrand, categoryKey);
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
+    isPanels260518 ? panels260518Collection.title :
     artBrandTitle || wallpaperCollection?.collection || wallpaperBrand || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
-document.getElementById('breadcrumb-category').textContent = artBrand || isStandart
+document.getElementById('breadcrumb-category').textContent = artBrand || isStandart || isPanels260518
     ? ' / ' + category.title + ' / ' + pageTitle : ' / ' + pageTitle;
 const panelCollections = document.getElementById('panel-collections');
 if (isPanelCatalog) {
     panelCollections.hidden = false;
-    const activeLine = isStandart ? 'standart' : panelLine === 'rr' ? 'rr' : null;
+    const currentView = panelBrandIndex || panelLine ? 'brands' : panelTextureIndex || params.has('texture') ? 'textures' : null;
     for (const link of panelCollections.querySelectorAll('a')) {
-        if (new URL(link.href).searchParams.get('line') === activeLine) link.setAttribute('aria-current', 'page');
+        if (new URL(link.href).searchParams.get('view') === currentView) link.setAttribute('aria-current', 'page');
     }
+    document.getElementById('panel-catalog-offer').hidden = !isStandart;
 }
 document.getElementById('catalog-custom-art').hidden = categoryKey !== 'fresco';
 const brandNavigation = document.querySelector('.catalog-fresco-navigation');
@@ -402,7 +419,7 @@ for (const item of records) {
     }
 }
 const updateFilterSummaries = [];
-if (inlineSearch) {
+if (inlineSearch || isPanelCatalog) {
     updateFilterSummaries.push(
         createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)),
         createFilter('collection', 'Коллекция', 'Все коллекции', records.map(item => item.collection).filter(Boolean).sort(collator.compare))
@@ -432,6 +449,15 @@ if (isWallArt && !(categoryKey === 'panno' && artBrand)) {
 updateFilterSummaries.push(createFilter('material', 'Материал', 'Все материалы', records.map(item => item.material)));
 updateFilterSummaries.push(createFilter('texture', isRoomReform ? 'Серия' : 'Фактура',
     isRoomReform ? 'Все серии' : 'Все фактуры', records.flatMap(itemTextureNames), textureImages));
+const linkedFilters = isPanelCatalog ? ['brand', 'texture'] : ['subject'];
+for (const field of filterFields.querySelectorAll('input[type="checkbox"]')) {
+    if (linkedFilters.includes(field.name) && params.getAll(field.name).includes(field.value)) {
+        field.checked = true;
+        appliedFilters[field.name].push(field.value);
+    }
+}
+for (const update of updateFilterSummaries) update?.();
+
 
 document.addEventListener('click', event => {
     if (!event.target.closest('.filter-field')) closeFilters();
@@ -555,9 +581,6 @@ function addWallpaperPreview(media, item) {
 }
 
 function createCard(item) {
-    if (item.id === 'standart' && isRoomReform) {
-        return createCoverCard(item.title, item.img, item.href, standartProducts.length + ' декора →');
-    }
     if (isRoomReform) {
           const cover = `img/collection-covers/panel-${item.id}.webp`;
           return createCoverCard(item.title, cover, item.href, 'Смотреть серию →', roomReformImage('cover-' + item.id));
@@ -617,7 +640,14 @@ function createCard(item) {
     const copy = document.createElement('div');
     copy.className = 'card-copy';
     const heading = document.createElement('h3');
-    heading.textContent = item.title;
+    if (item.category === 'bamboo' && item.href) {
+        const productLink = document.createElement('a');
+        productLink.href = item.href;
+        productLink.textContent = item.title;
+        heading.append(productLink);
+    } else {
+        heading.textContent = item.title;
+    }
     copy.append(heading);
     if (item.sku) {
         const code = document.createElement('p');
@@ -692,8 +722,31 @@ function normalize(value) {
     return value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
 }
 
+function renderPanelGroupIndex(query) {
+    const groups = panelBrandIndex ? [
+        ['Room Reform', 'img/collection-covers/panel-author.webp', '?category=bamboo&line=rr', 'Смотреть коллекции →'],
+        ['Standart · ДЗСП', 'img/collection-covers/panel-standart.webp', '?category=bamboo&line=standart', 'Смотреть панели →'],
+        [
+            panels260518Collection.title, panels260518Collection.cover,
+            '?' + new URLSearchParams({category: 'bamboo', line: panels260518Collection.line}),
+            'Смотреть панели →'
+        ]
+    ] : Array.from(new Map(records.map(item => [item.texture, item.img])), ([texture, image]) => [
+        texture, image, '?' + new URLSearchParams({category: 'bamboo', texture}), 'Смотреть панели →'
+    ]).sort(([first], [second]) => collator.compare(first, second));
+    const visible = groups.filter(([title]) => !query || normalize(title).includes(query));
+    cards.replaceChildren(...visible.map(group => createCoverCard(...group)));
+    count.hidden = Boolean(visible.length);
+    count.textContent = visible.length ? '' : 'Ничего не найдено.';
+    renderPagination(0, 1);
+}
+
 function render(page = 1) {
     const query = normalize(search.value.trim());
+    if (panelGroupView) {
+        renderPanelGroupIndex(query);
+        return;
+    }
     const browsingBrands = showBrandIndex && !query && !activeTopic &&
         !Object.values(appliedFilters).some(values => values.length) && !appliedSort;
     brandIndex.hidden = !browsingBrands;

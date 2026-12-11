@@ -65,7 +65,7 @@ function cartRow(item) {
     }
     const facts = document.createElement('dl');
     facts.className = 'cart-facts';
-    for (const [label, value] of [['Размер', cartSize(item)], ['Тип', item.kind], [item.priceLabel ? 'Параметры' : 'Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')], ['Цена', item.priceLabel]]) {
+    for (const [label, value] of [['Размер', cartSize(item)], ['Тип', item.kind], [item.priceLabel ? 'Параметры' : 'Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')], ['Цена', item.priceLabel], ['Профили · по запросу', item.profiles], ['Услуги · по запросу', item.options]]) {
         if (!value) continue;
         const fact = document.createElement('div');
         const term = document.createElement('dt');
@@ -103,7 +103,7 @@ function renderShopCart(focusKey, step) {
     const area = items.reduce((sum, item) => sum + (item.width && item.height ? item.width * item.height * item.quantity / 10000 : 0), 0);
     document.getElementById('cart-area-row').hidden = !area;
     document.getElementById('cart-area').textContent = cartNumber.format(area) + ' м²';
-    const lines = items.map(item => [item.title, item.sku, cartSize(item), item.texture, item.color, item.quantity + ' шт.'].filter(Boolean).join(' · '));
+    const lines = items.map(item => [item.title, item.sku, cartSize(item), item.texture, item.color, item.quantity + ' шт.', item.profiles && 'Профили: ' + item.profiles, item.options].filter(Boolean).join(' · '));
     cartQuote.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent('Panorama Decor — расчёт корзины') +
         '&body=' + encodeURIComponent(['Прошу рассчитать стоимость:', '', ...lines].join('\r\n'));
     if (focusKey) {

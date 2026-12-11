@@ -9,14 +9,18 @@
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="fresco.css?v=texture-guide">
-<script src="shop.js?v=product-editorial" defer></script>
+<script src="shop.js?v=product-tabs" defer></script>
 <script src="wallpaper-product-data.js" defer></script>
 <script src="catalog-discovery.js" defer></script>
 <script src="product-interior.js" defer></script>
-<script src="bmb-panel.js?v=wallpaper-preview" defer></script>
+<link rel="stylesheet" href="panel-product.css?v=roll-card">
+<link rel="stylesheet" href="wallpaper-product.css">
+<script src="panel-product.js?v=roll-card" defer></script>
+<script src="wallpaper-product.js" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
+<link rel="stylesheet" href="site-type.css?v=arial">
 </head>
-<body class="catalog-page shop-page product-page" data-category="wallpaper">
+<body class="catalog-page shop-page product-page panel-product-page wallpaper-product-page">
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
@@ -34,33 +38,107 @@
 <main class="wrap fresco-main">
   <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / <a id="panel-category" href="catalog.html?category=wallpaper">Обои</a><span id="panel-code"></span></div>
   <section class="fresco-layout" id="panel" hidden>
-    <figure class="fresco-photo" id="panel-photo"><div class="shop-gallery-stage"><img id="panel-img" alt=""><p id="panel-image-missing" class="card-image-fallback" hidden>Фото пока недоступно</p></div><div id="panel-gallery" class="fresco-gallery" aria-label="Фотографии товара" hidden></div></figure>
+    <div class="wallpaper-media">
+      <figure class="fresco-photo" id="panel-photo">
+        <div class="shop-gallery-stage"><img id="panel-img" alt=""><p id="panel-image-missing" class="card-image-fallback" hidden>Фото пока недоступно</p><button class="wallpaper-favorite" id="wallpaper-favorite" type="button" aria-label="Сохранить в избранное"></button></div>
+        <div class="wallpaper-photo-tools">
+          <div id="panel-gallery" class="fresco-gallery" aria-label="Фотографии товара" hidden></div>
+          <button type="button" class="shop-button" id="wallpaper-try-on" aria-haspopup="dialog" hidden>Примерить в моём интерьере</button>
+        </div>
+      </figure>
+      <div class="shop-product-details wallpaper-details">
+        <ul class="product-feature-strip" id="wallpaper-facts"></ul>
+        <div class="product-detail-nav product-info-tabs" role="tablist" aria-label="Информация о товаре">
+          <button type="button" id="wallpaper-description-tab" role="tab" aria-controls="wallpaper-description">Описание</button>
+          <button type="button" id="wallpaper-specs-tab" role="tab" aria-controls="wallpaper-specs">Характеристики</button>
+          <button type="button" id="wallpaper-rapport-tab" role="tab" aria-controls="wallpaper-rapport">Раппорт</button>
+          <button type="button" id="wallpaper-mounting-tab" role="tab" aria-controls="wallpaper-mounting">Монтаж</button>
+          <button type="button" id="wallpaper-delivery-tab" role="tab" aria-controls="wallpaper-delivery">Доставка и оплата</button>
+        </div>
+        <section id="wallpaper-description" role="tabpanel" aria-labelledby="wallpaper-description-tab"><div class="product-description" id="panel-description"></div></section>
+        <section id="wallpaper-specs" role="tabpanel" aria-labelledby="wallpaper-specs-tab" hidden><dl class="shop-specs wallpaper-spec-list"></dl></section>
+        <section id="wallpaper-rapport" role="tabpanel" aria-labelledby="wallpaper-rapport-tab" hidden>
+          <p>Раппорт — шаг повторения рисунка. Его учитывают при раскрое полотен, чтобы узор совпал на стыках.</p>
+          <p id="wallpaper-rapport-note"></p>
+        </section>
+        <section id="wallpaper-mounting" role="tabpanel" aria-labelledby="wallpaper-mounting-tab" hidden>
+          <p>Перед оклейкой стену выравнивают, очищают и грунтуют. Клей и способ стыковки выбирают по инструкции к рулону. Стоимость монтажа зависит от состояния стен и площади оклейки.</p>
+        </section>
+        <section id="wallpaper-delivery" role="tabpanel" aria-labelledby="wallpaper-delivery-tab" hidden>
+          <p>Доставка оплачивается покупателем. Менеджер подтвердит наличие, срок и стоимость доставки. Возможен самовывоз по согласованию. Оплата картой или по счёту.</p>
+        </section>
+      </div>
+      <dialog id="wallpaper-preview-dialog" class="panel-wall-calculator wallpaper-preview-dialog" aria-labelledby="wallpaper-preview-title">
+        <div class="panel-wall-heading"><h2 id="wallpaper-preview-title">Примерить в моём интерьере</h2><button type="button" aria-label="Закрыть">×</button></div>
+      </dialog>
+    </div>
     <div class="fresco-copy">
-      <div class="product-identification"><span class="product-type" id="panel-type"></span><span class="shop-kicker" id="panel-brand"></span></div>
+      <div class="product-identification"><span class="shop-kicker" id="panel-brand"></span></div>
       <h1 id="panel-title"></h1>
-      <p class="shop-kicker product-article" id="panel-article" hidden></p>
-      <p class="fresco-price" id="panel-price"></p>
+      <div class="panel-product-meta"><p class="panel-kind" id="panel-collection"></p><p class="shop-kicker product-article" id="panel-article"></p></div>
+      <p class="fresco-price panel-unit-price" id="panel-price"></p>
+      <div class="wallpaper-roll-info">
+        <section aria-labelledby="wallpaper-roll-title">
+          <h2 id="wallpaper-roll-title">Размер рулона</h2>
+          <div class="wallpaper-roll-diagram">
+            <span class="roll-drawing" aria-hidden="true"></span>
+            <span class="roll-width" id="wallpaper-roll-width"></span>
+            <span class="roll-length" id="wallpaper-roll-length"></span>
+          </div>
+        </section>
+        <section aria-labelledby="wallpaper-repeat-title">
+          <h2 id="wallpaper-repeat-title">Раппорт</h2>
+          <div class="wallpaper-repeat-value">
+            <span aria-hidden="true"></span><strong id="wallpaper-repeat" hidden></strong>
+            <button type="button" class="shop-button" data-show-info="wallpaper-rapport-tab" id="wallpaper-ask-repeat" hidden>Уточнить</button>
+          </div>
+          <small>Шаг повторения рисунка</small>
+        </section>
+      </div>
+      <div class="wallpaper-quantity">
+        <div>
+          <label for="wallpaper-count">Количество рулонов</label>
+          <div class="panel-quantity-stepper">
+            <button type="button" id="wallpaper-less" aria-label="Уменьшить количество">−</button>
+            <input id="wallpaper-count" type="number" inputmode="numeric" min="1" max="9999" step="1" value="1">
+            <button type="button" id="wallpaper-more" aria-label="Увеличить количество">+</button>
+          </div>
+        </div>
+        <button type="button" class="panel-wall-trigger" id="wallpaper-wall-open" aria-haspopup="dialog"><span class="panel-calculator-icon" aria-hidden="true"></span>Рассчитать по размерам стены <span aria-hidden="true">›</span></button>
+      </div>
+      <dialog class="panel-wall-calculator" id="wallpaper-wall" aria-labelledby="wallpaper-wall-title">
+        <div class="panel-wall-heading"><h2 id="wallpaper-wall-title">Рассчитать по размерам стены</h2><button type="button" id="wallpaper-wall-close" aria-label="Закрыть">×</button></div>
+        <form id="wallpaper-wall-form">
+          <div class="panel-wall-fields">
+            <label>Ширина стены, см<input name="width" type="number" min="0.1" max="100000" step="0.1" inputmode="decimal" required></label>
+            <label>Высота стены, см<input name="height" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" required></label>
+          </div>
+          <label class="wallpaper-wall-repeat" hidden>Раппорт, см<input name="repeat" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="Если известен"></label>
+          <p>В расчёте заложено 10 см на подрезку каждого полотна. Введите размеры одной стены без вычета проёмов.</p>
+          <output id="wallpaper-wall-result" aria-live="polite"></output>
+          <div class="shop-product-actions">
+            <button class="shop-button shop-button-primary" type="submit">Рассчитать</button>
+            <button class="shop-button" type="button" id="wallpaper-apply-count" disabled>Применить количество</button>
+          </div>
+        </form>
+      </dialog>
+      <dl class="wallpaper-price-summary" aria-live="polite">
+        <div><dt>Цена за рулон</dt><dd id="wallpaper-unit-price"></dd></div>
+        <div id="wallpaper-total-row" hidden><dt id="wallpaper-total-label">Стоимость рулонов</dt><dd id="wallpaper-total"></dd></div>
+      </dl>
+      <section class="wallpaper-quick-specs" aria-labelledby="panel-details-title">
+        <h2 id="panel-details-title">Характеристики</h2>
+        <dl id="panel-specs" class="shop-specs wallpaper-spec-list"></dl>
+      </section>
+      <div class="panel-order-services wallpaper-services">
+        <div><label><input type="checkbox" value="Монтаж"> Добавить монтаж</label><button class="wallpaper-service-info" type="button" aria-label="Условия монтажа" data-show-info="wallpaper-mounting-tab">?</button></div>
+        <div><label><input type="checkbox" value="Доставка"> Добавить доставку</label><button class="wallpaper-service-info" type="button" aria-label="Условия доставки" data-show-info="wallpaper-delivery-tab">?</button></div>
+      </div>
       <div class="shop-product-actions">
         <button id="panel-add" type="button" class="shop-button shop-button-primary">В корзину</button>
-        <a id="panel-request" class="shop-button">Уточнить стоимость</a>
+        <a id="panel-request" class="shop-button">Консультация специалиста</a>
       </div>
       <p class="shop-status" id="panel-cart-status" role="status" hidden></p>
-    </div>
-    <div class="shop-product-details">
-      <nav class="product-detail-nav" aria-label="Информация о товаре">
-        <a href="#panel-description-title">Описание</a>
-        <a href="#panel-details-title">Характеристики</a>
-      </nav>
-      <div class="product-detail-grid">
-        <section aria-labelledby="panel-description-title">
-          <h2 id="panel-description-title">Описание</h2>
-          <div class="product-description" id="panel-description"></div>
-        </section>
-        <section aria-labelledby="panel-details-title">
-          <h2 id="panel-details-title">Характеристики</h2>
-          <dl id="panel-specs" class="shop-specs"></dl>
-        </section>
-      </div>
     </div>
   </section>
   <section class="product-related" id="panel-related" hidden>

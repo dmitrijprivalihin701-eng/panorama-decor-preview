@@ -24,14 +24,16 @@ function updateShopCartBadges(items) {
     }
 }
 
-function putInShopCart(item, status) {
+function putInShopCart(item, status, quantity = 1) {
     const items = readShopCart();
     const options = [item.href, item.width, item.height, item.texture];
     if (item.color) options.push(item.color);
+    if (item.profiles) options.push({profiles: item.profiles});
+    if (item.options) options.push({services: item.options});
     const key = JSON.stringify(options);
     const existing = items.find(entry => entry.key === key);
-    if (existing) existing.quantity += 1;
-    else items.push({...item, key, quantity: 1});
+    if (existing) existing.quantity += quantity;
+    else items.push({...item, key, quantity});
     try {
         writeShopCart(items);
         status.hidden = false;
@@ -48,6 +50,61 @@ function putInShopCart(item, status) {
 
 function shopProductHref() {
     return location.pathname.split('/').pop() + location.search;
+}
+
+function setupProductInfoTabs(tablist, initial = 0) {
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    function activate(active) {
+        tabs.forEach((tab, index) => {
+            tab.setAttribute('aria-selected', String(index === active));
+            tab.tabIndex = index === active ? 0 : -1;
+            panels[index].hidden = index !== active;
+        });
+    }
+    tabs.forEach((tab, index) => {
+        panels[index].tabIndex = 0;
+        tab.addEventListener('click', () => activate(index));
+        tab.addEventListener('keydown', event => {
+            const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+            const next = step ? (index + step + tabs.length) % tabs.length :
+                {Home: 0, End: tabs.length - 1}[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            activate(next);
+            tabs[next].focus();
+        });
+    });
+    activate(initial);
+}
+
+function setupProductFavorite(button, href, title) {
+    const key = 'panorama-panno-favorites';
+    function readFavorites() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) || '[]');
+            if (Array.isArray(saved)) return saved.filter(item => item && typeof item.href === 'string' &&
+                /^(fresco|wallpaper)\.html\?/.test(item.href) && typeof item.title === 'string');
+        } catch {}
+        return [];
+    }
+
+    function render(active) {
+        button.textContent = active ? '♥' : '♡';
+        button.setAttribute('aria-pressed', String(active));
+        button.setAttribute('aria-label', active ? 'Убрать из избранного' : 'Сохранить в избранное');
+    }
+
+    button.addEventListener('click', () => {
+        const saved = readFavorites();
+        const active = !saved.some(item => item.href === href);
+        const next = active ? [...saved, {href, title}] : saved.filter(item => item.href !== href);
+        try {
+            localStorage.setItem(key, JSON.stringify(next));
+            render(active);
+        } catch {}
+    });
+    render(readFavorites().some(item => item.href === href));
 }
 
 function setupCartPreview(triggers) {
@@ -197,7 +254,13 @@ function setupShopPhotoZoom(image, title) {
 }
 
 function setupShopGallery(image, gallery, fallback, title, photos, backup) {
-    function showPhoto(url) {
+    function showPhoto(url, addToGallery = false) {
+        if (addToGallery && !Array.from(gallery.children).some(choice => choice.dataset.photo === url)) {
+            gallery.querySelector('[data-current-decor]')?.remove();
+            const thumbnail = addThumbnail(url, 'Выбранный декор', false);
+            thumbnail.dataset.currentDecor = '';
+            gallery.hidden = false;
+        }
         for (const choice of gallery.children) {
             choice.setAttribute('aria-pressed', String(choice.dataset.photo === url));
         }
@@ -225,23 +288,28 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
     if (photos.length < 2) return showPhoto;
     gallery.hidden = false;
     for (const [index, url] of photos.entries()) {
+        addThumbnail(url, 'Фото ' + (index + 1), index === 0);
+    }
+    return showPhoto;
+
+    function addThumbnail(url, label, active) {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.photo = url;
-        button.setAttribute('aria-label', 'Фото ' + (index + 1));
-        button.setAttribute('aria-pressed', String(index === 0));
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(active));
         const thumbnail = document.createElement('img');
         thumbnail.alt = '';
         thumbnail.loading = 'lazy';
         thumbnail.referrerPolicy = 'no-referrer';
         thumbnail.addEventListener('error', () => {
             thumbnail.remove();
-            button.textContent = String(index + 1);
+            button.textContent = label;
         }, {once: true});
         thumbnail.src = url;
         button.append(thumbnail);
         button.addEventListener('click', () => showPhoto(url));
         gallery.append(button);
+        return button;
     }
-    return showPhoto;
 }

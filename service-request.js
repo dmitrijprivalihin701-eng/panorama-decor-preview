@@ -46,6 +46,7 @@
     const back = document.getElementById('service-back');
     let activeService;
     let questionMode = false;
+    let consultationMode = false;
 
     let openHint = null;
 
@@ -107,7 +108,7 @@
     function syncOptions() {
         error.hidden = true;
         const preview = options.querySelector('[value="preview"]');
-        note.textContent = !questionMode && preview.checked
+        note.textContent = !questionMode && !consultationMode && preview.checked
             ? 'Откроется черновик письма. Приложите фото стены для ИИ-примерки и отправьте письмо.'
             : 'Откроется черновик письма. Отправьте его из почтового приложения.';
     }
@@ -130,16 +131,20 @@
             event.preventDefault();
             const key = link.dataset.serviceDialog;
             questionMode = key === 'question';
-            picks.hidden = questionMode;
-            picks.disabled = questionMode;
+            consultationMode = key === 'consultation';
+            const directForm = questionMode || consultationMode;
+            picks.hidden = directForm;
+            picks.disabled = directForm;
             questionField.hidden = !questionMode;
             fields.question.disabled = !questionMode;
             commentField.hidden = questionMode;
             fields.comment.disabled = questionMode;
-            back.hidden = questionMode;
+            back.hidden = directForm;
 
             if (questionMode) {
                 title.textContent = 'Вопрос дизайнеру';
+            } else if (consultationMode) {
+                title.textContent = 'Получить консультацию';
             } else {
                 const service = services[key];
                 activeService = service;
@@ -152,14 +157,15 @@
                     return li;
                 }));
             }
-            overview.hidden = questionMode;
-            form.hidden = !questionMode;
+            overview.hidden = directForm;
+            form.hidden = !directForm;
             fields.phone.setCustomValidity('');
             fields.question.setCustomValidity('');
             syncContact();
             syncOptions();
             dialog.showModal();
             if (questionMode) fields.question.focus();
+            if (consultationMode) fields.name.focus();
         });
     });
 
@@ -183,7 +189,7 @@
     form.addEventListener('submit', event => {
         event.preventDefault();
         const selected = selectedServices();
-        if (!questionMode && !selected.length) {
+        if (!questionMode && !consultationMode && !selected.length) {
             error.hidden = false;
             options.querySelector('input').focus();
             return;
@@ -202,14 +208,15 @@
             return;
         }
         const body = [
-            questionMode ? 'Вопрос: ' + question : 'Услуги: ' + selected.join(', '),
+            questionMode ? 'Вопрос: ' + question : consultationMode ? 'Запрос консультации' : 'Услуги: ' + selected.join(', '),
             'Имя: ' + fields.name.value.trim(),
             'Телефон: ' + phone,
             'Удобный способ связи: ' + fields.method.value,
             !fields.address.disabled && contactLabel.textContent + ': ' + fields.address.value.trim(),
             !questionMode && fields.comment.value.trim() && 'Комментарий: ' + fields.comment.value.trim()
         ].filter(Boolean).join('\r\n');
-        const subject = questionMode ? 'вопрос дизайнеру' : selected.length === 1 ? selected[0] : 'заявка на услуги';
+        const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
+        const subject = questionMode ? 'вопрос дизайнеру' : consultationMode ? 'запрос консультации' : serviceSubject;
         const draft = document.createElement('a');
         draft.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
             encodeURIComponent('Panorama Decor — ' + subject) + '&body=' + encodeURIComponent(body);

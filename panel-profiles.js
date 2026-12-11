@@ -14,6 +14,7 @@ const panelProfileExamples = [
 function renderPanelProfileGallery(gallery, showCodes = false) {
     for (const [title, code] of panelProfileExamples) {
         const card = document.createElement('figure');
+        card.dataset.profileCode = code;
         const caption = document.createElement('figcaption');
         caption.textContent = showCodes ? title + ' · ' + code : title;
         const photos = document.createElement('div');

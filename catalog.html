@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Каталог — Panorama Decor</title>
-<link rel="stylesheet" href="catalog.css?v=discovery">
+<link rel="stylesheet" href="catalog.css?v=bamboo-browse-v3">
 <script src="fresco-data.js?v=ortograf-labels" defer></script>
 <script src="fresco-info.js?v=affresco-rates" defer></script>
 <script src="room-reform-data.js" defer></script>
-<script src="standart-data.js?v=panel-price" defer></script>
+<script src="standart-data.js?v=panel-order-dialog" defer></script>
+<script src="panels-260518-data.js" defer></script>
 <script src="catalog-textures.js?v=ortograf-import" defer></script>
 <script src="wallpaper-collections-data.js" defer></script>
 <script src="wallpaper-product-data.js" defer></script>
@@ -17,10 +18,11 @@
 <script src="shop.js?v=cart-preview" defer></script>
 <script src="catalog-request.js" defer></script>
 <script src="catalog-discovery.js" defer></script>
-<script src="catalog.js?v=discovery" defer></script>
+<script src="catalog.js?v=panels-260518" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap">
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
+<link rel="stylesheet" href="site-type.css?v=arial">
 </head>
 <body class="catalog-page">
 <header class="site-header">
@@ -57,9 +59,9 @@
     </div>
     <div class="catalog-results">
         <nav id="panel-collections" class="categories category-list wallpaper-navigation" aria-label="Коллекции бамбуковых панелей" hidden>
-          <a href="?category=bamboo">Все коллекции</a>
-          <a href="?category=bamboo&amp;line=rr">Room Reform</a>
-          <a href="?category=bamboo&amp;line=standart">Standart · ДЗСП</a>
+          <a href="?category=bamboo">Все панели</a>
+          <a href="?category=bamboo&amp;view=brands">По брендам</a>
+          <a href="?category=bamboo&amp;view=textures">По фактуре</a>
         </nav>
         <nav id="wallpaper-navigation" class="categories category-list wallpaper-navigation" aria-label="Разделы каталога обоев" hidden>
           <a href="?category=wallpaper&amp;view=products">Карточки товаров</a>
@@ -103,6 +105,10 @@
           </div>
         </form>
         <div id="applied-filters" class="applied-filters" role="group" aria-label="Применённые условия" hidden></div>
+        <section id="panel-catalog-offer" class="panel-catalog-offer" aria-label="Оптовая цена" hidden>
+          <strong>Проектная и оптовая цена Standart</strong>
+          <span>от 2 350 ₽/м² по запросу</span>
+        </section>
         <p id="count" role="status" tabindex="-1"></p>
         <div class="cards" id="cards"></div>
         <nav class="pagination" id="pagination" aria-label="Страницы каталога" hidden></nav>

@@ -1,7 +1,7 @@
 const panelParams = new URLSearchParams(location.search);
 const panelId = panelParams.get('id');
 const isWallpaperProduct = document.body.dataset.category === 'wallpaper';
-const panelProducts = isWallpaperProduct ? wallpaperProducts : bmbProducts.concat(standartProducts);
+const panelProducts = isWallpaperProduct ? wallpaperProducts : bmbProducts.concat(standartProducts, panels260518Products);
 const record = panelProducts.find(item => item.id === panelId);
 
 if (record) renderPanel(record);
@@ -9,6 +9,7 @@ else document.getElementById('panel-missing').hidden = false;
 
 function renderPanel(item) {
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
+    const isSupplierPanel = !isWallpaperProduct && item.brand === panels260518Collection.title;
     document.title = item.title + ' — Panorama Decor';
     document.getElementById('panel-title').textContent = item.title;
     document.getElementById('panel-type').textContent = item.kind || (isWallpaperProduct ? 'Обои' : 'Бамбуковые панели');
@@ -29,8 +30,10 @@ function renderPanel(item) {
         const categoryLink = document.getElementById('panel-category');
         categoryLink.href = 'catalog.html?category=bamboo&line=standart';
         categoryLink.textContent = 'Бамбуковые панели / Standart';
-        document.getElementById('panel-source').href = item.source;
-        document.getElementById('panel-source-line').hidden = false;
+    } else if (isSupplierPanel) {
+        const categoryLink = document.getElementById('panel-category');
+        categoryLink.href = 'catalog.html?' + new URLSearchParams({category: 'bamboo', line: panels260518Collection.line});
+        categoryLink.textContent = 'Бамбуковые панели / ' + panels260518Collection.title;
     }
     const specs = document.getElementById('panel-specs');
     for (const [label, value] of [
@@ -47,84 +50,157 @@ function renderPanel(item) {
         row.append(term, detail);
         specs.append(row);
     }
-    if (!isStandartPanel) renderShopDescription(document.getElementById('panel-description'), item.description);
-    if (!isWallpaperProduct && !isStandartPanel && item.kind !== 'Профиль') renderPanelInstallation();
-    const selectedStandart = isStandartPanel ? setupStandartPanel(item, specs) : null;
+    if (isWallpaperProduct) renderShopDescription(document.getElementById('panel-description'), item.description);
+    const supplierGallery = isSupplierPanel ? setupSupplierInstallation() : null;
+    if (!isWallpaperProduct && !isStandartPanel && !isSupplierPanel && item.kind !== 'Профиль') renderPanelInstallation();
+    const selectedStandart = isStandartPanel ? setupStandartPanel(item) : null;
     const related = panelProducts.filter(row => row !== item && row.img && row.brand === item.brand &&
         (isWallpaperProduct ? row.collectionId === item.collectionId
-            : isStandartPanel ? row.collection === item.collection && row.texture === item.texture
-            : row.kind === item.kind));
+            : row.collection === item.collection && row.kind === item.kind));
     renderShopRelated(document.getElementById('panel-related'), related,
         row => location.pathname.split('/').pop() + '?' + new URLSearchParams({id: row.id}),
         document.getElementById('panel-category').href);
-    setupShopGallery(document.getElementById('panel-img'), document.getElementById('panel-gallery'),
+    const image = document.getElementById('panel-img');
+    const gallery = document.getElementById('panel-gallery');
+    setupShopGallery(image, gallery,
         document.getElementById('panel-image-missing'), item.title, item.photos, item.img);
     const addToCart = document.getElementById('panel-add');
     const request = document.getElementById('panel-request');
     addToCart.hidden = Boolean(item.availability);
     request.hidden = Boolean(item.availability);
+    const orderContainer = document.getElementById('panel-order-tools');
+    const installationId = isStandartPanel ? 'standart-installation' :
+        isSupplierPanel ? 'supplier-installation' : 'panel-installation';
+    const hasInstallation = document.getElementById(installationId)?.hidden === false;
+    const mediaDetails = document.getElementById('panel-media-details');
+    const order = orderContainer && item.kind !== 'Профиль' && !item.availability
+        ? setupPanelOrder(orderContainer, hasInstallation ? installationId : '', updateRequestLink)
+        : null;
+    if (mediaDetails) {
+        addPanelGalleryArrows(image, gallery);
+        mediaDetails.append(specs.closest('section'));
+        if (hasInstallation && !isSupplierPanel) {
+            addPanelProfilePreview(mediaDetails, installationId);
+        }
+        const profileGallery = supplierGallery || (isStandartPanel && document.getElementById('standart-profile-gallery'));
+        if (profileGallery && order) addPanelProfileOrdering(profileGallery, order);
+    }
+    if (mediaDetails) {
+        const details = document.querySelector('#panel .shop-product-details');
+        details.insertAdjacentHTML('beforeend', addPanelDelivery('panel-delivery'));
+        setupPanelDetailTabs(hasInstallation ? document.getElementById(installationId) : null, document.getElementById('panel-delivery'));
+    }
     addToCart.addEventListener('click', () => {
         putInShopCart({
             href: shopProductHref(), image: item.img || item.photos[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
-            ...selectedStandart?.()
-        }, document.getElementById('panel-cart-status'));
+            ...selectedStandart?.(), profiles: order?.profileLabel() || undefined
+        }, document.getElementById('panel-cart-status'), order?.count() ?? 1);
     });
     const subject = 'Panorama Decor — расчёт ' + (item.sku || item.title);
     const quantityLabel = isWallpaperProduct ? 'Количество рулонов:' : 'Размеры стены:';
-    function updateRequestLink() {
+    function updateRequestLink(orderDetails = []) {
         const variant = selectedStandart?.();
         const body = [
             'Хочу рассчитать: ' + item.title,
             item.sku && 'Артикул: ' + item.sku,
             variant && 'Панель: ' + variant.size + ' · ' + variant.texture,
-            quantityLabel, 'Город:'
+            ...orderDetails, quantityLabel, 'Город:'
         ].filter(Boolean).join('\r\n');
         request.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
             encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }
-    if (selectedStandart) document.getElementById('standart-panel-options').addEventListener('change', updateRequestLink);
-    updateRequestLink();
+    if (order) {
+        const refreshOrder = () => {
+            const variant = selectedStandart?.();
+            const areaRate = document.getElementById('panel-area-rate');
+            if (variant) {
+                areaRate.textContent = panelMoney(variant.unitPrice) + ' / м²';
+                areaRate.hidden = false;
+            }
+            order.update(variant ? {
+                width: variant.width, height: variant.height,
+                price: variant.unitPrice * variant.width * variant.height / 10000,
+                from: true, image: item.img
+            } : {price: null});
+        };
+        if (selectedStandart) document.getElementById('standart-panel-options').addEventListener('change', refreshOrder);
+        refreshOrder();
+    } else {
+        updateRequestLink();
+    }
     document.getElementById('panel').hidden = false;
 }
 
-function setupStandartPanel(item, specs) {
+function setupSupplierInstallation() {
+    const installation = document.getElementById('supplier-installation');
+    const tab = document.getElementById('panel-installation-link');
+    const gallery = document.getElementById('supplier-profile-gallery');
+    tab.setAttribute('aria-controls', installation.id);
+    tab.hidden = false;
+    installation.hidden = false;
+    for (const {code, title, color} of panels260518Profiles) {
+        const profile = document.createElement('figure');
+        profile.dataset.profileCode = code;
+        const caption = document.createElement('figcaption');
+        caption.textContent = [title, color, code].join(' · ');
+        profile.append(caption);
+        gallery.append(profile);
+    }
+    return gallery;
+}
+
+function setupStandartPanel(item) {
     const panel = document.getElementById('panel');
     const options = document.getElementById('standart-panel-options');
-    const length = document.getElementById('standart-length');
-    const thickness = document.getElementById('standart-thickness');
+    const lengths = options.querySelector('.panel-size-menu');
+    const length = () => lengths.querySelector('[name=standart-length]:checked');
+    const lengthLabel = document.getElementById('standart-length-value');
+    const thickness = () => options.querySelector('[name=standart-thickness]:checked').value;
     const price = document.getElementById('panel-price');
-    if (panelParams.get('length') === '3300') length.value = '3300';
-    if (panelParams.get('thickness') === '8') thickness.value = '8';
+    if (panelParams.get('length') === '3300') lengths.querySelector('[value="3300"]').checked = true;
+    if (panelParams.get('thickness') === '8') options.querySelector('[name=standart-thickness][value="8"]').checked = true;
     panel.classList.add('standart-panel');
-    const characteristics = specs.closest('section');
-    characteristics.classList.add('standart-panel-specs');
-    options.before(characteristics);
     panel.querySelector('.product-detail-grid').hidden = true;
-    panel.querySelector('.panel-description-link').hidden = true;
-    panel.querySelector('.panel-specs-link').hidden = true;
     const installationLink = document.getElementById('panel-installation-link');
-    installationLink.href = '#standart-installation';
+    installationLink.setAttribute('aria-controls', 'standart-installation');
     installationLink.hidden = false;
     document.getElementById('standart-installation').hidden = false;
-    renderPanelProfileGallery(document.getElementById('standart-profile-gallery'));
+    const profileGallery = document.getElementById('standart-profile-gallery');
+    renderPanelProfileGallery(profileGallery);
+    addPanelMountingChoice(profileGallery, 'gallery');
 
     function currentVariant() {
         return {
-            href: 'panel.html?' + new URLSearchParams({id: item.id, length: length.value, thickness: thickness.value}),
+            href: 'panel.html?' + new URLSearchParams({id: item.id, length: length().value, thickness: thickness()}),
             width: standartPanelWidth / 10,
-            height: Number(length.value) / 10,
-            size: length.selectedOptions[0].textContent,
-            texture: item.texture + ' · ' + thickness.value + ' мм',
-            priceLabel: standartPanelPrice(Number(length.value), thickness.value)
+            height: Number(length().value) / 10,
+            size: length().nextElementSibling.textContent,
+            unitPrice: standartPricePerSquareMeter[thickness()],
+            texture: item.texture + ' · ' + thickness() + ' мм',
+            priceLabel: standartPanelPrice(Number(length().value), thickness())
         };
     }
 
     function updatePrice() {
         price.textContent = currentVariant().priceLabel;
+        lengthLabel.textContent = currentVariant().size;
     }
 
     options.hidden = false;
+    lengths.addEventListener('change', () => {
+        lengths.open = false;
+        lengths.querySelector('summary').focus();
+    });
+    lengths.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && lengths.open) {
+            lengths.open = false;
+            lengths.querySelector('summary').focus();
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!lengths.contains(event.target)) lengths.open = false;
+    });
     options.addEventListener('change', updatePrice);
     updatePrice();
     return currentVariant;

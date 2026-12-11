@@ -29,18 +29,20 @@ function showProduct(info, description) {
     document.getElementById('product-kind').textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
     document.getElementById('product-title').textContent = info.title;
     document.getElementById('product-price').textContent = productPriceLabel(info);
-    renderShopDescription(document.getElementById('product-description'), description);
-    const photos = info.photos?.length
-        ? [...new Set([...info.photos, info.img].filter(Boolean))]
+    renderShopDescription(document.getElementById('product-description'), conciseWallArtDescription(description, info.sku));
+    const productPhotos = info.photos?.length
+        ? [...new Set((category === 'panno' ? info.photos : [...info.photos, info.img]).filter(Boolean))]
         : [info.largeImage || info.img].filter(Boolean);
+    const source = info.sourceImage || productPhotos.find(url => /[_-]preview\./i.test(url));
+    const photos = category === 'panno' && source
+        ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
-        document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || info.img);
+        document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || productPhotos[0] || info.img);
     const selectedColor = configureColors(info.colorOptions, showPhoto);
-    addInteriorPreview(product, info, () => {
-        const color = selectedColor()?.image;
-        const flatPhoto = photos.find(url => /\/picture\/|[_-]preview\.|\/textures\//i.test(url));
-        return color || info.sourceImage || info.largeImage || flatPhoto || photos[0];
-    });
+    const getArtwork = () => selectedColor()?.image || source ||
+        (category === 'fresco' ? info.largeImage || productPhotos[0] : '');
+    const interior = addInteriorPreview(product, info, getArtwork,
+        (category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески');
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
@@ -96,7 +98,13 @@ function showProduct(info, description) {
         renderShopRelated(document.getElementById('product-related'), related.length >= 3 ? related : candidates,
             frescoLink, categoryLink.href);
     }
+    if ((category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески') {
+        setupWallArtProduct(product, info, photos, interior, category, getArtwork);
+    }
     configureRequest(info, selectedColor, productKind);
+    if ((category === 'fresco' || category === 'panno') && info.kind !== 'Фактура фрески') {
+        setupWallSizeCalculator(document.getElementById('fresco-request'));
+    }
 }
 
 function configureColors(options, showPhoto) {
@@ -144,11 +152,12 @@ function configureRequest(info, selectedColor, productKind) {
     const isRoomReformPanno = info.brand === 'Room Reform' && info.kind === 'Фотопанно';
     const quoteOnly = info.brand === 'Affresco' && wallArtCategory(info) === 'panno';
     if (quoteOnly) {
-        form.querySelector('[value="cart"]').remove();
+        form.querySelector('[value="cart"]')?.remove();
         form.querySelector('[value="quote"]').classList.add('shop-button-primary');
         form.classList.add('fresco-quote-only');
     }
-    const guided = ['Ортограф','Affresco','Alltowall'].includes(info.brand) && textures.length > 0;
+    const isPanno = wallArtCategory(info) === 'panno';
+    const guided = (['Ортограф','Affresco','Alltowall'].includes(info.brand) || isPanno) && textures.length > 0;
     if (guided) {
         textures.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
         configureTextureGuide(info, textures);
@@ -252,15 +261,32 @@ function configureRequest(info, selectedColor, productKind) {
             });
         }
     }
+    updateEstimate();
     form.addEventListener('submit', event => {
         event.preventDefault();
         const [width, height] = dimensions();
         const color = selectedColor();
+        const extras = [
+            form.elements.pannoMounting?.checked && 'Нужен расчёт монтажа.',
+            form.elements.pannoDelivery?.checked && 'Нужен расчёт доставки.'
+        ].filter(Boolean);
+        if (isPanno && event.submitter?.value === 'quote' && !form.dataset.textureAssistance) {
+            if (!form.reportValidity()) return;
+            updateEstimate();
+            const result = document.getElementById('panno-calculation');
+            result.hidden = false;
+            result.querySelector('p').textContent = document.getElementById('product-estimate').hidden
+                ? 'Стоимость по выбранным параметрам уточнит специалист.'
+                : extras.length ? 'Монтаж и доставка рассчитываются отдельно по запросу.' : '';
+            result.focus({preventScroll: true});
+            result.scrollIntoView({block: 'nearest'});
+            return;
+        }
         if (!quoteOnly && event.submitter?.value === 'cart') {
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
-                width, height, texture: texture.value, color: color?.label
+                width, height, texture: texture.value, color: color?.label, options: extras.join(' ') || undefined
             }, document.getElementById('product-cart-status'));
             return;
         }
@@ -268,14 +294,17 @@ function configureRequest(info, selectedColor, productKind) {
         const lines = [
             'Хочу рассчитать: ' + info.title,
             'Артикул: ' + info.sku,
-            'Коллекция: ' + info.brand,
-            width > 0 && height > 0 && 'Размер стены: ' + width + ' × ' + height + ' см',
+            'Коллекция: ' + (isPanno ? [info.brand, info.collection].filter(Boolean).join(' · ') : info.brand),
+            width > 0 && height > 0 && (isPanno ? 'Размер панно: ' : 'Размер стены: ') + width + ' × ' + height + ' см',
             color && color.label,
             form.dataset.textureAssistance ? 'Нужна консультация по выбору фактуры.' :
-                texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value
+                texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value,
+            ...extras,
+            form.dataset.pannoConsultation
         ].filter(Boolean);
-        location.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) +
+        const quoteRequest = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) +
             '&body=' + encodeURIComponent(lines.join('\r\n'));
+        location.href = quoteRequest;
     });
 }
 
@@ -319,4 +348,22 @@ function configureTextureGuide(info, textures) {
     }
     trigger.hidden = false;
     trigger.addEventListener('click', () => guide.showModal());
+}
+
+
+function conciseWallArtDescription(value, sku) {
+    if (sku === 'FACTURA-15791') {
+        return 'FOIL — панно по работе художника Константина Фёдорова. Написанная маслом композиция напоминает небо, отражённое в смятой фольге. Есть светлые и тёмные варианты.';
+    }
+    const paragraphs = Array.isArray(value) ? value : [value];
+    const content = paragraphs.filter(part => typeof part === 'string').join(' ').replace(/\s+/g, ' ').trim();
+    if (content.length <= 244) return value;
+    const sentences = content.match(/[^.!?]+(?:[.!?]+|$)/g) || [content];
+    let short = '';
+    for (const sentence of sentences) {
+        const next = [short, sentence.trim()].filter(Boolean).join(' ');
+        if (next.length > 244) break;
+        short = next;
+    }
+    return short.length >= 95 ? short : content.slice(0, 236).replace(/\s+\S*$/, '') + '…';
 }

@@ -1,3 +1,12 @@
+const wallArtSourceFiles = {
+    "Creativille:061003": "img/textures/creativille-061003-art.webp",
+    "Creativille:061011": "img/textures/creativille-061011-art.webp",
+    "Room Reform:B0404": "img/textures/room-reform-b0404-art.webp",
+    "Room Reform:C0401": "img/textures/room-reform-c0401-art.webp",
+    "Room Reform:C8301": "img/textures/room-reform-c8301-art.webp",
+    "Room Reform:C8901": "img/textures/room-reform-c8901-art.webp"
+};
+
 const madeToMeasurePannoTitle = 'Панно под заказ (по вашим размерам)';
 const photoPannoTitle = 'Фотообои-панно';
 
@@ -56,7 +65,7 @@ const frescoDetails = {
         title: 'Плакучая ива',
         collection: 'Ботаника · Сады',
         referenceSize: '145 × 100 см (пропорции исходного сюжета)',
-        photos: ["https://affresco.ru/upload/resize_cache/iblock/91afd35005/i6xxwj4nlv4bs2k42cid192706iyczqj/1740_1200_1379f0dd385b6f6bb5efd54096e76b093/id139729.jpg"],
+        photos: ["img/textures/photo-affresco-id139729.jpg"],
         textures: [{"name": "Velure", "price": 3900}, {"name": "Beze", "price": 5200}, {"name": "Velatura", "price": 5800}, {"name": "Sabbia", "price": 6200}, {"name": "Pietra", "price": 7600}, {"name": "Craquelure", "price": 7000}, {"name": "Colore", "price": 5200}, {"name": "Colore Light", "price": 5200}, {"name": "Satin", "price": 3600}, {"name": "Savanna", "price": 4700}],
         description: 'Декоративная фреска из раздела «Сады» с изображением плакучей ивы. Размер полотна задаётся при заказе.'
     },
@@ -65,10 +74,13 @@ const frescoDetails = {
         minimumArea: '3 м²',
         description: 'Пастельный цветочный сюжет с альстромериями для спокойного интерьера спальни или гостиной.'
     },
+    'Room Reform:C8301': {
+        photos: ['img/textures/photo-room-reform-c8301.jpg']
+    },
     'Room Reform:C8901': {
         description: 'Фотопанно Amaranth от JV LAB. Печатается по индивидуальным размерам.',
         photos: [
-            'https://roomreform.ru/upload/iblock/731/abcnpypwrynj9ypavjylspp722urar5e.jpg',
+            'img/textures/photo-room-reform-c8901.jpg',
             'https://roomreform.ru/upload/iblock/986/i0uxjo77ruf685tsqh05vwsyiizv78ok.jpg'
         ]
     }
@@ -80,6 +92,13 @@ function frescoInfo(item) {
     if (item.brand === 'Creativille' && item.kind === photoPannoTitle) profile = creativillePannoProfile;
     const detail = frescoDetails[item.brand + ':' + item.sku] || {};
     const combined = {...profile, ...item, ...detail};
+    const localArt = wallArtSourceFiles[item.brand + ':' + item.sku];
+    if (localArt) combined.sourceImage = localArt;
+    if (localArt && item.brand === 'Creativille') {
+        combined.photos = [localArt];
+        combined.imageBackup = localArt;
+        combined.cleanDesignCredit = true;
+    }
     if (item.brand === 'Ортограф' && item.kind === 'Фреска' && !combined.textures) {
         combined.textures = catalogTextures['Ортограф'];
     }
