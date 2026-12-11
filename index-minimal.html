@@ -103,11 +103,6 @@ a{color:var(--ink)}
 .m-addr{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;line-height:1.5;padding-top:8px;border-top:1px solid var(--line)}
 .m-addr dt{color:var(--mute)}.m-addr dd{margin:0}
 /* шаги */
-.m-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.m-steps>div{border-top:1px solid var(--line);padding-top:22px}
-.m-steps .n{font:500 13px Manrope,sans-serif;color:var(--wine);letter-spacing:.1em}
-.m-steps .t{font:500 24px/1.2 'Cormorant Garamond',serif;margin:14px 0 8px}
-.m-steps .d{font-size:14px;line-height:1.65;color:var(--mute)}
 /* отзывы */
 .m-revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .m-rev{background:var(--card);border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:16px}
@@ -137,12 +132,12 @@ a{color:var(--ink)}
 .m-foot{margin-top:120px;border-top:1px solid var(--line);padding:36px 0 28px;font-size:13px;color:var(--mute)}
 .m-foot svg{flex:0 0 18px;color:var(--wine)}
 .m-foot .bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;font-size:12px}
-@media (max-width:1000px){.m-intro,.m-cta{grid-template-columns:1fr;gap:36px}.m-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.m-hits{grid-template-columns:repeat(2,minmax(0,1fr))}.m-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.m-revs{grid-template-columns:1fr}}
+@media (max-width:1000px){.m-intro,.m-cta{grid-template-columns:1fr;gap:36px}.m-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.m-hits{grid-template-columns:repeat(2,minmax(0,1fr))}.m-revs{grid-template-columns:1fr}}
 @media (max-width:760px){.m-sec{padding-top:80px}
 .m-cats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:0 20px;scrollbar-width:none}.m-cats::-webkit-scrollbar{display:none}.m-cat{flex:0 0 62%;scroll-snap-align:start}.m-cat .ph{height:320px}
 .m-hits{gap:22px 12px}.m-hit .t{font-size:18px}
 .m-cta{padding:32px 20px;border-radius:22px}
-.m-steps{grid-template-columns:1fr}.m-cta .row{grid-template-columns:1fr}.designer-portrait{width:min(100%,180px)}}
+.m-cta .row{grid-template-columns:1fr}.designer-portrait{width:min(100%,180px)}}
 
 .room-hero {--room-header-height:84px;position:relative;background:#f4eee6;color:#30231d}
 .room-scene {position:relative;isolation:isolate}
@@ -320,7 +315,6 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 
 .service-invitation {display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .service-invitation p {margin:0;max-width:48ch}
-.service-invitation strong {color:#30231d}
 .service-dialog {
   width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;
   padding:clamp(20px,4vw,36px);border:1px solid #d5c2b0;border-radius:20px;
@@ -426,7 +420,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 .hero-category-row .hero-category-toggle::after {margin:0}
 </style>
 <link rel="stylesheet" href="wordmark.css?v=smooth-anchor">
-<link rel="stylesheet" href="home-preview.css?v=catalog-review">
+<link rel="stylesheet" href="home-preview.css?v=morocco-timeline">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="category-caption.css">
 <script src="shop.js?v=cart-preview" defer></script>
@@ -512,7 +506,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
   </div>
 </header>
 <div class="room-scene">
-  <img class="room-photo" src="img/collection-covers/hero-botanical.webp" alt="Гостиная с обоями с магнолиями, тёмными бамбуковыми панелями и панно с журавлями" fetchpriority="high">
+  <img class="room-photo" src="img/collection-covers/hero-morocco.webp" alt="Гостиная с обоями Monochrome Morocco, тёмными бамбуковыми панелями и фреской с журавлями" fetchpriority="high">
   <div class="room-zones">
     <a class="room-zone" href="catalog.html?category=wallpaper"><span>Обои</span></a>
     <a class="room-zone" href="catalog.html?category=bamboo"><span>Бамбуковые панели</span></a>
@@ -621,12 +615,12 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     </div>
   </a>
 </div>
-<div class="service-invitation">
+<div class="service-invitation" id="help">
   <div>
     <h3>Не знаете, что подобрать? Поможем</h3>
     <p>Покажите фото комнаты или опишите задачу. Дизайнер предложит покрытия под интерьер и бюджет.</p>
   </div>
-  <a href="#form" class="m-btn" data-service-dialog="question" aria-haspopup="dialog">Спросить дизайнера <span aria-hidden="true">→</span></a>
+  <a href="#form" data-service-dialog="question" aria-haspopup="dialog">Спросить дизайнера <span aria-hidden="true">→</span></a>
 </div>
 </section>
 
@@ -646,14 +640,16 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 </section>
 
 <!-- 5. Как мы работаем -->
-<section class="wrap m-sec">
-<div class="m-head"><div><div class="m-cap">Как мы работаем</div><h2 class="m-h">Четыре простых шага</h2></div></div>
-<div class="m-steps">
-<div><div class="n">01</div><div class="t">Выбираете</div><div class="d">В каталоге, в шоуруме или по своему изображению</div></div>
-<div><div class="n">02</div><div class="t">Присылаете размеры</div><div class="d">Посчитаем рулоны, листы или площадь фрески</div></div>
-<div><div class="n">03</div><div class="t">Утверждаете</div><div class="d">Дизайнер покажет варианты и макет для фрески</div></div>
-<div><div class="n">04</div><div class="t">Получаете</div><div class="d">Самовывоз из шоурума или доставка</div></div>
-</div>
+<section class="wrap m-sec" id="steps" aria-labelledby="steps-title">
+  <div class="steps-panel">
+    <h2 class="m-h" id="steps-title">Четыре простых шага</h2>
+    <ol class="m-steps" role="list">
+      <li><span class="step-number" aria-hidden="true">01</span><h3>Выбираете</h3><p>В каталоге, в шоуруме или по своему изображению</p></li>
+      <li><span class="step-number" aria-hidden="true">02</span><h3>Присылаете размеры</h3><p>Посчитаем рулоны, листы или площадь фрески</p></li>
+      <li><span class="step-number" aria-hidden="true">03</span><h3>Утверждаете</h3><p>Дизайнер покажет варианты и макет для фрески</p></li>
+      <li><span class="step-number" aria-hidden="true">04</span><h3>Получаете</h3><p>Самовывоз из шоурума или доставка</p></li>
+    </ol>
+  </div>
 </section>
 
 <section class="wrap m-sec m-brands" id="brands" aria-labelledby="brands-title">
