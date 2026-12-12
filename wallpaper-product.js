@@ -15,11 +15,12 @@ function renderWallpaperProduct(item) {
     const collection = node('panel-category');
     const size = parseWallpaperSize(item);
     const price = item.retailPrice || (item.showReferencePrices && item.supplierPrice) || '';
-    const unitPrice = price.match(/^(от\s+)?([\d\s]+(?:[,.]\d{1,2})?)\s*₽/i);
-    const amount = unitPrice ? Number(unitPrice[2].replace(/\s/g, '').replace(',', '.')) : null;
+    const unitPrice = shopPriceFromLabel(price);
+    const amount = unitPrice?.amount ?? null;
 
     recordCatalogView(item);
     document.title = item.title + ' — Panorama Decor';
+    setShopProductConsultation(item.title);
     collection.href = 'catalog.html?' + new URLSearchParams({
         category: 'wallpaper', view: 'products', brand: item.brand, collection: item.collectionId
     });
@@ -46,7 +47,7 @@ function renderWallpaperProduct(item) {
     const gallery = node('panel-gallery');
     setupShopGallery(image, gallery, node('panel-image-missing'), item.title, photos, item.img);
     addPanelGalleryArrows(image, gallery);
-    setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title);
+    setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title, item.img);
     renderShopDescription(node('panel-description'), item.description);
     const overview = ['Вид обоев', 'Основа', 'Рисунок', 'Цвет', 'Тип обоев', 'Помещение', 'Стиль', 'Год', 'Тон', 'Покрытие'];
     const overviewSpecs = overview.map(label => [label, specs[label]]);
@@ -86,7 +87,7 @@ function renderWallpaperProduct(item) {
         });
     }
 
-    setupWallpaperOrder(item, price, amount, Boolean(unitPrice?.[1]), size);
+    setupWallpaperOrder(item, price, amount, Boolean(unitPrice?.from), size);
     renderShopRelated(node('panel-related'), wallpaperProducts.filter(other =>
         other !== item && other.img && other.brand === item.brand && other.collectionId === item.collectionId),
     wallpaperLink, collection.href);
@@ -128,6 +129,7 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const less = node('wallpaper-less');
     const more = node('wallpaper-more');
     const cart = node('panel-add');
+    const trigger = node('wallpaper-wall-open');
     const consult = node('panel-request');
     const max = Number(quantity.max);
     const services = Array.from(document.querySelectorAll('.wallpaper-services input'));
@@ -135,6 +137,11 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const count = () => Math.min(max, Math.max(1, Math.floor(quantity.valueAsNumber || 1)));
     node('wallpaper-unit-price').textContent = amount === null ? price || 'По запросу' : panelMoney(amount, from);
     cart.hidden = Boolean(item.availability);
+    const action = cart.hidden ? null : setupMobileProductAction({
+        target: size.width && size.length ? trigger : quantity,
+        submit: cart,
+        label: size.width && size.length ? 'Рассчитать по стене' : 'Выбрать количество'
+    });
     function update() {
         const rolls = count();
         less.disabled = rolls === 1;
@@ -146,30 +153,33 @@ function setupWallpaperOrder(item, price, amount, from, size) {
             item.title, 'Артикул ' + item.sku, 'Количество рулонов: ' + rolls,
             selectedServices() && 'Нужен расчёт: ' + selectedServices()
         ].filter(Boolean).join('\r\n');
-        consult.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
-            encodeURIComponent('Panorama Decor — консультация по обоям') + '&body=' + encodeURIComponent(message);
+        consult.href = shopConsultationLink({product: item.title, details: message, source: wallpaperLink(item)});
+        action?.update(rolls + ' рул. · ' + node('wallpaper-total').textContent);
     }
     function setCount(rolls) {
         quantity.value = rolls;
+        action?.complete();
         update();
     }
     less.addEventListener('click', () => setCount(count() - 1));
     more.addEventListener('click', () => setCount(count() + 1));
-    quantity.addEventListener('input', update);
+    quantity.addEventListener('input', () => {
+        action?.complete();
+        update();
+    });
     quantity.addEventListener('change', () => setCount(count()));
     services.forEach(input => input.addEventListener('change', update));
     cart.addEventListener('click', () => {
         putInShopCart({
             href: wallpaperLink(item), image: item.img || item.photos?.[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, priceLabel: price,
-            options: selectedServices() || undefined
+            unitAmount: amount, priceFrom: from, options: selectedServices() || undefined
         }, node('panel-cart-status'), count());
     });
     update();
 
     const dialog = node('wallpaper-wall');
     const form = node('wallpaper-wall-form');
-    const trigger = node('wallpaper-wall-open');
     const result = node('wallpaper-wall-result');
     const apply = node('wallpaper-apply-count');
     const repeatField = form.elements.repeat;
@@ -207,8 +217,8 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     });
     apply.addEventListener('click', () => {
         if (calculated === null || calculated > max) return;
-        setCount(calculated);
         dialog.close();
-        quantity.focus();
+        if (!action?.complete(true)) quantity.focus();
+        setCount(calculated);
     });
 }

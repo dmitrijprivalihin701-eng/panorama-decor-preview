@@ -40,6 +40,22 @@
     const send = document.getElementById('service-send');
     const consultationEndpoint = form.dataset.consultationEndpoint;
     const fields = form.elements;
+    const requestParams = new URLSearchParams(location.search);
+    const requestContext = document.getElementById('service-request-context');
+    const cartRequest = requestParams.get('request') === 'cart';
+    const productTitle = requestParams.get('product')?.trim().slice(0, 180);
+    const productSource = requestParams.get('source');
+    const validSource = /^(fresco|wallpaper|panel|room-reform)\.html\?/.test(productSource || '');
+    const cartItems = cartRequest ? readShopCart() : [];
+    const requestDetails = cartRequest ? cartItems.map(item => [
+        item.title, item.sku && 'Артикул ' + item.sku,
+        item.size || (item.width && item.height && item.width + ' × ' + item.height + ' см'),
+        item.texture, item.color, item.quantity + ' шт.', item.priceLabel,
+        item.profiles && 'Профили: ' + item.profiles, item.options
+    ].filter(Boolean).join(' · ')).join('\r\n') : [
+        requestParams.get('details')?.trim().slice(0, 1800) || productTitle,
+        validSource && new URL(productSource, location.href).href
+    ].filter(Boolean).join('\r\n');
     const options = document.getElementById('service-options');
     const error = document.getElementById('service-choice-error');
     const picks = document.getElementById('service-picks');
@@ -153,7 +169,7 @@
             if (questionMode) {
                 title.textContent = 'Вопрос дизайнеру';
             } else if (consultationMode) {
-                title.textContent = 'Получить консультацию';
+                title.textContent = cartRequest ? 'Запросить расчёт корзины' : 'Получить консультацию';
             } else {
                 const service = services[key];
                 activeService = service;
@@ -168,6 +184,9 @@
             }
             overview.hidden = directForm;
             form.hidden = !directForm;
+            requestContext.hidden = !consultationMode || (!cartItems.length && !productTitle);
+            requestContext.textContent = cartRequest ? cartItems.map(item => item.title + ' × ' + item.quantity).join(', ')
+                : productTitle || '';
             fields.phone.setCustomValidity('');
             fields.name.setCustomValidity('');
             fields.question.setCustomValidity('');
@@ -225,11 +244,15 @@
             fields.name.reportValidity();
             return;
         }
+        const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
+        const subject = cartRequest && consultationMode ? 'расчёт корзины' : questionMode ? 'вопрос дизайнеру' :
+            consultationMode ? 'запрос консультации' : serviceSubject;
         if (consultationMode && consultationEndpoint) {
             const application = new FormData(form);
             application.set('name', name);
             application.set('phone', phone);
-            application.set('request', 'Консультация');
+            application.set('request', subject);
+            if (consultationMode && requestDetails) application.set('details', requestDetails);
             sending = true;
             send.disabled = true;
             note.textContent = 'Отправляем заявку…';
@@ -257,17 +280,16 @@
             'Телефон: ' + phone,
             'Удобный способ связи: ' + fields.method.value,
             !fields.address.disabled && contactLabel.textContent + ': ' + fields.address.value.trim(),
-            !questionMode && fields.comment.value.trim() && 'Комментарий: ' + fields.comment.value.trim()
+            !questionMode && fields.comment.value.trim() && 'Комментарий: ' + fields.comment.value.trim(),
+            consultationMode && requestDetails
         ].filter(Boolean).join('\r\n');
-        const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
-        const subject = questionMode ? 'вопрос дизайнеру' : consultationMode ? 'запрос консультации' : serviceSubject;
         const draft = document.createElement('a');
         draft.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
             encodeURIComponent('Panorama Decor — ' + subject) + '&body=' + encodeURIComponent(body);
         draft.click();
     });
 
-    if (new URLSearchParams(location.search).get('consultation') === '1') {
+    if (requestParams.get('consultation') === '1') {
         document.querySelector('[data-service-dialog="consultation"]')?.click();
     }
 })();

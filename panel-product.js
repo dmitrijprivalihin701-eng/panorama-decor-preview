@@ -106,8 +106,12 @@ function setupPanelOrder(container, installationId, refreshRequest) {
     }
 
     function requestDetails() {
-        const selected = services.filter(input => input.checked).map(input => input.value);
-        return ['Количество панелей: ' + count(), profiles.size && 'Профили: ' + profileLabel(), selected.length && 'Нужен расчёт: ' + selected.join(', ')].filter(Boolean);
+        const selected = serviceLabel();
+        return ['Количество панелей: ' + count(), profiles.size && 'Профили: ' + profileLabel(), selected && 'Нужен расчёт: ' + selected].filter(Boolean);
+    }
+
+    function serviceLabel() {
+        return services.filter(input => input.checked).map(input => input.value).join(', ');
     }
 
     function profileLabel() {
@@ -131,6 +135,9 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         container.querySelector('[data-order-profiles]').textContent = profiles.size ? profileLabel() + ' · по запросу' : '';
 
         refreshRequest(requestDetails());
+        container.dispatchEvent(new CustomEvent('panel:quantity', {detail: {
+            summary: panels + ' шт. · ' + price, canCalculate: !wallTrigger.hidden
+        }}));
     }
 
     quantity.addEventListener('input', render);
@@ -201,13 +208,15 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         quantity.value = wallQuantity;
         render();
         wallDialog.close();
-        quantity.focus();
+        const applied = new CustomEvent('panel:wall-applied', {cancelable: true});
+        if (container.dispatchEvent(applied)) quantity.focus();
     }
     container.querySelector('.panel-accessories').hidden = !installationId;
     container.hidden = false;
     return {
         count,
         profileLabel,
+        serviceLabel,
         setProfile(code, title, quantity) {
             if (quantity > 0) profiles.set(code, title + ' × ' + quantity + ' шт.');
             else profiles.delete(code);
@@ -221,6 +230,41 @@ function setupPanelOrder(container, installationId, refreshRequest) {
             render();
         }
     };
+}
+
+function setupPanelOrderAction(container, submit) {
+    if (!container || !submit || submit.hidden) return;
+    const trigger = container.querySelector('[data-open-wall]');
+    if (!trigger) return;
+    const quantity = container.querySelector('#order-panel-quantity');
+    const form = submit.closest('#series-configurator');
+    const action = setupMobileProductAction({target: () => trigger.hidden ? quantity : trigger, submit, label: 'Рассчитать по стене',
+        mount: form?.querySelector('.panel-price-copy')});
+    const updateSummary = () => action.update(quantity.value + ' шт. · ' + container.querySelector('[data-panel-total]').textContent);
+    container.addEventListener('panel:quantity', ({detail}) => {
+        action.setLabel(detail.canCalculate ? 'Рассчитать по стене' : 'Выбрать количество');
+        action.update(detail.summary);
+    });
+    const completeQuantity = () => {
+        action.complete();
+        updateSummary();
+    };
+    quantity.addEventListener('change', completeQuantity);
+    for (const step of container.querySelectorAll('.panel-quantity-stepper button')) {
+        step.addEventListener('click', completeQuantity);
+    }
+    container.addEventListener('panel:wall-applied', event => {
+        if (action.complete(true)) event.preventDefault();
+        updateSummary();
+    });
+}
+
+function addPanelFavorite(image, title, thumbnail) {
+    const favorite = document.createElement('button');
+    favorite.className = 'panel-favorite';
+    favorite.type = 'button';
+    image.parentElement.append(favorite);
+    setupProductFavorite(favorite, shopProductHref(), title, thumbnail);
 }
 
 function addPanelProfilePreview(container, installationId) {

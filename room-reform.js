@@ -18,6 +18,7 @@ else {
 function showSeries(entry, sample) {
     const title = sample ? 'Образец ' + sample : entry.title;
     document.title = title + ' — Panorama Decor';
+    setShopProductConsultation(title);
     document.getElementById('series-title').textContent = title;
     const breadcrumb = document.getElementById('series-breadcrumb');
     breadcrumb.textContent = ' / ' + entry.title;
@@ -43,6 +44,7 @@ function showSeries(entry, sample) {
     const gallery = document.getElementById('series-gallery');
     setupShopGallery(cover, gallery, document.getElementById('series-image-missing'),
         title, [roomReformSampleImage(sample)]);
+    addPanelFavorite(cover, title, roomReformSampleImage(sample));
     document.querySelector('.series-details').insertAdjacentHTML('beforeend', addPanelDelivery('series-delivery'));
     const order = setupSeriesConfigurator(entry, sample);
     addPanelProfileOrdering(galleryProfiles, order);
@@ -62,12 +64,14 @@ function setupSeriesConfigurator(entry, sample) {
     const status = document.getElementById('series-cart-status');
     if (params.get('thickness') === '8') thickness.value = '8';
     let panel;
-    let quoteSubject;
     const request = document.getElementById('series-request');
-    const order = setupPanelOrder(document.getElementById('series-order-tools'), 'series-installation', details => {
-        request.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(quoteSubject) +
-            '&body=' + encodeURIComponent(details.join('\r\n'));
+    const orderContainer = document.getElementById('series-order-tools');
+    const order = setupPanelOrder(orderContainer, 'series-installation', details => {
+        request.href = shopConsultationLink({
+            product: panel.title, details: [panel.sku, panel.texture, ...details].filter(Boolean).join('\r\n'), source: panel.href
+        });
     });
+    setupPanelOrderAction(orderContainer, form.querySelector('button[type="submit"]'));
 
     function updateSelection() {
         const code = sample;
@@ -110,9 +114,10 @@ function setupSeriesConfigurator(entry, sample) {
             height: 300,
             size,
             texture: variant,
-            priceLabel: price + ' / панель'
+            priceLabel: price + ' / панель',
+            unitAmount: panelPrice,
+            priceFrom: startingPrice
         };
-        quoteSubject = ['Panorama Decor — Room Reform: ' + entry.title, code, variant].filter(Boolean).join(' · ');
         order.update({width: panel.width, height: panel.height, price: panelPrice, from: startingPrice, image});
         status.hidden = true;
     }
@@ -120,7 +125,8 @@ function setupSeriesConfigurator(entry, sample) {
     for (const input of thickness) input.addEventListener('change', updateSelection);
     form.addEventListener('submit', event => {
         event.preventDefault();
-        putInShopCart({...panel, profiles: order.profileLabel() || undefined}, status, order.count());
+        putInShopCart({...panel, profiles: order.profileLabel() || undefined,
+            options: order.serviceLabel() || undefined}, status, order.count());
     });
     updateSelection();
     return order;

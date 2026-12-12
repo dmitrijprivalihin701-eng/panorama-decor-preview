@@ -4,26 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Каталог — Panorama Decor</title>
-<link rel="stylesheet" href="catalog.css?v=mobile-vitrine">
-<script src="fresco-data.js?v=ortograf-labels" defer></script>
+<link rel="stylesheet" href="catalog.css?v=mobile-audit">
 <script src="fresco-info.js?v=wall-catalog-update" defer></script>
-<script src="room-reform-data.js" defer></script>
-<script src="bmb-data.js" defer></script>
-<script src="standart-data.js?v=panel-order-dialog" defer></script>
-<script src="panels-260518-data.js?v=full-wall-and-panel-prices" defer></script>
 <script src="catalog-textures.js?v=wall-catalog-update" defer></script>
-<script src="wallpaper-collections-data.js" defer></script>
-<script src="wallpaper-product-data.js" defer></script>
-<script src="wallpaper-collections.js?v=wall-catalog-update" defer></script>
-<script src="panno-facets.js" defer></script>
-<script src="shop.js?v=cart-preview" defer></script>
-<script src="catalog-request.js" defer></script>
+<script src="shop.js?v=mobile-audit" defer></script>
 <script src="catalog-discovery.js" defer></script>
-<script src="catalog.js?v=mobile-vitrine" defer></script>
+<script src="catalog-start.js?v=mobile-audit" defer></script>
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="site-type.css?v=mobile-vitrine">
+<link rel="stylesheet" href="site-type.css?v=mobile-audit">
 </head>
 <body class="catalog-page">
 <header class="site-header">
@@ -49,7 +39,7 @@
     </nav>
     <div class="catalog-header-actions">
       <a class="store-delivery" href="index-minimal.html#delivery">Доставка и оплата</a>
-      <a class="store-mobile-search" href="catalog.html?category=wallpaper&amp;view=products#catalog-search-panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.3 4.3"/></svg><span>Поиск</span></a>
+      <a class="store-mobile-search" href="catalog.html?view=search#catalog-search-panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.3 4.3"/></svg><span>Поиск</span></a>
       <a class="header-cart" href="cart.html" aria-label="Корзина"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.2 11.5h11.5l2.4-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg><span class="store-cart-label">Корзина</span> <span class="shop-cart-count" hidden></span></a>
       <a class="store-mobile-consultation" href="index-minimal.html?consultation=1#form">Получить консультацию</a>
     </div>
@@ -62,7 +52,16 @@
 <main>
   <div class="wrap">
   <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / Каталог<span id="breadcrumb-category"></span></div>
-  <section aria-labelledby="category-title">
+  <section id="catalog-hub" aria-labelledby="catalog-hub-title" hidden>
+    <h1 id="catalog-hub-title">Каталог</h1>
+    <div class="catalog-category-grid">
+      <a href="catalog.html?category=wallpaper&amp;view=collections"><img src="img/collection-covers/home-wallpaper-botanical.webp" alt="" loading="lazy"><span>Обои</span></a>
+      <a href="catalog.html?category=fresco"><img src="img/home-category-wall-art.webp" alt="" loading="lazy"><span>Фрески</span></a>
+      <a href="catalog.html?category=panno"><img src="img/custom-art-panno.webp" alt="" loading="lazy"><span>Панно</span></a>
+      <a href="catalog.html?category=bamboo"><img src="img/home-category-bamboo.webp" alt="" loading="lazy"><span>Бамбуковые панели</span></a>
+    </div>
+  </section>
+  <section id="catalog-listing" aria-labelledby="category-title" hidden>
     <h1 id="category-title"></h1>
     <div class="catalog-toolbar">
       <nav id="categories" class="categories category-list" aria-label="Категории каталога"></nav>
@@ -78,6 +77,7 @@
       </div>
     </div>
     <div class="catalog-results">
+        <p id="catalog-loading" role="status">Загружаем каталог…</p>
         <nav id="panel-collections" class="categories category-list wallpaper-navigation" aria-label="Коллекции бамбуковых панелей" hidden>
           <a href="?category=bamboo">Все панели</a>
           <a href="?category=bamboo&amp;view=brands">По брендам</a>
@@ -141,30 +141,17 @@
     <div class="wrap">
       <h2 id="catalog-custom-title">Фреска или панно по вашему изображению</h2>
       <p>Отрисуем ваш сюжет и изготовим полотно по размерам стены.</p>
-      <button type="button" data-catalog-request="custom" aria-haspopup="dialog">Обсудить свой сюжет</button>
+      <a class="catalog-dialog-action" href="index-minimal.html?consultation=1&amp;product=Фреска+или+панно+по+вашему+изображению#form">Обсудить свой сюжет</a>
     </div>
   </section>
   <section class="catalog-consult catalog-designer" aria-labelledby="consult-title">
     <div class="wrap">
       <h2 id="consult-title">Подбор с дизайнером</h2>
       <p>Пришлите фото стены и расскажите, какое покрытие ищете.</p>
-      <button type="button" data-catalog-request="design" aria-haspopup="dialog">Подбор и примерка</button>
+      <a class="catalog-dialog-action" href="index-minimal.html?consultation=1#form">Подбор и примерка</a>
     </div>
   </section>
 </main>
-<dialog class="catalog-dialog" id="catalog-request-dialog" aria-labelledby="catalog-request-title">
-  <form method="dialog" class="catalog-dialog-close"><button type="submit" class="catalog-close" aria-label="Закрыть">×</button></form>
-  <h2 id="catalog-request-title"></h2>
-  <form id="catalog-request">
-    <label>Имя<input name="name" autocomplete="name" required></label>
-    <label>Телефон<input name="phone" type="tel" autocomplete="tel" required></label>
-    <label>Как с вами связаться<select name="method"><option>По телефону</option><option>В Telegram</option><option>По электронной почте</option></select></label>
-    <label id="catalog-contact-field" hidden><span>Контакт</span><input name="contact" disabled></label>
-    <label>Расскажите о вашем проекте<textarea name="comment" rows="3"></textarea></label>
-    <button class="catalog-dialog-action" type="submit">Подготовить письмо</button>
-    <small>Откроется черновик письма. Фото можно приложить в почтовом приложении.</small>
-  </form>
-</dialog>
 <footer class="wrap footer"><a href="index-minimal.html#services">Подбор с дизайнером</a><a href="index-minimal.html#form">Контакты</a></footer>
 
 <nav class="mobile-bottom-nav" aria-label="Основные действия">

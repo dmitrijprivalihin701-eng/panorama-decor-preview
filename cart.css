@@ -23,7 +23,8 @@
 .cart-summary dl [hidden],.cart-summary [hidden],.cart-empty[hidden] {display:none}
 .cart-summary dd {margin:0;text-align:right}
 .cart-total {margin-top:8px;border-top:1px solid var(--catalog-rule);font-size:20px}
-.cart-total dt {letter-spacing:.12em;text-transform:uppercase}
+.cart-total dt {font-size:15px;line-height:1.35;font-weight:600}
+.cart-total dd {font-size:20px;font-weight:700;color:var(--wine);white-space:nowrap}
 .cart-summary-actions {display:grid;gap:10px}
 .cart-empty {padding:5px 0 28px}
 .cart-information {border-block-end:1px solid var(--line)}

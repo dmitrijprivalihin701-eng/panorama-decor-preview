@@ -49,7 +49,7 @@ function setupWallSizeCalculator(form) {
         formWidth.value = selectedSize.width;
         formHeight.value = selectedSize.height;
         formWidth.dispatchEvent(new Event('input', {bubbles: true}));
-        formWidth.focus();
+        if (form.dispatchEvent(new CustomEvent('wall:dimensions-applied', {cancelable: true}))) formWidth.focus();
         history.replaceState(null, '', location.pathname + location.search + '#fresco-request');
     });
     document.getElementById('wall-size-link').hidden = false;

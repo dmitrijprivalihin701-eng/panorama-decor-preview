@@ -14,6 +14,7 @@ function productPriceLabel(info, reference = info.supplierPrice) {
 function showProduct(info, description) {
     recordCatalogView(info);
     document.title = info.title + ' — Panorama Decor';
+    setShopProductConsultation(info.title);
     document.getElementById('product-code').textContent = info.sku;
     document.getElementById('product-name-crumb').textContent = info.title;
     const category = wallArtCategory(info);
@@ -158,6 +159,14 @@ function configureRequest(info, selectedColor, productKind) {
         form.classList.add('fresco-quote-only');
     }
     const isPanno = wallArtCategory(info) === 'panno';
+    const action = setupMobileProductAction({
+        target: () => {
+            const wallLink = document.getElementById('wall-size-link');
+            return !isPanno && !wallLink.hidden ? wallLink : form.elements.width;
+        },
+        submit: form.querySelector('[value="cart"]') || form.querySelector('[value="quote"]'),
+        label: isPanno ? 'Выбрать размер' : 'Рассчитать по стене'
+    });
     const guided = (['Ортограф','Affresco','Alltowall'].includes(info.brand) || isPanno) && textures.length > 0;
     if (guided) {
         textures.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
@@ -242,6 +251,9 @@ function configureRequest(info, selectedColor, productKind) {
     function dimensions() {
         return [form.elements.width.valueAsNumber, form.elements.height.valueAsNumber];
     }
+    function billableArea(area) {
+        return Math.max(area, Number.parseFloat(String(info.minimumArea || '').replace(',', '.')) || 0);
+    }
     const updateEstimate = () => {
         const [width, height] = dimensions();
         const area = width > 0 && height > 0 ? width * height / 10000 : 0;
@@ -249,16 +261,27 @@ function configureRequest(info, selectedColor, productKind) {
         const option = textures.find(entry => entry.name === texture.value);
         const estimate = document.getElementById('product-estimate');
         estimate.hidden = !(area && info.showReferencePrices && option?.price);
-        if (estimate.hidden) return;
-        const minimum = Number.parseFloat(String(info.minimumArea || '').replace(',', '.')) || 0;
-        const billedArea = Math.max(area, minimum);
+        const sizeLabel = area ? numberFormat.format(width) + ' × ' + numberFormat.format(height) + ' см' : '';
+        if (estimate.hidden) {
+            action.update(sizeLabel);
+            return;
+        }
+        const billedArea = billableArea(area);
         document.getElementById('product-estimate-total').textContent = numberFormat.format(billedArea * option.price) + ' ₽';
+        action.update(sizeLabel + ' · ' + document.getElementById('product-estimate-total').textContent);
         document.getElementById('product-estimate-calculation').textContent =
             numberFormat.format(billedArea) + ' м² × ' + frescoPricePerMeter(option.price) +
             (billedArea > area ? ' · минимальная площадь заказа' : '') +
             (['Affresco', 'Alltowall'].includes(info.brand) ? ' · по прайсу фабрики, цену уточним' : '');
     };
-    form.addEventListener('input', updateEstimate);
+    form.addEventListener('input', event => {
+        if ((event.target === form.elements.width || event.target === form.elements.height) &&
+            dimensions().every(value => value > 0)) action.complete();
+        updateEstimate();
+    });
+    form.addEventListener('wall:dimensions-applied', event => {
+        if (action.complete(true)) event.preventDefault();
+    });
     texture.addEventListener('change', () => {
         for (const swatch of grid.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
         const option = textures.find(entry => entry.name === texture.value);
@@ -307,14 +330,17 @@ function configureRequest(info, selectedColor, productKind) {
             return;
         }
         if (!quoteOnly && event.submitter?.value === 'cart') {
+            const rate = textures.find(entry => entry.name === texture.value)?.price;
+            const unitAmount = info.showReferencePrices && rate && width > 0 && height > 0
+                ? billableArea(width * height / 10000) * rate : undefined;
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
-                width, height, texture: texture.value, color: color?.label, options: extras.join(' ') || undefined
+                width, height, texture: texture.value, color: color?.label, options: extras.join(' ') || undefined,
+                unitAmount, priceFrom: ['Affresco', 'Alltowall'].includes(info.brand)
             }, document.getElementById('product-cart-status'));
             return;
         }
-        const subject = 'Panorama Decor — расчёт ' + info.sku;
         const lines = [
             'Хочу рассчитать: ' + info.title,
             'Артикул: ' + info.sku,
@@ -323,12 +349,9 @@ function configureRequest(info, selectedColor, productKind) {
             color && color.label,
             form.dataset.textureAssistance ? 'Нужна консультация по выбору фактуры.' :
                 texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value,
-            ...extras,
-            form.dataset.pannoConsultation
+            ...extras
         ].filter(Boolean);
-        const quoteRequest = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) +
-            '&body=' + encodeURIComponent(lines.join('\r\n'));
-        location.href = quoteRequest;
+        location.href = shopConsultationLink({product: info.title, details: lines.join('\r\n'), source: shopProductHref()});
     });
 }
 

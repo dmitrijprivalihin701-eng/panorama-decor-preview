@@ -59,10 +59,8 @@ function setupWallArtProduct(product, info, photos, category, getArtwork) {
     consultation.type = 'button';
     consultation.className = 'shop-button panno-consultation-trigger';
     consultation.textContent = 'Консультация специалиста';
-    consultation.setAttribute('aria-haspopup', 'dialog');
     if (isPanno) actions.prepend(quote, consultation);
     else actions.append(consultation);
-    form.querySelector(':scope > small').remove();
     const result = document.createElement('div');
     result.id = 'panno-calculation';
     result.tabIndex = -1;
@@ -72,7 +70,7 @@ function setupWallArtProduct(product, info, photos, category, getArtwork) {
     if (isPanno) result.prepend(form.querySelector('#product-estimate'));
     else actions.before(form.querySelector('#product-estimate'));
     actions.after(result);
-    setupPannoConsultation(form, consultation, result.querySelector('button'), info);
+    setupPannoConsultation(form, consultation, result.querySelector('button'));
     setupPannoInfo(details, info, isPanno);
 }
 
@@ -108,7 +106,7 @@ function setupPannoGallery(photo, photos, info) {
     favorite.className = 'panno-favorite';
     favorite.type = 'button';
     stage.append(favorite);
-    setupProductFavorite(favorite, frescoLink(info), info.title);
+    setupProductFavorite(favorite, frescoLink(info), info.title, info.img);
 }
 
 function setupPannoDimensions(form, getArtwork, referenceSize, category, customSize) {
@@ -301,36 +299,14 @@ function setupPannoInfo(details, info, isPanno) {
     setupProductInfoTabs(nav, location.hash === '#product-details-title' ? labels.indexOf('Характеристики') : 0);
 }
 
-function setupPannoConsultation(form, trigger, alternative, info) {
-    const dialog = createPannoDialog(form.parentElement, 'panno-consultation-dialog', 'Консультация специалиста');
-    const contact = document.createElement('form');
-    contact.innerHTML = `
-      <p></p>
-      <label>Имя<input name="name" autocomplete="name" required></label>
-      <label>Телефон или электронная почта<input name="contact" required></label>
-      <label>Комментарий<textarea name="comment" rows="3"></textarea></label>
-      <small>Откроется черновик письма с параметрами панно и контактами.</small>
-      <button class="shop-button shop-button-primary" type="submit">Открыть письмо</button>`;
-    contact.querySelector('p').textContent = info.title + ' · ' + info.sku;
-    dialog.append(contact);
+function setupPannoConsultation(form, trigger, alternative) {
     const request = document.createElement('button');
     request.type = 'submit';
     request.value = 'consultation';
     request.formNoValidate = true;
     request.hidden = true;
     form.append(request);
-    for (const button of [trigger, alternative]) button.addEventListener('click', () => dialog.showModal());
-    contact.addEventListener('submit', event => {
-        event.preventDefault();
-        const fields = new FormData(contact);
-        form.dataset.pannoConsultation = [
-            'Имя: ' + fields.get('name'),
-            'Контакт: ' + fields.get('contact'),
-            fields.get('comment') && 'Комментарий: ' + fields.get('comment')
-        ].filter(Boolean).join('\r\n');
-        form.requestSubmit(request);
-        delete form.dataset.pannoConsultation;
-    });
+    for (const button of [trigger, alternative]) button.addEventListener('click', () => form.requestSubmit(request));
 }
 
 function createPannoDialog(parent, id, label) {

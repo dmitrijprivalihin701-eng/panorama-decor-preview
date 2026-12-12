@@ -103,9 +103,25 @@ function renderShopCart(focusKey, step) {
     const area = items.reduce((sum, item) => sum + (item.width && item.height ? item.width * item.height * item.quantity / 10000 : 0), 0);
     document.getElementById('cart-area-row').hidden = !area;
     document.getElementById('cart-area').textContent = cartNumber.format(area) + ' м²';
-    const lines = items.map(item => [item.title, item.sku, cartSize(item), item.texture, item.color, item.quantity + ' шт.', item.profiles && 'Профили: ' + item.profiles, item.options].filter(Boolean).join(' · '));
-    cartQuote.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent('Panorama Decor — расчёт корзины') +
-        '&body=' + encodeURIComponent(['Прошу рассчитать стоимость:', '', ...lines].join('\r\n'));
+    let subtotal = 0;
+    let priced = 0;
+    let from = false;
+    for (const item of items) {
+        const explicitPrice = Number.isFinite(item.unitAmount) && item.unitAmount > 0;
+        const price = explicitPrice ? {amount: item.unitAmount, from: item.priceFrom}
+            : /м²|м2/i.test(item.priceLabel || '') ? null : shopPriceFromLabel(item.priceLabel);
+        if (!price?.amount) continue;
+        subtotal += Math.round(price.amount * 100) * item.quantity;
+        priced++;
+        from ||= price.from;
+    }
+    const unpriced = items.length - priced;
+    document.getElementById('cart-unpriced-row').hidden = !unpriced || !priced;
+    document.getElementById('cart-unpriced').textContent = cartNumber.format(unpriced);
+    document.getElementById('cart-total').textContent = priced
+        ? (from || unpriced ? 'от ' : '') + cartNumber.format(subtotal / 100) + ' ₽'
+        : items.length ? 'По запросу' : '—';
+    cartQuote.href = shopConsultationLink({request: 'cart'});
     if (focusKey) {
         const row = rows[items.findIndex(item => item.key === focusKey)];
         const stepButton = step && row?.querySelector('[data-step="' + step + '"]:not(:disabled)');

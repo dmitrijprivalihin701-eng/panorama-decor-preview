@@ -11,6 +11,7 @@ function renderPanel(item) {
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
     const isSupplierPanel = !isWallpaperProduct && item.collection === panels260518Collection.title;
     document.title = item.title + ' — Panorama Decor';
+    setShopProductConsultation(item.title);
     document.getElementById('panel-title').textContent = item.title;
     document.getElementById('panel-type').textContent = item.kind || (isWallpaperProduct ? 'Обои' : 'Бамбуковые панели');
     document.getElementById('panel-brand').textContent = [item.brand || (!isWallpaperProduct && !isSupplierPanel && 'BMB Home'), item.collection].filter(Boolean).join(' · ');
@@ -98,6 +99,8 @@ function renderPanel(item) {
     const order = orderContainer && item.kind !== 'Профиль' && !item.availability
         ? setupPanelOrder(orderContainer, hasInstallation ? installationId : '', updateRequestLink)
         : null;
+    setupPanelOrderAction(orderContainer, addToCart);
+    if (!isWallpaperProduct) addPanelFavorite(image, item.title, item.img);
     if (mediaDetails) {
         addPanelGalleryArrows(image, gallery);
         mediaDetails.append(specs.closest('section'));
@@ -113,14 +116,17 @@ function renderPanel(item) {
         setupPanelDetailTabs(hasInstallation ? document.getElementById(installationId) : null, document.getElementById('panel-delivery'));
     }
     addToCart.addEventListener('click', () => {
+        const variant = selectedStandart?.();
         putInShopCart({
             href: shopProductHref(), image: item.img || item.photos[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
             priceLabel: isSupplierPanel ? item.supplierPrice : undefined,
-            ...selectedStandart?.(), profiles: order?.profileLabel() || undefined
+            width: item.width, height: item.height,
+            unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
+            ...variant, profiles: order?.profileLabel() || undefined,
+            options: order?.serviceLabel() || undefined
         }, document.getElementById('panel-cart-status'), order?.count() ?? 1);
     });
-    const subject = 'Panorama Decor — расчёт ' + (item.sku || item.title);
     const quantityLabel = isWallpaperProduct ? 'Количество рулонов:' : 'Размеры стены:';
     function updateRequestLink(orderDetails = []) {
         const variant = selectedStandart?.();
@@ -130,8 +136,7 @@ function renderPanel(item) {
             variant && 'Панель: ' + variant.size + ' · ' + variant.texture,
             ...orderDetails, quantityLabel, 'Город:'
         ].filter(Boolean).join('\r\n');
-        request.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
-            encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        request.href = shopConsultationLink({product: item.title, details: body, source: variant?.href || shopProductHref()});
     }
     if (order) {
         const refreshOrder = () => {

@@ -29,12 +29,9 @@ function configureWallpaperCollections(showCollections) {
         'int_flowers.jpg', 'int_blue_wall.jpg', 'int_pink_living.jpg',
         'bedroom.jpg', 'living.jpg', 'damask.jpg'
     ];
-    for (const product of wallpaperProducts) {
-        const collection = imported.get(product.collectionUrl) || {id: product.collectionId, count: 0};
-        collection.count++;
-        imported.set(product.collectionUrl, collection);
-        const interior = product.photos?.find(url => url.includes('/preview_slide_'));
-        if (interior && !covers.has(product.brand)) covers.set(product.brand, interior);
+    for (const {url, id, brand, count, cover} of catalogData.collections) {
+        imported.set(url, {id, count});
+        if (cover && !covers.has(brand)) covers.set(brand, cover);
     }
     for (const collection of wallpaperCollections) {
         if (!groups.has(collection.brand)) groups.set(collection.brand, []);

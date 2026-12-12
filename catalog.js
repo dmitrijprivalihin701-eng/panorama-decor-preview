@@ -8,7 +8,7 @@ const categories = {
 const params = new URLSearchParams(location.search);
 const selected = params.get('category');
 const initialQuery = (params.get('q') || '').trim();
-const searchAll = !Object.hasOwn(categories, selected) && Boolean(initialQuery);
+const searchAll = !Object.hasOwn(categories, selected) && (Boolean(initialQuery) || params.get('view') === 'search');
 const categoryKey = Object.hasOwn(categories, selected) ? selected : 'wallpaper';
 const category = categories[categoryKey];
 const isPanelCatalog = !searchAll && categoryKey === 'bamboo';
@@ -26,17 +26,26 @@ const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
 const filterWallpaper = !searchAll && categoryKey === 'wallpaper' && !showWallpaperCollections;
 const wallpaperCollectionId = filterWallpaper ? params.get('collection') : null;
 const wallpaperBrand = filterWallpaper ? params.get('brand') : null;
+const wallpaperProducts = catalogData.wallpaper || [];
+const artProducts = key => catalogData['art-' + key] || [];
 const wallpaperCollection = wallpaperCollectionId ? wallpaperProducts.find(item =>
     item.collectionId === wallpaperCollectionId && (!wallpaperBrand || item.brand === wallpaperBrand)
 ) : null;
 
 function recordsFor(key) {
     if (key === 'fresco' || key === 'panno') {
-        return frescoProducts.filter(item => wallArtCategory(item) === key).map(item => ({
+        return artProducts(key).map(item => ({
             ...frescoInfo(item), category: key, href: frescoLink(item)
         }));
     }
     if (key === 'bamboo') {
+        const panelCards = panels => panels.map(panel => ({
+            ...panel, category: key, href: 'panel.html?' + new URLSearchParams({id: panel.id})
+        }));
+        const bmbCards = () => panelCards(bmbProducts.filter(item => item.kind !== 'Профиль'));
+        if (isBmbHome) return bmbCards();
+        if (isStandart) return panelCards(standartProducts);
+        if (isPanels260518) return panelCards(panels260518Products);
         const panelTextures = {
             silk: 'Имитация шёлка', wood: 'Древесная', metal: 'Металлическая', stone: 'Каменная',
             leather: 'Кожаная', textile: 'Тканевая', solid: 'Однотонная', italian: 'Итальянская серия'
@@ -45,16 +54,10 @@ function recordsFor(key) {
             ...series, material: 'Бамбуковая основа', texture: series.title, img: roomReformImage(series.cover),
             category: key, brand: 'Room Reform', href: roomReformLink(series)
         }));
-        const panelCards = panels => panels.map(panel => ({
-            ...panel, category: key, href: 'panel.html?' + new URLSearchParams({id: panel.id})
-        }));
+        if (isRoomReform) return roomReform;
         const standart = panelCards(standartProducts);
         const newCollection = panelCards(panels260518Products);
-        const bmbHome = panelCards(bmbProducts.filter(item => item.kind !== 'Профиль'));
-        if (isBmbHome) return bmbHome;
-        if (isStandart) return standart;
-        if (isRoomReform) return roomReform;
-        if (isPanels260518) return newCollection;
+        const bmbHome = bmbCards();
         const decors = roomReform.flatMap(series => series.samples.map(sku => ({
             id: 'rr-' + sku, sku, title: 'Панель ' + sku, collection: series.title, category: key,
             kind: 'Стеновая панель', material: series.material, brand: series.brand, texture: panelTextures[series.id],
@@ -69,7 +72,7 @@ function recordsFor(key) {
         ...wallpaperProducts.map(item => ({
             ...item, category: key, href: 'wallpaper.html?' + new URLSearchParams({id: item.id})
         })),
-        ...frescoProducts.filter(item => wallArtCategory(item) === key).map(item => ({...frescoInfo(item), category: key, href: frescoLink(item)}))
+        ...artProducts(key).map(item => ({...frescoInfo(item), category: key, href: frescoLink(item)}))
     ];
 }
 
@@ -125,7 +128,39 @@ const count = document.getElementById('count');
 const sort = document.getElementById('sort');
 const browseActions = document.getElementById('catalog-browse-actions');
 browseActions.prepend(filtersToggle);
-browseActions.hidden = panelGroupView;
+filtersToggle.hidden = panelGroupView;
+sort.hidden = panelGroupView;
+browseActions.hidden = false;
+const mobileCatalog = matchMedia('(max-width:760px)');
+const searchControls = document.querySelector('.catalog-controls');
+function positionSearchToggle() {
+    if (showWallpaperCollections) {
+        browseActions.hidden = true;
+        return;
+    }
+    if (mobileCatalog.matches) {
+        browseActions.prepend(searchToggle);
+        searchPanel.classList.remove('catalog-search-inline');
+        if (inlineSearch) browseActions.after(searchPanel);
+        searchControls.hidden = true;
+        searchPanel.hidden = true;
+    } else {
+        if (inlineSearch) searchToggle.remove();
+        searchControls.append(inlineSearch ? searchPanel : searchToggle);
+        searchControls.hidden = false;
+        searchPanel.classList.toggle('catalog-search-inline', inlineSearch);
+        searchPanel.hidden = !inlineSearch;
+    }
+    searchToggle.setAttribute('aria-expanded', String(!searchPanel.hidden));
+}
+mobileCatalog.addEventListener('change', positionSearchToggle);
+positionSearchToggle();
+const showInlineSearch = () => inlineSearch && !mobileCatalog.matches;
+
+if (Array.from(sort.options).some(option => option.value === params.get('sort'))) {
+    sort.value = params.get('sort');
+    appliedSort = sort.value;
+}
 sort.addEventListener('change', () => {
     appliedSort = sort.value;
     render();
@@ -135,7 +170,31 @@ const topics = document.getElementById('catalog-topics');
 const collator = new Intl.Collator('ru', {numeric: true});
 const pageSize = 12;
 const twoColumns = matchMedia('(max-width: 960px)');
-let activeTopic = '';
+let activeTopic = !isPanelCatalog && Object.hasOwn(catalogSubjects, params.get('topic')) ? params.get('topic') : '';
+
+function saveCatalogState(page) {
+    const url = new URL(location.href);
+    if (searchAll) url.searchParams.set('view', 'search');
+    for (const [key, value] of Object.entries({q: search.value.trim(), sort: appliedSort, topic: activeTopic, page: page > 1 ? page : ''})) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+    }
+    for (const [facet, values] of Object.entries(appliedFilters)) {
+        const key = 'f-' + facet;
+        url.searchParams.delete(key);
+        for (const value of values) url.searchParams.append(key, value);
+    }
+    for (const key of isPanelCatalog ? ['brand', 'texture'] : ['subject']) {
+        url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+const restoredScroll = history.state?.catalogScroll;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('pagehide', () => {
+    history.replaceState({...history.state, catalogScroll: scrollY}, '');
+});
 
 function createFeature() {
     let feature;
@@ -246,7 +305,9 @@ document.getElementById('breadcrumb-category').textContent = artBrand || isStand
 const panelCollections = document.getElementById('panel-collections');
 if (isPanelCatalog) {
     panelCollections.hidden = false;
-    const currentView = panelBrandIndex || panelLine ? 'brands' : panelTextureIndex || params.has('texture') ? 'textures' : null;
+    panelCollections.classList.toggle('catalog-panel-line-nav', Boolean(panelLine));
+    const currentView = panelBrandIndex || panelLine ? 'brands' :
+        panelTextureIndex || params.has('texture') || params.has('f-texture') ? 'textures' : null;
     for (const link of panelCollections.querySelectorAll('a')) {
         if (new URL(link.href).searchParams.get('view') === currentView) link.setAttribute('aria-current', 'page');
     }
@@ -453,7 +514,9 @@ updateFilterSummaries.push(createFilter('texture', isRoomReform ? 'Серия' :
     isRoomReform ? 'Все серии' : 'Все фактуры', records.flatMap(itemTextureNames), textureImages));
 const linkedFilters = isPanelCatalog ? ['brand', 'texture'] : ['subject'];
 for (const field of filterFields.querySelectorAll('input[type="checkbox"]')) {
-    if (linkedFilters.includes(field.name) && params.getAll(field.name).includes(field.value)) {
+    const values = params.getAll('f-' + field.name);
+    if (linkedFilters.includes(field.name)) values.push(...params.getAll(field.name));
+    if (values.includes(field.value)) {
         field.checked = true;
         appliedFilters[field.name].push(field.value);
     }
@@ -582,7 +645,7 @@ function addWallpaperPreview(media, item) {
     media.addEventListener('focus', loadPreview);
 }
 
-function createCard(item) {
+function createCard(item, index) {
     if (isRoomReform) {
           const cover = `img/collection-covers/panel-${item.id}.webp`;
           return createCoverCard(item.title, cover, item.href, 'Смотреть серию →', roomReformImage('cover-' + item.id));
@@ -602,9 +665,16 @@ function createCard(item) {
     if (item.img) {
         const image = document.createElement('img');
         image.alt = item.title;
-        image.loading = 'lazy';
+        image.loading = index < 3 ? 'eager' : 'lazy';
+        image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
+        const preview = item.img.match(/^img\/(panels-260518|room-reform)\/(?:samples\/)?([^/]+\.webp)$/);
+        const thumbnail = preview ? 'img/catalog-thumbnails/' + preview[1] + '/' + preview[2] : null;
         image.addEventListener('error', function recoverImage() {
+            if (thumbnail && image.getAttribute('src') === thumbnail) {
+                image.src = item.img;
+                return;
+            }
             if (item.imageBackup && image.src !== new URL(item.imageBackup, location.href).href) {
                 image.src = item.imageBackup;
                 return;
@@ -614,7 +684,7 @@ function createCard(item) {
             placeholder.textContent = 'Фото пока недоступно';
         });
         image.addEventListener('load', () => placeholder.remove(), {once: true});
-        image.src = item.img;
+        image.src = thumbnail || item.img;
         media.prepend(image);
         if (item.category === 'wallpaper') addWallpaperPreview(media, item);
     }
@@ -758,6 +828,7 @@ function render(page = 1) {
     const query = normalize(search.value.trim());
     if (panelGroupView) {
         renderPanelGroupIndex(query);
+        saveCatalogState(1);
         return;
     }
     const browsingBrands = showBrandIndex && !query && !activeTopic &&
@@ -768,6 +839,7 @@ function render(page = 1) {
     if (browsingBrands) {
         updateAppliedChips();
         renderPagination(0, 1);
+        saveCatalogState(1);
         return;
     }
     const matches = records.filter(item => {
@@ -815,6 +887,8 @@ function render(page = 1) {
                 : direction * (first - second);
         });
     }
+    const pageCount = Math.ceil(matches.length / pageSize);
+    page = Math.max(1, Math.min(page, pageCount));
     const start = (page - 1) * pageSize;
     cards.replaceChildren(...matches.slice(start, start + pageSize).map(createCard));
     if (collectionFeature && page === 1 && !query && !activeTopic &&
@@ -822,12 +896,13 @@ function render(page = 1) {
         cards.childElementCount > (twoColumns.matches ? 2 : 3)) {
         positionFeature();
     }
-    renderPagination(Math.ceil(matches.length / pageSize), page);
+    renderPagination(pageCount, page);
+    saveCatalogState(page);
 }
 
 search.addEventListener('input', () => render());
 function showCatalogPanel(panel) {
-    searchPanel.hidden = !inlineSearch && panel !== searchPanel;
+    searchPanel.hidden = !showInlineSearch() && panel !== searchPanel;
     filterForm.hidden = panel !== filterForm;
     searchToggle.setAttribute('aria-expanded', String(!searchPanel.hidden));
     filtersToggle.setAttribute('aria-expanded', String(!filterForm.hidden));
@@ -840,7 +915,7 @@ searchToggle.addEventListener('click', () => {
 filtersToggle.addEventListener('click', () => showCatalogPanel(filterForm.hidden ? filterForm : null));
 document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
-    const toggle = !filterForm.hidden ? filtersToggle : !inlineSearch && !searchPanel.hidden ? searchToggle : null;
+    const toggle = !filterForm.hidden ? filtersToggle : !showInlineSearch() && !searchPanel.hidden ? searchToggle : null;
     if (toggle) {
         showCatalogPanel(null);
         toggle.focus();
@@ -866,4 +941,11 @@ document.getElementById('clear').addEventListener('click', () => {
     updateTopicButtons();
     applyFilters();
 });
-render();
+render(Math.max(1, Math.floor(Number(params.get('page')) || 1)));
+document.querySelector('.catalog-results').classList.remove('is-loading');
+document.getElementById('catalog-loading').hidden = true;
+if (restoredScroll) requestAnimationFrame(() => scrollTo(0, restoredScroll));
+else if (location.hash === '#catalog-search-panel' && !showWallpaperCollections) {
+    showCatalogPanel(searchPanel);
+    search.focus();
+}

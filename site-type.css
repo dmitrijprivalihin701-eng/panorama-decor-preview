@@ -219,8 +219,30 @@ body.catalog-page .site-header nav.store-mobile-quick {display:none}
 }
 
 .panel-mobile-facts {display:none}
+.home-mobile-categories,.mobile-product-action {display:none}
+.home-content .popular-photo {background:#e8dbce}
+.shop-gallery-stage {touch-action:pan-y pinch-zoom}
+.panel-favorite {
+  position:absolute;inset:10px 10px auto auto;
+  display:grid;place-items:center;
+  width:36px;height:36px;border:0;border-radius:50%;
+  background:#faf4e9e8;color:var(--site-accent);font-size:23px;cursor:pointer;
+}
+.favorite-row .cart-row-photo {min-height:60px}
+#service-request-context {margin:0;color:var(--site-accent);font-weight:700;overflow-wrap:anywhere}
 
 @media (max-width:760px) {
+  .home-mobile-categories {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+    padding-block:12px 0;
+  }
+  .home-mobile-categories a {
+    display:grid;place-items:center;min-height:44px;padding:4px 2px;
+    border:1px solid var(--line);border-radius:4px;background:#faf6f0;
+    color:var(--site-accent);font-size:clamp(11px,3.2vw,14px);
+    font-weight:700;text-decoration:none;
+  }
+  .home-content:has(.home-mobile-categories) #popular {padding-top:20px}
   body.product-page .fresco-layout {gap:14px;margin-top:12px}
   .product-page .fresco-main .breadcrumb {margin-top:16px}
   .product-page .fresco-layout .fresco-photo {gap:6px}
@@ -263,4 +285,20 @@ body.catalog-page .site-header nav.store-mobile-quick {display:none}
     font-size:13px;
   }
   .panel-mobile-facts span + span::before {content:"·";margin-right:12px}
+  .mobile-product-action {display:grid;gap:4px;order:-1;margin:4px 0 12px}
+  .mobile-product-action p {margin:0;font-size:13px;font-weight:700}
+  .mobile-product-action .shop-button {width:100%;text-align:center}
+  .product-page .fresco-layout .shop-gallery-stage :is(.product-photo-zoom,.panel-gallery-arrow,.panno-gallery-arrow,.panno-favorite,.wallpaper-favorite,.panel-favorite) {
+    width:44px;height:44px;
+  }
+  .product-page .fresco-layout .fresco-gallery:not([hidden]) button {min-width:44px;min-height:44px}
+  .product-page .panel-quantity-stepper button,
+  .product-page .panel-quantity-stepper input {min-width:44px;min-height:44px}
+  #series .panel-pricing {grid-template-columns:minmax(0,1fr)}
+  #series .panel-pricing .rr-volume-prices {grid-column:1;grid-row:3}
+}
+
+@media (max-width:760px) and (max-height:680px) {
+  .product-page .fresco-layout .shop-gallery-stage > :is(img,.card-image-fallback) {aspect-ratio:16/9}
+  .product-page .fresco-copy > .panel-mobile-facts {order:0}
 }

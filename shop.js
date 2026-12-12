@@ -32,7 +32,7 @@ function putInShopCart(item, status, quantity = 1) {
     if (item.options) options.push({services: item.options});
     const key = JSON.stringify(options);
     const existing = items.find(entry => entry.key === key);
-    if (existing) existing.quantity += quantity;
+    if (existing) Object.assign(existing, item, {quantity: existing.quantity + quantity});
     else items.push({...item, key, quantity});
     try {
         writeShopCart(items);
@@ -48,8 +48,63 @@ function putInShopCart(item, status, quantity = 1) {
     }
 }
 
+function shopPriceFromLabel(label) {
+    const match = String(label || '').match(/^(от\s+)?([\d\s]+(?:[,.]\d{1,2})?)\s*₽/i);
+    if (!match) return null;
+    return {amount: Number(match[2].replace(/\s/g, '').replace(',', '.')), from: Boolean(match[1])};
+}
+
+function shopConsultationLink(context = {}) {
+    return 'index-minimal.html?' + new URLSearchParams({consultation: '1', ...context}) + '#form';
+}
+
 function shopProductHref() {
     return location.pathname.split('/').pop() + location.search;
+}
+
+function setShopProductConsultation(title) {
+    const href = shopConsultationLink({product: title, source: shopProductHref()});
+    for (const link of document.querySelectorAll('.store-mobile-consultation, .mobile-bottom-nav a[href*="consultation=1"]')) {
+        link.href = href;
+    }
+}
+
+function setupMobileProductAction({target, submit, label, mount = submit.closest('.fresco-copy')}) {
+    const action = document.createElement('div');
+    action.className = 'mobile-product-action';
+    const summary = document.createElement('p');
+    summary.setAttribute('aria-live', 'polite');
+    summary.hidden = true;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'shop-button shop-button-primary';
+    button.textContent = label;
+    let ready = false;
+    action.append(summary, button);
+    mount.append(action);
+    button.addEventListener('click', () => {
+        const next = ready ? submit : typeof target === 'function' ? target() : target;
+        if (next instanceof HTMLInputElement) next.focus();
+        else next.click();
+    });
+    return {
+        setLabel(text) {
+            if (!ready) button.textContent = text;
+        },
+        update(details) {
+            summary.hidden = !ready || !details;
+            summary.textContent = details || '';
+        },
+        complete(focus = false) {
+            ready = true;
+            button.textContent = submit.textContent.trim();
+            if (focus && button.getClientRects().length) {
+                button.focus();
+                return true;
+            }
+            return false;
+        }
+    };
 }
 
 function setupProductInfoTabs(tablist, initial = 0) {
@@ -78,17 +133,18 @@ function setupProductInfoTabs(tablist, initial = 0) {
     activate(initial);
 }
 
-function setupProductFavorite(button, href, title) {
-    const key = 'panorama-panno-favorites';
-    function readFavorites() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(key) || '[]');
-            if (Array.isArray(saved)) return saved.filter(item => item && typeof item.href === 'string' &&
-                /^(fresco|wallpaper)\.html\?/.test(item.href) && typeof item.title === 'string');
-        } catch {}
-        return [];
-    }
+const shopFavoritesKey = 'panorama-panno-favorites';
 
+function readShopFavorites() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(shopFavoritesKey) || '[]');
+        if (Array.isArray(saved)) return saved.filter(item => item && typeof item.href === 'string' &&
+            /^(fresco|wallpaper|panel|room-reform)\.html\?/.test(item.href) && typeof item.title === 'string');
+    } catch {}
+    return [];
+}
+
+function setupProductFavorite(button, href, title, image) {
     function render(active) {
         button.textContent = active ? '♥' : '♡';
         button.setAttribute('aria-pressed', String(active));
@@ -96,15 +152,19 @@ function setupProductFavorite(button, href, title) {
     }
 
     button.addEventListener('click', () => {
-        const saved = readFavorites();
+        const saved = readShopFavorites();
         const active = !saved.some(item => item.href === href);
-        const next = active ? [...saved, {href, title}] : saved.filter(item => item.href !== href);
+        const next = active ? [...saved, {href, title, image}] : saved.filter(item => item.href !== href);
         try {
-            localStorage.setItem(key, JSON.stringify(next));
+            localStorage.setItem(shopFavoritesKey, JSON.stringify(next));
             render(active);
         } catch {}
     });
-    render(readFavorites().some(item => item.href === href));
+    const sync = () => render(readShopFavorites().some(item => item.href === href));
+    window.addEventListener('storage', event => {
+        if (event.key === shopFavoritesKey || event.key === null) sync();
+    });
+    sync();
 }
 
 function setupCartPreview(triggers) {
@@ -178,6 +238,13 @@ function setupCartPreview(triggers) {
 }
 
 setupCartPreview(document.querySelectorAll('.header-cart:not([aria-current]), .hero-cart, .hero-menu-cart'));
+for (const menu of document.querySelectorAll('.store-mobile-menu,#site-menu,.site-header .header-inner > nav:not(.store-mobile-quick)')) {
+    const favorites = document.createElement('a');
+    favorites.href = 'favorites.html';
+    favorites.textContent = 'Избранное';
+    if (location.pathname.endsWith('/favorites.html')) favorites.setAttribute('aria-current', 'page');
+    menu.append(favorites);
+}
 updateShopCartBadges(readShopCart());
 window.addEventListener('storage', event => {
     if (event.key === shopCartKey || event.key === null) updateShopCartBadges(readShopCart());
@@ -290,6 +357,23 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
     for (const [index, url] of photos.entries()) {
         addThumbnail(url, 'Фото ' + (index + 1), index === 0);
     }
+    let start;
+    image.parentElement.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 && !event.target.closest('button') ? event.touches[0] : null;
+    }, {passive: true});
+    image.parentElement.addEventListener('touchend', event => {
+        if (!start) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        const dy = end.clientY - start.clientY;
+        start = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (event.cancelable) event.preventDefault();
+        const choices = [...gallery.children];
+        const active = choices.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+        choices[(active + (dx < 0 ? 1 : -1) + choices.length) % choices.length].click();
+    }, {passive: false});
+    image.parentElement.addEventListener('touchcancel', () => { start = null; });
     return showPhoto;
 
     function addThumbnail(url, label, active) {
