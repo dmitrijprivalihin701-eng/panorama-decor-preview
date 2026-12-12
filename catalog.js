@@ -642,7 +642,7 @@ function createCard(item) {
     const copy = document.createElement('div');
     copy.className = 'card-copy';
     const heading = document.createElement('h3');
-    if (item.category === 'bamboo' && item.href) {
+    if (item.href) {
         const productLink = document.createElement('a');
         productLink.href = item.href;
         productLink.textContent = item.title;
@@ -651,6 +651,10 @@ function createCard(item) {
         heading.textContent = item.title;
     }
     copy.append(heading);
+    const mobileFact = document.createElement('p');
+    mobileFact.className = 'catalog-mobile-fact';
+    mobileFact.textContent = item.size || (searchAll ? categoryName : item.collection || item.sku || item.brand) || categoryName;
+    copy.append(mobileFact);
     if (item.sku) {
         const code = document.createElement('p');
         code.className = 'catalog-card-code';
@@ -687,6 +691,12 @@ function createCard(item) {
         request.href = item.href ? item.href + anchor : 'index-minimal.html#form';
         request.textContent = 'Рассчитать стоимость';
         actions.append(request);
+    }
+    if (!actions.querySelector('strong, span')) {
+        const price = document.createElement('strong');
+        price.className = 'catalog-mobile-price';
+        price.textContent = 'Цена по запросу';
+        actions.prepend(price);
     }
     if (item.href) {
         const details = document.createElement('a');

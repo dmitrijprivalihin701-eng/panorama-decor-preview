@@ -20,6 +20,15 @@ function renderPanel(item) {
     document.getElementById('panel-code').textContent = item.sku ? ' / ' + item.sku : '';
     document.getElementById('panel-price').textContent = item.availability || item.retailPrice ||
         (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
+    const mobileFacts = document.getElementById('panel-mobile-facts');
+    if (mobileFacts) {
+        for (const value of [!isStandartPanel && item.size, item.texture].filter(Boolean)) {
+            const fact = document.createElement('span');
+            fact.textContent = value;
+            mobileFacts.append(fact);
+        }
+        mobileFacts.hidden = !mobileFacts.childElementCount;
+    }
     if (isWallpaperProduct) {
         recordCatalogView(item);
         const categoryLink = document.getElementById('panel-category');
