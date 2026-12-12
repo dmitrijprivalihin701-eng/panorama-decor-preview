@@ -1,11 +1,22 @@
 const shopCartKey = 'panorama-cart-v1';
 const shopMoneyNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 
+function roomReformProfileOffer() {
+    const unitAmount = 1300;
+    return {unitAmount, size: '3 м', priceLabel: shopMoney(unitAmount) + ' / шт.'};
+}
+
 function readShopCart() {
     try {
         const items = JSON.parse(localStorage.getItem(shopCartKey) || '[]');
-        return Array.isArray(items) ? items.filter(item => item && typeof item.key === 'string' &&
-            typeof item.title === 'string' && Number.isInteger(item.quantity) && item.quantity > 0) : [];
+        if (!Array.isArray(items)) return [];
+        return items.filter(item => item && typeof item.key === 'string' && typeof item.title === 'string' &&
+            Number.isInteger(item.quantity) && item.quantity > 0).map(item => {
+            if (item.kind === 'Профиль' && item.sku && item.accessoryId === 'room-reform:' + item.sku && !shopCartUnitPrice(item)) {
+                return {...item, ...roomReformProfileOffer()};
+            }
+            return item;
+        });
     } catch {
         return [];
     }
