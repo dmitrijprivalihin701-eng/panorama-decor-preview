@@ -22,7 +22,8 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const response = await fetch('data/catalog-' + key + '.json?v=mobile-audit');
+        const version = key === 'wallpaper' ? 'allori-photos' : 'mobile-audit';
+        const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
         data[key] = await response.json();
     }
@@ -61,7 +62,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=mobile-audit');
+        await loadScript('catalog.js?v=allori-photos');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

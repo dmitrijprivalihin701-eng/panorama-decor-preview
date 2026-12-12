@@ -52,7 +52,7 @@ function renderWallpaperProduct(item, related) {
     const photos = [...new Set([...(item.photos || []), item.img].filter(Boolean))];
     const image = node('panel-img');
     const gallery = node('panel-gallery');
-    setupShopGallery(image, gallery, node('panel-image-missing'), item.title, photos, item.img);
+    setupShopGallery(image, gallery, node('panel-image-missing'), item.title, photos, item.imageBackup || item.img);
     addPanelGalleryArrows(image, gallery);
     setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title, item.img);
     renderShopDescription(node('panel-description'), item.description);

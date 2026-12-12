@@ -28,7 +28,8 @@ function catalogRecord(record, withPreview = false) {
         const picked = keep(record[key] || {}, facets);
         if (Object.keys(picked).length) item[key] = picked;
     }
-    const preview = withPreview && record.photos?.find(url => url.includes('/preview_slide_') && url !== record.img);
+    const preview = withPreview && (record.photos?.find(url => url.startsWith('img/wallpaper/') && url.includes('/interiors/')) ||
+        record.photos?.find(url => url.includes('/preview_slide_') && url !== record.img));
     const alternate = withPreview && record.photos?.find(url => url !== record.img);
     if (preview || alternate) item.photos = [preview || alternate];
     return item;

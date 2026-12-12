@@ -643,6 +643,7 @@ function addWallpaperPreview(media, item) {
 }
 
 function catalogThumbnail(source) {
+    if (source.startsWith('img/wallpaper/')) return 'img/catalog-thumbnails/' + source.slice('img/'.length);
     const match = source.match(/^img\/(panels-260518|room-reform)\/(?:samples\/)?([^/]+\.webp)$/);
     return match ? 'img/catalog-thumbnails/' + match[1] + '/' + match[2] : source;
 }

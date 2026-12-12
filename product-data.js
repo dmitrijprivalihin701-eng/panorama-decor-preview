@@ -7,7 +7,8 @@ function productDataBucket(key) {
 }
 
 async function loadShopProduct(type, key) {
-    const response = await fetch('data/products/' + type + '-' + productDataBucket(key) + '.json?v=desktop-audit');
+    const version = type === 'wallpaper' ? 'allori-photos' : 'desktop-audit';
+    const response = await fetch('data/products/' + type + '-' + productDataBucket(key) + '.json?v=' + version);
     if (!response.ok) throw new Error('Product data: ' + response.status);
     const bucket = await response.json();
     if (!Object.hasOwn(bucket.products, key)) return null;
