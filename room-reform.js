@@ -47,7 +47,7 @@ function showSeries(entry, sample) {
     addPanelFavorite(cover, title, roomReformSampleImage(sample));
     document.querySelector('.series-details').insertAdjacentHTML('beforeend', addPanelDelivery('series-delivery'));
     const order = setupSeriesConfigurator(entry, sample);
-    addPanelProfileOrdering(galleryProfiles, order);
+    addPanelProfileOrdering(galleryProfiles, order, 'room-reform');
     addPanelProfilePreview(document.getElementById('series-media-details'), 'series-installation');
     setupPanelDetailTabs(installation, document.getElementById('series-delivery'));
     document.getElementById('series').hidden = false;
@@ -125,8 +125,7 @@ function setupSeriesConfigurator(entry, sample) {
     for (const input of thickness) input.addEventListener('change', updateSelection);
     form.addEventListener('submit', event => {
         event.preventDefault();
-        putInShopCart({...panel, profiles: order.profileLabel() || undefined,
-            options: order.serviceLabel() || undefined}, status, order.count());
+        putInShopCart({...panel, options: order.serviceLabel() || undefined}, status, order.count(), order.profileCartItems());
     });
     updateSelection();
     return order;

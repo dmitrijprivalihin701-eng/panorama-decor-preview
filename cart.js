@@ -3,6 +3,10 @@ const emptyCart = document.getElementById('cart-empty');
 const cartQuote = document.getElementById('cart-quote');
 const cartStatus = document.getElementById('cart-status');
 const cartNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+const cartUndo = document.getElementById('cart-undo');
+const undoButton = document.getElementById('cart-undo-button');
+const pluralRules = new Intl.PluralRules('ru');
+let removedItem;
 
 function cartSize(item) {
     return item.size || (item.width && item.height ? item.width + ' × ' + item.height + ' см' : '');
@@ -12,9 +16,11 @@ function changeCartQuantity(key, difference) {
     const items = readShopCart();
     const item = items.find(row => row.key === key);
     if (!item) return;
+    const snapshot = !difference ? {item: {...item}, index: items.indexOf(item)} : null;
     item.quantity = difference ? Math.max(1, item.quantity + difference) : 0;
     try {
         writeShopCart(items.filter(row => row.quantity));
+        if (snapshot) removedItem = snapshot;
         cartStatus.hidden = true;
         renderShopCart(key, difference ? String(difference) : '');
     } catch {
@@ -22,6 +28,24 @@ function changeCartQuantity(key, difference) {
         cartStatus.hidden = false;
     }
 }
+
+undoButton.addEventListener('click', () => {
+    if (!removedItem) return;
+    const items = readShopCart();
+    const restored = removedItem.item;
+    const item = items.find(row => row.key === restored.key);
+    if (item) item.quantity += restored.quantity;
+    else items.splice(removedItem.index, 0, restored);
+    try {
+        writeShopCart(items);
+        removedItem = null;
+        cartStatus.hidden = true;
+        renderShopCart(restored.key);
+    } catch {
+        cartStatus.textContent = 'Не удалось вернуть товар.';
+        cartStatus.hidden = false;
+    }
+});
 
 function cartQuantityButton(label, symbol, handler) {
     const button = document.createElement('button');
@@ -39,13 +63,18 @@ function cartRow(item) {
     photo.className = 'cart-row-photo';
     photo.href = item.href;
     photo.setAttribute('aria-label', item.title);
+    const fallback = document.createElement('span');
+    fallback.className = 'cart-photo-fallback';
+    fallback.textContent = item.kind || 'Товар';
+    photo.append(fallback);
     if (item.image) {
         const image = document.createElement('img');
         image.src = item.image;
         image.alt = '';
+        image.loading = 'lazy';
         image.referrerPolicy = 'no-referrer';
         image.addEventListener('error', () => image.remove(), {once: true});
-        photo.append(image);
+        photo.prepend(image);
     }
     const copy = document.createElement('div');
     copy.className = 'cart-row-copy';
@@ -56,16 +85,15 @@ function cartRow(item) {
     title.append(link);
     const remove = cartQuantityButton('Удалить: ' + item.title, '×', () => changeCartQuantity(item.key, 0));
     remove.className = 'cart-remove';
-    copy.append(title, remove);
-    if (item.sku) {
-        const code = document.createElement('p');
-        code.className = 'shop-kicker';
-        code.textContent = item.sku;
-        copy.append(code);
-    }
+    const category = document.createElement('p');
+    category.className = 'cart-row-category';
+    category.textContent = item.kind || 'Товар';
+    copy.append(category, title, remove);
     const facts = document.createElement('dl');
     facts.className = 'cart-facts';
-    for (const [label, value] of [['Размер', cartSize(item)], ['Тип', item.kind], [item.priceLabel ? 'Параметры' : 'Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')], ['Цена', item.priceLabel], ['Профили · по запросу', item.profiles], ['Услуги · по запросу', item.options]]) {
+    for (const [label, value] of [['Артикул', item.sku && !item.title.includes(item.sku) && item.sku],
+        ['Размер', cartSize(item)], ['Фактура', item.texture], ['Цвет', item.color?.replace(/^Цвет /, '')],
+        ['Профили · по запросу', item.profiles], ['Услуги · по запросу', item.options]]) {
         if (!value) continue;
         const fact = document.createElement('div');
         const term = document.createElement('dt');
@@ -75,6 +103,10 @@ function cartRow(item) {
         fact.append(term, detail);
         facts.append(fact);
     }
+    const price = shopCartUnitPrice(item);
+    const unitPrice = document.createElement('p');
+    unitPrice.className = 'cart-row-unit';
+    unitPrice.textContent = item.priceLabel || (price?.amount ? shopMoney(price.amount, price.from) + ' / шт.' : 'Цена по запросу');
     const quantity = document.createElement('div');
     quantity.className = 'cart-quantity';
     quantity.setAttribute('role', 'group');
@@ -87,7 +119,12 @@ function cartRow(item) {
     const value = document.createElement('span');
     value.textContent = item.quantity;
     quantity.append(less, value, more);
-    copy.append(facts, quantity);
+    const lineTotal = document.createElement('strong');
+    lineTotal.textContent = price?.amount ? shopMoney(Math.round(price.amount * 100) * item.quantity / 100, price.from) : 'По запросу';
+    const rowControls = document.createElement('div');
+    rowControls.className = 'cart-row-controls';
+    rowControls.append(quantity, lineTotal);
+    copy.append(facts, unitPrice, rowControls);
     row.append(photo, copy);
     return row;
 }
@@ -96,6 +133,11 @@ function renderShopCart(focusKey, step) {
     const items = readShopCart();
     const rows = items.map(cartRow);
     cartList.replaceChildren(...rows);
+    cartUndo.hidden = !removedItem;
+    document.getElementById('cart-undo-note').textContent = removedItem ? 'Удалено: ' + removedItem.item.title : '';
+    document.getElementById('cart-position-count').textContent = items.length
+        ? items.length + ' ' + ({one:'позиция',few:'позиции',many:'позиций'}[pluralRules.select(items.length)] || 'позиций')
+        : '';
     emptyCart.hidden = items.length > 0;
     cartQuote.hidden = !items.length;
     document.getElementById('cart-quote-note').hidden = !items.length;
@@ -103,29 +145,15 @@ function renderShopCart(focusKey, step) {
     const area = items.reduce((sum, item) => sum + (item.width && item.height ? item.width * item.height * item.quantity / 10000 : 0), 0);
     document.getElementById('cart-area-row').hidden = !area;
     document.getElementById('cart-area').textContent = cartNumber.format(area) + ' м²';
-    let subtotal = 0;
-    let priced = 0;
-    let from = false;
-    for (const item of items) {
-        const explicitPrice = Number.isFinite(item.unitAmount) && item.unitAmount > 0;
-        const price = explicitPrice ? {amount: item.unitAmount, from: item.priceFrom}
-            : /м²|м2/i.test(item.priceLabel || '') ? null : shopPriceFromLabel(item.priceLabel);
-        if (!price?.amount) continue;
-        subtotal += Math.round(price.amount * 100) * item.quantity;
-        priced++;
-        from ||= price.from;
-    }
-    const unpriced = items.length - priced;
+    const {priced, unpriced, label} = shopCartPricing(items);
     document.getElementById('cart-unpriced-row').hidden = !unpriced || !priced;
     document.getElementById('cart-unpriced').textContent = cartNumber.format(unpriced);
-    document.getElementById('cart-total').textContent = priced
-        ? (from || unpriced ? 'от ' : '') + cartNumber.format(subtotal / 100) + ' ₽'
-        : items.length ? 'По запросу' : '—';
+    document.getElementById('cart-total').textContent = items.length ? label : '—';
     cartQuote.href = shopConsultationLink({request: 'cart'});
     if (focusKey) {
         const row = rows[items.findIndex(item => item.key === focusKey)];
         const stepButton = step && row?.querySelector('[data-step="' + step + '"]:not(:disabled)');
-        (stepButton || row?.querySelector('[data-step="1"]') || rows[0]?.querySelector('.cart-remove') ||
+        (stepButton || row?.querySelector('[data-step="1"]') || (removedItem && undoButton) || rows[0]?.querySelector('.cart-remove') ||
             emptyCart.querySelector('a')).focus();
     }
 }

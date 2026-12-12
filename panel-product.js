@@ -116,7 +116,9 @@ function setupPanelOrder(container, installationId, refreshRequest) {
     }
 
     function profileLabel() {
-        return Array.from(profiles.values()).join(', ');
+        return Array.from(profiles.values(), profile =>
+            profile.title + ' × ' + profile.quantity + ' шт. ' +
+            (profile.unitAmount ? '(' + panelMoney(profile.unitAmount * profile.quantity) + ')' : '(цена по запросу)')).join(', ');
     }
 
     function render() {
@@ -127,17 +129,24 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         area.textContent = variant.width && variant.height
             ? panelNumber.format(variant.width * variant.height * panels / 10000) + ' м²' : '—';
         const price = variant.price === null ? 'По запросу' : panelMoney(variant.price * panels, variant.from);
+        const profileItems = [...profiles.values()];
+        const profileTotal = profileItems.reduce((sum, profile) => sum + (profile.unitAmount || 0) * profile.quantity, 0);
+        const missingProfilePrice = profileItems.some(profile => !profile.unitAmount);
+        const knownTotal = variant.price * panels + profileTotal;
+        const estimate = knownTotal > 0
+            ? panelMoney(knownTotal, variant.from || variant.price === null || missingProfilePrice)
+            : price;
         totalLabel.textContent = 'Панели (' + panels + ' шт.)';
         subtotal.textContent = price;
-        total.textContent = price;
+        total.textContent = estimate;
         serviceOutputs[0].textContent = services[0].checked ? 'Добавлен · по запросу' : 'Не выбран';
         serviceOutputs[1].textContent = services[1].checked ? 'Добавлена · по запросу' : 'Не выбрана';
         container.querySelector('[data-profile-line]').hidden = profiles.size === 0;
-        container.querySelector('[data-order-profiles]').textContent = profiles.size ? profileLabel() + ' · по запросу' : '';
+        container.querySelector('[data-order-profiles]').textContent = profiles.size ? profileLabel() : '';
 
         refreshRequest(requestDetails());
         container.dispatchEvent(new CustomEvent('panel:quantity', {detail: {
-            summary: panels + ' шт. · ' + price, canCalculate: !wallTrigger.hidden
+            summary: panels + ' шт. · ' + estimate, canCalculate: !wallTrigger.hidden
         }}));
     }
 
@@ -216,11 +225,11 @@ function setupPanelOrder(container, installationId, refreshRequest) {
     container.hidden = false;
     return {
         count,
-        profileLabel,
+        profileCartItems: () => [...profiles.values()],
         serviceLabel,
-        setProfile(code, title, quantity) {
-            if (quantity > 0) profiles.set(code, title + ' × ' + quantity + ' шт.');
-            else profiles.delete(code);
+        setProfile(profile) {
+            if (profile.quantity > 0) profiles.set(profile.accessoryId, profile);
+            else profiles.delete(profile.accessoryId);
             render();
         },
         update(selected) {
@@ -467,10 +476,24 @@ function setupPanelDetailTabs(installation, delivery) {
     if (profiles && location.hash === '#' + installation.id) profiles.open = true;
 }
 
-function addPanelProfileOrdering(gallery, order) {
+function addPanelProfileOrdering(gallery, order, family, offers = []) {
+    const offersByCode = new Map(offers.map(offer => [offer.code, offer]));
     for (const example of gallery.children) {
         const code = example.dataset.profileCode;
+        const offer = offersByCode.get(code);
         const title = example.querySelector('figcaption').textContent;
+        const name = offer?.title || title;
+        const priceLabel = offer?.unitAmount ? panelMoney(offer.unitAmount) + ' / шт.' : 'Цена по запросу';
+        const price = document.createElement(offer?.priceSource ? 'a' : 'span');
+        price.className = 'panel-profile-price';
+        price.textContent = priceLabel;
+        if (offer?.priceSource) {
+            price.href = offer.priceSource;
+            price.target = '_blank';
+            price.rel = 'noopener noreferrer';
+            price.title = 'Цена поставщика Bamburum';
+        }
+        example.append(price);
         const controls = document.createElement('div');
         controls.className = 'panel-profile-order';
         const quantity = document.createElement('input');
@@ -484,10 +507,19 @@ function addPanelProfileOrdering(gallery, order) {
         confirm.type = 'button';
         confirm.className = 'shop-button';
         confirm.textContent = 'Добавить к заказу';
+        let currentCount = 0;
         confirm.addEventListener('click', () => {
-            const count = Math.max(0, Math.min(999, Math.floor(quantity.valueAsNumber || (confirm.textContent === 'Добавить к заказу' ? 1 : 0))));
+            const count = Math.max(0, Math.min(999, Math.floor(quantity.valueAsNumber || (currentCount ? 0 : 1))));
+            currentCount = count;
             quantity.value = count;
-            order.setProfile(code, title, count);
+            order.setProfile({
+                accessoryId: offer?.accessoryId || family + ':' + code,
+                title: 'Профиль ' + name[0].toLocaleLowerCase('ru') + name.slice(1), kind: 'Профиль',
+                sku: code, quantity: count, unitAmount: offer?.unitAmount, priceLabel,
+                href: offer?.href || shopProductHref() + '#' + gallery.closest('.panel-installation').id,
+                image: offer?.image || example.querySelector('img')?.getAttribute('src'),
+                size: offer?.size, color: offer?.color
+            });
             confirm.textContent = count ? 'Обновить количество' : 'Добавить к заказу';
         });
         controls.append(quantity, confirm);

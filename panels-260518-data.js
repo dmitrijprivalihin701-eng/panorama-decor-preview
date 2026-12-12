@@ -5,15 +5,19 @@ const panels260518Collection = {
 };
 
 const panels260518Profiles = [
-    {code: 'GDHSNJ-0804', title: 'Соединительный прямой', color: 'Розовое золото'},
-    {code: 'GDHSNJ-0811', title: 'Угловой внешний', color: 'Серый'},
-    {code: 'GDHSNJ-0803', title: 'Угловой внешний', color: 'Чёрный'},
-    {code: 'KJHS-1010', title: 'Угловой', color: 'Чёрный'},
-    {code: 'KJHS-2020', title: 'Угловой', color: 'Чёрный'},
-    {code: 'GDHSNJ-0805', title: 'Завершающий', color: 'Розовое золото'},
-    {code: 'GDHSSK-0801', title: 'Завершающий', color: 'Чёрный'},
-    {code: 'GDHSNJ-0809', title: 'Завершающий прямой', color: 'Серый'}
-];
+    ['GDHSNJ-0804', 'Соединительный прямой', 'Розовое золото', 'soedinitelnyj-profil-pryamoj-czvet-r'],
+    ['GDHSNJ-0811', 'Угловой внешний', 'Серый', 'uglovoj-vneshnij-profil-czvet-seryj'],
+    ['GDHSNJ-0803', 'Угловой внешний', 'Чёрный', 'uglovoj-vneshnij-profil-czvet-chernyj'],
+    ['KJHS-1010', 'Угловой 10 × 10 мм', 'Чёрный', 'uglovoj-profil-czvet-chernyj'],
+    ['KJHS-2020', 'Угловой 20 × 20 мм', 'Чёрный', 'uglovoj-profil-czvet-chernyj-2'],
+    ['GDHSNJ-0805', 'Завершающий', 'Розовое золото', 'zavershayushhij-profil-czvet-rozovoe-zol'],
+    ['GDHSSK-0801', 'Завершающий', 'Чёрный', 'zavershayushhij-profil-czvet-chernyj'],
+    ['GDHSNJ-0809', 'Завершающий прямой', 'Серый', '3-zavershayushhij-profil-czvet-seryj']
+].map(([code, title, color, slug]) => ({
+    code, title, color, unitAmount: 1400, size: '3000 мм',
+    image: 'img/panels-260518/profiles/' + code.toLowerCase() + '.webp',
+    priceSource: 'https://bamburum.ru/product/' + slug + '/'
+}));
 
 // Bamburum lists these prices per unit for each matched panel and slat.
 const panels260518SupplierRates = {'Стеновая панель': 8900, 'Рейка': 2380};

@@ -6,9 +6,9 @@
 <title>Корзина — Panorama Decor</title>
 <link rel="stylesheet" href="catalog.css?v=desktop-audit">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="cart.css?v=mobile-audit">
-<script src="shop.js?v=desktop-audit" defer></script>
-<script src="cart.js?v=mobile-audit" defer></script>
+<link rel="stylesheet" href="cart.css?v=cart-vitrine">
+<script src="shop.js?v=cart-vitrine" defer></script>
+<script src="cart.js?v=cart-vitrine" defer></script>
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
@@ -50,38 +50,47 @@
 </header>
 <main class="wrap cart-main">
   <div class="breadcrumb"><a href="index-minimal.html">Главная</a> / Корзина</div>
-  <h1>Корзина</h1>
+  <div class="cart-heading">
+    <h1>Корзина</h1>
+    <span id="cart-position-count"></span>
+  </div>
   <div class="cart-layout">
-    <div>
+    <div class="cart-items-area">
+      <div id="cart-undo" class="cart-undo" hidden>
+        <p id="cart-undo-note" role="status"></p>
+        <button type="button" class="shop-button" id="cart-undo-button">Вернуть</button>
+      </div>
       <div id="cart-items"></div>
       <div id="cart-empty" class="cart-empty">
         <p>В корзине пока нет товаров.</p>
         <a class="shop-button" href="catalog.html">Перейти в каталог</a>
       </div>
-      <details class="cart-information">
-        <summary>Доставка и оплата</summary>
-        <p><a href="index-minimal.html#delivery">Условия доставки и оплаты</a></p>
-      </details>
-      <details class="cart-information">
-        <summary>Что входит в запрос</summary>
-        <p>Дизайнер получит список товаров, количество, выбранные фактуры и размеры, если вы их указали.</p>
-      </details>
     </div>
     <aside class="cart-summary" aria-labelledby="cart-summary-title">
       <h2 id="cart-summary-title">Ваш заказ</h2>
       <dl>
         <div><dt>Количество</dt><dd id="cart-quantity">0</dd></div>
-        <div id="cart-area-row" hidden><dt>Площадь полотен</dt><dd id="cart-area"></dd></div>
+        <div id="cart-area-row" hidden><dt>Площадь материала</dt><dd id="cart-area"></dd></div>
         <div id="cart-unpriced-row" hidden><dt>Товары по запросу</dt><dd id="cart-unpriced"></dd></div>
         <div class="cart-total"><dt>Предварительно за товары</dt><dd id="cart-total" aria-live="polite">—</dd></div>
       </dl>
       <div class="cart-summary-actions">
-        <a class="shop-button shop-button-primary" id="cart-quote" hidden>Запросить расчёт</a>
+        <a class="shop-button shop-button-primary" id="cart-quote" hidden>Оформить заказ <span aria-hidden="true">→</span></a>
         <a class="shop-button" href="catalog.html">Продолжить покупки</a>
       </div>
-      <p class="shop-status" id="cart-quote-note" hidden>Доставку, монтаж и комплектующие рассчитаем отдельно.</p>
+      <p class="shop-status" id="cart-quote-note" hidden>Менеджер подтвердит заказ и согласует доставку и монтаж.</p>
       <p class="shop-status" id="cart-status" role="status" hidden></p>
     </aside>
+    <div class="cart-order-information">
+      <details class="cart-information">
+        <summary>Доставка и оплата</summary>
+        <p><a href="index-minimal.html#delivery">Условия доставки и оплаты</a></p>
+      </details>
+      <details class="cart-information">
+        <summary>Что входит в заказ</summary>
+        <p>Менеджер получит список товаров и профилей, их количество, выбранные фактуры и размеры.</p>
+      </details>
+    </div>
   </div>
 </main>
 

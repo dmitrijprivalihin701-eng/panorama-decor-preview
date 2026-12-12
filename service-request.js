@@ -47,12 +47,17 @@
     const productSource = requestParams.get('source');
     const validSource = /^(fresco|wallpaper|panel|room-reform)\.html\?/.test(productSource || '');
     const cartItems = cartRequest ? readShopCart() : [];
-    const requestDetails = cartRequest ? cartItems.map(item => [
-        item.title, item.sku && 'Артикул ' + item.sku,
-        item.size || (item.width && item.height && item.width + ' × ' + item.height + ' см'),
-        item.texture, item.color, item.quantity + ' шт.', item.priceLabel,
-        item.profiles && 'Профили: ' + item.profiles, item.options
-    ].filter(Boolean).join(' · ')).join('\r\n') : [
+    const requestDetails = cartRequest ? [...cartItems.map(item => {
+        const price = shopCartUnitPrice(item);
+        return [
+            item.title, item.sku && 'Артикул ' + item.sku,
+            item.size || (item.width && item.height && item.width + ' × ' + item.height + ' см'),
+            item.texture, item.color, item.quantity + ' шт.',
+            price?.amount ? shopMoney(Math.round(price.amount * 100) * item.quantity / 100, price.from)
+                : item.priceLabel || 'Цена по запросу',
+            item.profiles && 'Профили: ' + item.profiles, item.options
+        ].filter(Boolean).join(' · ');
+    }), cartItems.length && 'Предварительно за товары: ' + shopCartPricing(cartItems).label].filter(Boolean).join('\r\n') : [
         requestParams.get('details')?.trim().slice(0, 1800) || productTitle,
         validSource && new URL(productSource, location.href).href
     ].filter(Boolean).join('\r\n');
@@ -169,7 +174,7 @@
             if (questionMode) {
                 title.textContent = 'Вопрос дизайнеру';
             } else if (consultationMode) {
-                title.textContent = cartRequest ? 'Запросить расчёт корзины' : 'Получить консультацию';
+                title.textContent = cartRequest ? 'Оформление заказа' : 'Получить консультацию';
             } else {
                 const service = services[key];
                 activeService = service;
@@ -245,7 +250,7 @@
             return;
         }
         const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
-        const subject = cartRequest && consultationMode ? 'расчёт корзины' : questionMode ? 'вопрос дизайнеру' :
+        const subject = cartRequest && consultationMode ? 'заказ из корзины' : questionMode ? 'вопрос дизайнеру' :
             consultationMode ? 'запрос консультации' : serviceSubject;
         if (consultationMode && consultationEndpoint) {
             const application = new FormData(form);

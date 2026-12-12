@@ -10,6 +10,7 @@ else document.getElementById('panel-missing').hidden = false;
 function renderPanel(item) {
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
     const isSupplierPanel = !isWallpaperProduct && item.collection === panels260518Collection.title;
+    const profileOffer = bmbProfileOffer(item);
     document.title = item.title + ' — Panorama Decor';
     setShopProductConsultation(item.title);
     document.getElementById('panel-title').textContent = item.title;
@@ -19,7 +20,7 @@ function renderPanel(item) {
     article.textContent = item.sku ? 'Артикул ' + item.sku : '';
     article.hidden = !item.sku;
     document.getElementById('panel-code').textContent = item.sku ? ' / ' + item.sku : '';
-    document.getElementById('panel-price').textContent = item.availability || item.retailPrice ||
+    document.getElementById('panel-price').textContent = item.availability || item.retailPrice || profileOffer?.priceLabel ||
         (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
     const mobileFacts = document.getElementById('panel-mobile-facts');
     if (mobileFacts) {
@@ -73,6 +74,20 @@ function renderPanel(item) {
         row.append(term, description);
         specs.append(row);
     }
+    if (profileOffer) {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        const source = document.createElement('a');
+        term.textContent = 'Цена поставщика';
+        source.textContent = 'Прайс Bamburum · ' + item.sku;
+        source.href = profileOffer.priceSource;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        detail.append(source);
+        row.append(term, detail);
+        specs.append(row);
+    }
     if (isWallpaperProduct) renderShopDescription(document.getElementById('panel-description'), item.description);
     const supplierGallery = isSupplierPanel ? setupSupplierInstallation() : null;
     if (!isWallpaperProduct && !isStandartPanel && !isSupplierPanel && item.kind !== 'Профиль') renderPanelInstallation();
@@ -108,7 +123,8 @@ function renderPanel(item) {
             addPanelProfilePreview(mediaDetails, installationId);
         }
         const profileGallery = supplierGallery || (isStandartPanel && document.getElementById('standart-profile-gallery'));
-        if (profileGallery && order) addPanelProfileOrdering(profileGallery, order);
+        if (profileGallery && order) addPanelProfileOrdering(profileGallery, order,
+            isSupplierPanel ? 'bamburum' : 'standart', isSupplierPanel ? panels260518Profiles : []);
     }
     if (mediaDetails) {
         const details = document.querySelector('#panel .shop-product-details');
@@ -123,9 +139,9 @@ function renderPanel(item) {
             priceLabel: isSupplierPanel ? item.supplierPrice : undefined,
             width: item.width, height: item.height,
             unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
-            ...variant, profiles: order?.profileLabel() || undefined,
+            ...variant, ...profileOffer,
             options: order?.serviceLabel() || undefined
-        }, document.getElementById('panel-cart-status'), order?.count() ?? 1);
+        }, document.getElementById('panel-cart-status'), order?.count() ?? 1, order?.profileCartItems());
     });
     const quantityLabel = isWallpaperProduct ? 'Количество рулонов:' : 'Размеры стены:';
     function updateRequestLink(orderDetails = []) {
@@ -167,12 +183,16 @@ function setupSupplierInstallation() {
     tab.setAttribute('aria-controls', installation.id);
     tab.hidden = false;
     installation.hidden = false;
-    for (const {code, title, color} of panels260518Profiles) {
+    for (const {code, title, color, size, image} of panels260518Profiles) {
         const profile = document.createElement('figure');
         profile.dataset.profileCode = code;
         const caption = document.createElement('figcaption');
-        caption.textContent = [title, color, code].join(' · ');
-        profile.append(caption);
+        caption.textContent = [title, color, code, size].join(' · ');
+        const photo = document.createElement('img');
+        photo.src = image;
+        photo.alt = title + ' · ' + color;
+        photo.loading = 'lazy';
+        profile.append(caption, photo);
         gallery.append(profile);
     }
     return gallery;
@@ -197,6 +217,7 @@ function setupStandartPanel(item) {
     const profileGallery = document.getElementById('standart-profile-gallery');
     renderPanelProfileGallery(profileGallery);
     addPanelMountingChoice(profileGallery, 'gallery');
+    renderPricedProfileLinks(document.getElementById('standart-priced-profiles'));
 
     function currentVariant() {
         return {
@@ -235,7 +256,12 @@ function setupStandartPanel(item) {
 }
 
 function renderPanelInstallation() {
-    const list = document.getElementById('panel-mounting-profiles');
+    renderPricedProfileLinks(document.getElementById('panel-mounting-profiles'));
+    document.getElementById('panel-installation-link').hidden = false;
+    document.getElementById('panel-installation').hidden = false;
+}
+
+function renderPricedProfileLinks(list) {
     const profiles = bmbProducts.filter(item => item.kind === 'Профиль');
     if (!profiles.length) return;
     for (const profile of profiles) {
@@ -253,10 +279,15 @@ function renderPanelInstallation() {
         code.textContent = profile.sku;
         const copy = document.createElement('span');
         copy.append(name, code);
+        const offer = bmbProfileOffer(profile);
+        if (offer) {
+            const price = document.createElement('strong');
+            price.className = 'panel-profile-price';
+            price.textContent = offer.priceLabel;
+            copy.append(price);
+        }
         link.append(image, copy);
         row.append(link);
         list.append(row);
     }
-    document.getElementById('panel-installation-link').hidden = false;
-    document.getElementById('panel-installation').hidden = false;
 }

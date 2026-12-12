@@ -202,6 +202,10 @@
 .panel-installation .panel-profile-order {display:flex;align-items:center;gap:6px;margin-top:8px}
 .panel-profile-order input {width:52px;min-height:36px;border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--panel-paper)}
 .panel-profile-order .shop-button {min-height:36px;padding:4px 8px;font-size:12px;letter-spacing:0;text-transform:none}
+.panel-profile-price {display:inline-block;margin-top:8px;color:var(--panel-wine);font-weight:800;text-underline-offset:3px}
+span.panel-profile-price {color:var(--panel-text)}
+#supplier-profile-gallery figure > img {width:100%;height:100px;object-fit:contain;background:var(--panel-paper)}
+[data-order-profiles] {overflow-wrap:anywhere}
 .panel-size-choice {display:grid;align-content:start;gap:4px}
 .panel-size-menu {position:relative}
 .panel-size-menu summary {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;min-height:22px;border:1px solid var(--line);border-radius:7px;background:var(--panel-paper);cursor:pointer}

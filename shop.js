@@ -1,4 +1,5 @@
 const shopCartKey = 'panorama-cart-v1';
+const shopMoneyNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 
 function readShopCart() {
     try {
@@ -24,16 +25,18 @@ function updateShopCartBadges(items) {
     }
 }
 
-function putInShopCart(item, status, quantity = 1) {
+function putInShopCart(item, status, quantity = 1, accessories = []) {
     const items = readShopCart();
-    const options = [item.href, item.width, item.height, item.texture];
-    if (item.color) options.push(item.color);
-    if (item.profiles) options.push({profiles: item.profiles});
-    if (item.options) options.push({services: item.options});
-    const key = JSON.stringify(options);
-    const existing = items.find(entry => entry.key === key);
-    if (existing) Object.assign(existing, item, {quantity: existing.quantity + quantity});
-    else items.push({...item, key, quantity});
+    for (const line of [{...item, quantity}, ...accessories]) {
+        const options = [line.href, line.width, line.height, line.texture];
+        if (line.color) options.push(line.color);
+        if (line.profiles) options.push({profiles: line.profiles});
+        if (line.options) options.push({services: line.options});
+        const key = line.accessoryId ? JSON.stringify(['profile', line.accessoryId]) : JSON.stringify(options);
+        const existing = items.find(entry => entry.key === key);
+        if (existing) Object.assign(existing, line, {quantity: existing.quantity + line.quantity});
+        else items.push({...line, key});
+    }
     try {
         writeShopCart(items);
         status.hidden = false;
@@ -52,6 +55,32 @@ function shopPriceFromLabel(label) {
     const match = String(label || '').match(/^(от\s+)?([\d\s]+(?:[,.]\d{1,2})?)\s*₽/i);
     if (!match) return null;
     return {amount: Number(match[2].replace(/\s/g, '').replace(',', '.')), from: Boolean(match[1])};
+}
+
+function shopCartUnitPrice(item) {
+    if (Number.isFinite(item.unitAmount) && item.unitAmount > 0) {
+        return {amount: item.unitAmount, from: Boolean(item.priceFrom)};
+    }
+    return /м²|м2/i.test(item.priceLabel || '') ? null : shopPriceFromLabel(item.priceLabel);
+}
+
+function shopMoney(amount, from = false) {
+    return (from ? 'от ' : '') + shopMoneyNumber.format(amount) + ' ₽';
+}
+
+function shopCartPricing(items) {
+    let subtotal = 0;
+    let priced = 0;
+    let from = false;
+    for (const item of items) {
+        const price = shopCartUnitPrice(item);
+        if (!price?.amount) continue;
+        subtotal += Math.round(price.amount * 100) * item.quantity;
+        priced++;
+        from ||= price.from;
+    }
+    const unpriced = items.length - priced;
+    return {priced, unpriced, label: priced ? shopMoney(subtotal / 100, from || unpriced > 0) : 'По запросу'};
 }
 
 function shopConsultationLink(context = {}) {
