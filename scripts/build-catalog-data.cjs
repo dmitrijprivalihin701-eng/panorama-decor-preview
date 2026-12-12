@@ -13,7 +13,7 @@ const {category, details} = vm.runInNewContext(read('fresco-info.js') +
 const bucketFor = vm.runInNewContext(read('product-data.js') + '\nproductDataBucket');
 
 const fields = [
-    'id', 'sku', 'title', 'brand', 'kind', 'collection', 'collectionId', 'tags', 'themes', 'colors',
+    'id', 'sku', 'title', 'brand', 'kind', 'collection', 'collections', 'collectionId', 'tags', 'themes', 'colors',
     'material', 'texture', 'textures', 'author', 'size', 'img', 'imageBackup', 'retailPrice',
     'supplierPrice', 'showReferencePrices', 'availability', 'createdAt', 'dateAdded', 'publishedAt',
     'isNew', 'excludedTextures'
@@ -95,7 +95,7 @@ writeProducts('wallpaper', wallpaper, item => item.id, item =>
 
 const artGroup = item => JSON.stringify([item.brand, category(item)]);
 const artCollection = (item, collection = item.collection) => JSON.stringify([artGroup(item), collection]);
-const sellableArt = art.filter(item => item.img && item.kind !== 'Фактура фрески');
+const sellableArt = art.filter(item => item.img && item.available !== false && item.kind !== 'Фактура фрески');
 const artGroups = groupBy(sellableArt, artGroup);
 const artCollections = groupBy(sellableArt, artCollection);
 const uniqueFrom = (rows, sku) => (rows || []).filter(other => other.sku !== sku).slice(0, 3);

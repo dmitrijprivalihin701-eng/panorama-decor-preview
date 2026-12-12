@@ -369,7 +369,8 @@ if (showBrandIndex) {
     } : {
         Affresco: 'img/fresco-cover-affresco.webp',
         Alltowall: 'img/fresco-cover-alltowall.webp',
-        'Ортограф': 'img/fresco-cover-ortograf.webp'
+        'Ортограф': 'img/fresco-cover-ortograf.webp',
+        RFresco: 'img/fresco-cover-rfresco.webp'
     };
     brandIndex.setAttribute('aria-label', categoryKey === 'panno' ? 'Бренды панно' : 'Бренды фресок');
     const grid = document.getElementById('fresco-brand-cards');
@@ -479,11 +480,12 @@ for (const item of records) {
     }
 }
 const updateFilterSummaries = [];
+const collectionNames = item => item.collections || [item.collection].filter(Boolean);
 if (inlineSearch || isPanelCatalog) {
-    updateFilterSummaries.push(
-        createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)),
-        createFilter('collection', 'Коллекция', 'Все коллекции', records.map(item => item.collection).filter(Boolean).sort(collator.compare))
-    );
+    updateFilterSummaries.push(createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)));
+}
+if (inlineSearch || isPanelCatalog || (categoryKey === 'fresco' && artBrand && records.some(item => item.collections?.length))) {
+    updateFilterSummaries.push(createFilter('collection', 'Коллекция', 'Все коллекции', records.flatMap(collectionNames).sort(collator.compare)));
 }
 const authorName = item => item.author || 'Автор не указан';
 if (categoryKey === 'panno') {
@@ -856,7 +858,8 @@ function render(page = 1) {
         const group = itemGroup(item);
         if (item.brand === 'Ортограф' && item.kind === 'Фактура фрески' &&
             !appliedFilters.group.includes(group)) return false;
-        const subjects = [item.title, item.collection, ...(item.tags || []), ...item.themes];
+        const collections = collectionNames(item);
+        const subjects = [item.title, ...collections, ...(item.tags || []), ...item.themes];
         const textureNames = itemTextureNames(item);
         const {discovery} = item;
         const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...discovery.colors, ...textureNames, categories[item.category].title];
@@ -870,7 +873,7 @@ function render(page = 1) {
             });
         return (!appliedFilters.group.length || appliedFilters.group.includes(group)) &&
             (!appliedFilters.brand.length || appliedFilters.brand.includes(item.brand)) &&
-            (!appliedFilters.collection.length || appliedFilters.collection.includes(item.collection)) &&
+            facetMatches('collection', collections) &&
             (!appliedFilters.material.length || appliedFilters.material.includes(item.material)) &&
             (!appliedFilters.author.length || appliedFilters.author.includes(authorName(item))) &&
             facetMatches('color', discovery.colors) &&

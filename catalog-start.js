@@ -22,7 +22,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'allori-photos', 'art-panno': 'factura-media'}[key] || 'mobile-audit';
+        const version = {wallpaper: 'allori-photos', 'art-panno': 'factura-media', 'art-fresco': 'rfresco-catalog'}[key] || 'mobile-audit';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
         data[key] = await response.json();
@@ -62,7 +62,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=factura-media');
+        await loadScript('catalog.js?v=rfresco-catalog');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

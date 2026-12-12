@@ -16,6 +16,7 @@ const product = document.getElementById('product');
 })();
 
 function productPriceLabel(info, reference = info.supplierPrice) {
+    if (info.availability) return info.availability;
     if (info.retailPrice) return info.retailPrice;
     if (!info.showReferencePrices || !reference) return 'Стоимость по размерам';
     return reference;
@@ -58,7 +59,7 @@ function showProduct(info, description, related) {
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
-        ['Артикул', info.sku], ['Тип', info.kind || 'Фреска'], ['Серия', info.collection], ['Дизайн', info.author],
+        ['Артикул', info.sku], ['Тип', info.kind || 'Фреска'], ['Серия', info.collections?.join(' · ') || info.collection], ['Дизайн', info.author],
         ['Сюжет', (info.themes || info.tags)?.join(', ')], ['Материал', info.material], ['Размер полотна', 'По ширине и высоте стены'], ['Размер сюжета', info.referenceSize],
         ['Минимальный метраж', info.minimumArea],
         ['Фактура', !info.textures?.length && info.texture],
@@ -108,6 +109,14 @@ function showProduct(info, description, related) {
     }
     if ((category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески') {
         setupWallArtProduct(product, info, photos, category, getArtwork);
+    }
+    if (info.available === false) {
+        const link = document.createElement('a');
+        link.className = 'shop-button';
+        link.textContent = 'Уточнить наличие';
+        link.href = shopConsultationLink({product: info.title, details: 'Артикул ' + info.sku, source: shopProductHref()});
+        document.getElementById('fresco-request').replaceWith(link);
+        return;
     }
     configureRequest(info, selectedColor, productKind);
     if ((category === 'fresco' || category === 'panno') && info.kind !== 'Фактура фрески') {
