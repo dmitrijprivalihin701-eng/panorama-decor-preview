@@ -107,6 +107,22 @@ function setupMobileProductAction({target, submit, label, mount = submit.closest
     };
 }
 
+function moveShopActionsOnDesktop(slot, ...elements) {
+    const desktop = matchMedia('(min-width:761px)');
+    const origins = elements.map(element => {
+        const origin = document.createComment('Действия в мобильной карточке');
+        element.before(origin);
+        return origin;
+    });
+    const reposition = () => {
+        slot.hidden = !desktop.matches;
+        if (desktop.matches) slot.append(...elements);
+        else elements.forEach((element, index) => origins[index].after(element));
+    };
+    reposition();
+    desktop.addEventListener('change', reposition);
+}
+
 function setupProductInfoTabs(tablist, initial = 0) {
     const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
@@ -238,7 +254,7 @@ function setupCartPreview(triggers) {
 }
 
 setupCartPreview(document.querySelectorAll('.header-cart:not([aria-current]), .hero-cart, .hero-menu-cart'));
-for (const menu of document.querySelectorAll('.store-mobile-menu,#site-menu,.site-header .header-inner > nav:not(.store-mobile-quick)')) {
+for (const menu of document.querySelectorAll('.store-mobile-menu,#site-menu')) {
     const favorites = document.createElement('a');
     favorites.href = 'favorites.html';
     favorites.textContent = 'Избранное';
@@ -288,7 +304,18 @@ function renderShopRelated(section, records, productLink, catalogLink) {
     section.hidden = false;
 }
 
-function setupShopPhotoZoom(image, title) {
+function stepShopGallery(gallery, direction) {
+    const photos = [...gallery.children];
+    if (photos.length < 2) return null;
+    const current = photos.findIndex(photo => photo.getAttribute('aria-pressed') === 'true');
+    const index = current < 0 ? (direction < 0 ? photos.length - 1 : 0)
+        : (current + direction + photos.length) % photos.length;
+    const choice = photos[index];
+    choice.click();
+    return choice;
+}
+
+function setupShopPhotoZoom(image, gallery, title) {
     const stage = image.parentElement;
     const dialog = document.createElement('dialog');
     if (typeof dialog.showModal !== 'function') return;
@@ -304,6 +331,26 @@ function setupShopPhotoZoom(image, title) {
     close.setAttribute('aria-label', 'Закрыть фото');
     close.addEventListener('click', () => dialog.close());
     dialog.append(close, zoomImage);
+    const steps = [[-1, 'Предыдущее фото', '‹'], [1, 'Следующее фото', '›']].map(([direction, label, icon]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'product-photo-dialog-step';
+        button.dataset.direction = direction < 0 ? 'prev' : 'next';
+        button.setAttribute('aria-label', label);
+        button.textContent = icon;
+        button.addEventListener('click', () => changePhoto(direction));
+        dialog.append(button);
+        return button;
+    });
+    dialog.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        if (changePhoto(event.key === 'ArrowLeft' ? -1 : 1)) event.preventDefault();
+    });
+    function changePhoto(direction) {
+        const choice = stepShopGallery(gallery, direction);
+        if (choice) zoomImage.src = choice.dataset.photo;
+        return Boolean(choice);
+    }
 
     const zoom = document.createElement('button');
     zoom.type = 'button';
@@ -311,9 +358,13 @@ function setupShopPhotoZoom(image, title) {
     zoom.textContent = '⛶';
     zoom.setAttribute('aria-label', 'Увеличить фото');
     zoom.hidden = true;
-    image.addEventListener('load', () => { zoom.hidden = false; });
+    image.addEventListener('load', () => {
+        zoom.hidden = false;
+        if (dialog.open) zoomImage.src = image.currentSrc || image.src;
+    });
     image.addEventListener('error', () => { zoom.hidden = true; });
     zoom.addEventListener('click', () => {
+        for (const step of steps) step.hidden = gallery.children.length < 2;
         zoomImage.src = image.currentSrc || image.src;
         dialog.showModal();
     });
@@ -350,7 +401,7 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
         fallback.hidden = false;
         return showPhoto;
     }
-    setupShopPhotoZoom(image, title);
+    setupShopPhotoZoom(image, gallery, title);
     image.src = photos[0];
     if (photos.length < 2) return showPhoto;
     gallery.hidden = false;
@@ -369,9 +420,7 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
         start = null;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
         if (event.cancelable) event.preventDefault();
-        const choices = [...gallery.children];
-        const active = choices.findIndex(button => button.getAttribute('aria-pressed') === 'true');
-        choices[(active + (dx < 0 ? 1 : -1) + choices.length) % choices.length].click();
+        stepShopGallery(gallery, dx < 0 ? 1 : -1);
     }, {passive: false});
     image.parentElement.addEventListener('touchcancel', () => { start = null; });
     return showPhoto;

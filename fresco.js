@@ -1,9 +1,19 @@
 const query = new URLSearchParams(location.search);
-const item = frescoProducts.find(row => row.brand === query.get('brand') && row.sku === query.get('sku'));
 const product = document.getElementById('product');
 
-if (item) showProduct(frescoInfo(item), frescoDetails[item.brand + ':' + item.sku]?.description ?? item.description);
-else document.getElementById('product-missing').hidden = false;
+(async () => {
+    const brand = query.get('brand');
+    const sku = query.get('sku');
+    try {
+        const entry = brand && sku ? await loadShopProduct('art', brand + ':' + sku) : null;
+        if (entry) {
+            const {item, related} = entry;
+            showProduct(frescoInfo(item), frescoDetails[brand + ':' + sku]?.description ?? item.description, related);
+        } else showShopProductUnavailable('product-missing');
+    } catch (error) {
+        showShopProductUnavailable('product-missing', error);
+    }
+})();
 
 function productPriceLabel(info, reference = info.supplierPrice) {
     if (info.retailPrice) return info.retailPrice;
@@ -11,7 +21,7 @@ function productPriceLabel(info, reference = info.supplierPrice) {
     return reference;
 }
 
-function showProduct(info, description) {
+function showProduct(info, description, related) {
     recordCatalogView(info);
     document.title = info.title + ' — Panorama Decor';
     setShopProductConsultation(info.title);
@@ -94,11 +104,7 @@ function showProduct(info, description) {
     }
     product.hidden = false;
     if (info.kind !== 'Фактура фрески') {
-        const candidates = frescoProducts.filter(row => row.sku !== info.sku && row.brand === info.brand &&
-            row.kind !== 'Фактура фрески' && wallArtCategory(row) === category && row.img);
-        const related = candidates.filter(row => row.collection === info.collection);
-        renderShopRelated(document.getElementById('product-related'), related.length >= 3 ? related : candidates,
-            frescoLink, categoryLink.href);
+        renderShopRelated(document.getElementById('product-related'), related, frescoLink, categoryLink.href);
     }
     if ((category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески') {
         setupWallArtProduct(product, info, photos, category, getArtwork);
@@ -159,11 +165,27 @@ function configureRequest(info, selectedColor, productKind) {
         form.classList.add('fresco-quote-only');
     }
     const isPanno = wallArtCategory(info) === 'panno';
+    const orderActions = form.querySelector('.shop-product-actions');
+    const openDimensions = () => {
+        const wallLink = document.getElementById('wall-size-link');
+        return !isPanno && !wallLink.hidden ? wallLink : form.elements.width;
+    };
+    const slot = document.createElement('div');
+    slot.className = 'product-desktop-actions wall-art-desktop-actions';
+    const sizeButton = document.createElement('button');
+    sizeButton.type = 'button';
+    sizeButton.className = 'shop-button';
+    sizeButton.textContent = isPanno ? 'Выбрать размер' : 'Рассчитать по стене';
+    sizeButton.addEventListener('click', () => {
+        const target = openDimensions();
+        if (target instanceof HTMLInputElement) target.focus();
+        else target.click();
+    });
+    slot.append(sizeButton);
+    form.prepend(slot);
+    moveShopActionsOnDesktop(slot, orderActions, document.getElementById('product-cart-status'));
     const action = setupMobileProductAction({
-        target: () => {
-            const wallLink = document.getElementById('wall-size-link');
-            return !isPanno && !wallLink.hidden ? wallLink : form.elements.width;
-        },
+        target: openDimensions,
         submit: form.querySelector('[value="cart"]') || form.querySelector('[value="quote"]'),
         label: isPanno ? 'Выбрать размер' : 'Рассчитать по стене'
     });

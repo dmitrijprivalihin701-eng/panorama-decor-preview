@@ -1,15 +1,22 @@
 (async () => {
     const params = new URLSearchParams(location.search);
     const category = params.get('category');
-    const browsing = ['wallpaper', 'fresco', 'panno', 'bamboo'].includes(category);
+    const titles = {wallpaper: 'Обои', fresco: 'Фрески', panno: 'Панно', bamboo: 'Бамбуковые панели'};
+    const browsing = Object.hasOwn(titles, category);
     const searching = !browsing && (Boolean(params.get('q')?.trim()) || params.get('view') === 'search');
     const hub = document.getElementById('catalog-hub');
     if (!browsing && !searching) {
         hub.hidden = false;
+        document.querySelector('.catalog-designer').hidden = false;
+        document.querySelector('.footer').hidden = false;
         return;
     }
 
     const wait = document.getElementById('catalog-loading');
+    const lineTitles = {standart: 'Standart · ДЗСП', '260518': 'Китайская коллекция', bmb: 'BMB Home'};
+    document.getElementById('category-title').textContent = searching ? 'Поиск по каталогу'
+        : (category === 'bamboo' && lineTitles[params.get('line')]) || params.get('brand') || titles[category];
+    if (browsing) document.querySelector('#categories [data-category="' + category + '"]').setAttribute('aria-current', 'page');
     document.getElementById('catalog-listing').hidden = false;
     document.querySelector('.catalog-results').classList.add('is-loading');
 
@@ -57,11 +64,14 @@
         await loadScript('catalog.js?v=mobile-audit');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
-        wait.textContent = 'Каталог не загрузился. ';
+        const status = wait.querySelector('[role="status"]');
+        status.textContent = 'Каталог не загрузился. ';
         const retry = document.createElement('a');
         retry.href = location.href;
         retry.textContent = 'Обновить страницу';
-        wait.append(retry);
+        status.append(retry);
+        wait.querySelector('.catalog-loading-preview').hidden = true;
+        document.querySelector('.footer').hidden = false;
         console.error(error);
     }
 })();

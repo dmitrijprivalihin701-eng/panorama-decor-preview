@@ -80,6 +80,10 @@ const frescoDetails = {
     'Room Reform:C8301': {
         photos: ['img/textures/photo-room-reform-c8301.jpg']
     },
+    'Room Reform:C0401': {
+        photos: ['img/textures/photo-room-reform-c0401.jpg',
+            'https://roomreform.ru/upload/iblock/fc7/gu8we7b1l8u1bs1cv0otj8cn4k9sry4a.jpg']
+    },
     'Room Reform:C8901': {
         description: 'Фотопанно Amaranth от JV LAB. Печатается по индивидуальным размерам.',
         photos: [

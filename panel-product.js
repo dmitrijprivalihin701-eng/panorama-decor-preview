@@ -46,6 +46,7 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         <p data-wall-result aria-live="polite"></p>
         <button type="button" class="shop-button shop-button-primary" data-apply-wall>Применить количество</button>
       </dialog>
+      <div class="product-desktop-actions" hidden></div>
       <details class="panel-accessories">
         <summary><span>Профили и комплектующие<small>Подобрать самостоятельно или со специалистом</small></span></summary>
         <div><a href="#${installationId}">Перейти к подбору профилей</a></div>
@@ -238,6 +239,9 @@ function setupPanelOrderAction(container, submit) {
     if (!trigger) return;
     const quantity = container.querySelector('#order-panel-quantity');
     const form = submit.closest('#series-configurator');
+    const actions = submit.closest('.shop-product-actions');
+    const status = (form || submit.closest('.fresco-copy')).querySelector('.shop-status[role="status"]');
+    moveShopActionsOnDesktop(container.querySelector('.product-desktop-actions'), actions, status);
     const action = setupMobileProductAction({target: () => trigger.hidden ? quantity : trigger, submit, label: 'Рассчитать по стене',
         mount: form?.querySelector('.panel-price-copy')});
     const updateSummary = () => action.update(quantity.value + ' шт. · ' + container.querySelector('[data-panel-total]').textContent);
@@ -307,11 +311,7 @@ function addPanelGalleryArrows(image, gallery) {
         arrow.dataset.direction = offset < 0 ? 'prev' : 'next';
         arrow.setAttribute('aria-label', label);
         arrow.textContent = icon;
-        arrow.addEventListener('click', () => {
-            const photos = Array.from(gallery.children);
-            const current = photos.findIndex(photo => photo.getAttribute('aria-pressed') === 'true');
-            photos[(current + offset + photos.length) % photos.length].click();
-        });
+        arrow.addEventListener('click', () => stepShopGallery(gallery, offset));
         image.parentElement.append(arrow);
     }
 }

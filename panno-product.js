@@ -92,11 +92,7 @@ function setupPannoGallery(photo, photos, info) {
             arrow.textContent = character;
             arrow.setAttribute('aria-label', label);
             arrow.addEventListener('click', () => {
-                const choices = Array.from(gallery.children);
-                const active = choices.findIndex(button => button.getAttribute('aria-pressed') === 'true');
-                const index = active < 0 ? (step < 0 ? choices.length - 1 : 0) : (active + step + choices.length) % choices.length;
-                choices[index].click();
-                choices[index].scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+                stepShopGallery(gallery, step)?.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
             });
             stage.append(arrow);
         }

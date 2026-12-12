@@ -1,14 +1,21 @@
 const wallpaperParams = new URLSearchParams(location.search);
-const wallpaperItem = wallpaperProducts.find(item => item.id === wallpaperParams.get('id'));
 
-if (wallpaperItem) renderWallpaperProduct(wallpaperItem);
-else document.getElementById('panel-missing').hidden = false;
+(async () => {
+    const id = wallpaperParams.get('id');
+    try {
+        const entry = id ? await loadShopProduct('wallpaper', id) : null;
+        if (entry) renderWallpaperProduct(entry.item, entry.related);
+        else showShopProductUnavailable('panel-missing');
+    } catch (error) {
+        showShopProductUnavailable('panel-missing', error);
+    }
+})();
 
 function wallpaperLink(item) {
     return 'wallpaper.html?' + new URLSearchParams({id: item.id});
 }
 
-function renderWallpaperProduct(item) {
+function renderWallpaperProduct(item, related) {
     const node = id => document.getElementById(id);
     const product = node('panel');
     const specs = item.specs || {};
@@ -88,9 +95,7 @@ function renderWallpaperProduct(item) {
     }
 
     setupWallpaperOrder(item, price, amount, Boolean(unitPrice?.from), size);
-    renderShopRelated(node('panel-related'), wallpaperProducts.filter(other =>
-        other !== item && other.img && other.brand === item.brand && other.collectionId === item.collectionId),
-    wallpaperLink, collection.href);
+    renderShopRelated(node('panel-related'), related, wallpaperLink, collection.href);
     product.hidden = false;
 }
 
@@ -137,6 +142,7 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const count = () => Math.min(max, Math.max(1, Math.floor(quantity.valueAsNumber || 1)));
     node('wallpaper-unit-price').textContent = amount === null ? price || 'По запросу' : panelMoney(amount, from);
     cart.hidden = Boolean(item.availability);
+    moveShopActionsOnDesktop(node('wallpaper-desktop-actions'), cart.closest('.shop-product-actions'), node('panel-cart-status'));
     const action = cart.hidden ? null : setupMobileProductAction({
         target: size.width && size.length ? trigger : quantity,
         submit: cart,

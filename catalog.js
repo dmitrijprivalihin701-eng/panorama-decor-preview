@@ -138,19 +138,17 @@ function positionSearchToggle() {
         browseActions.hidden = true;
         return;
     }
-    if (mobileCatalog.matches) {
-        browseActions.prepend(searchToggle);
-        searchPanel.classList.remove('catalog-search-inline');
-        if (inlineSearch) browseActions.after(searchPanel);
-        searchControls.hidden = true;
-        searchPanel.hidden = true;
+    const showInline = inlineSearch && !mobileCatalog.matches;
+    if (showInline) {
+        searchToggle.remove();
+        browseActions.prepend(searchPanel);
     } else {
-        if (inlineSearch) searchToggle.remove();
-        searchControls.append(inlineSearch ? searchPanel : searchToggle);
-        searchControls.hidden = false;
-        searchPanel.classList.toggle('catalog-search-inline', inlineSearch);
-        searchPanel.hidden = !inlineSearch;
+        browseActions.prepend(searchToggle);
+        browseActions.after(searchPanel);
     }
+    searchControls.hidden = true;
+    searchPanel.classList.toggle('catalog-search-inline', showInline);
+    searchPanel.hidden = !showInline;
     searchToggle.setAttribute('aria-expanded', String(!searchPanel.hidden));
 }
 mobileCatalog.addEventListener('change', positionSearchToggle);
@@ -319,14 +317,13 @@ brandNavigation.hidden = !isWallArt || showBrandIndex;
 brandNavigation.setAttribute('aria-label', 'Навигация по брендам');
 document.getElementById('fresco-return').href = '?' + new URLSearchParams({category: categoryKey});
 search.placeholder = (inlineSearch || searchAll || isWallArt || isStandart) ? 'Название или артикул' : isRoomReform ? 'Например, имитация шёлка' : 'По названию, материалу или фактуре';
-for (const [key, entry] of Object.entries(categories)) {
-    const link = document.createElement('a');
+for (const link of document.querySelectorAll('#categories [data-category]')) {
+    const key = link.dataset.category;
     const categoryParams = new URLSearchParams({category: key});
     if (initialQuery) categoryParams.set('q', initialQuery);
     link.href = '?' + categoryParams;
-    link.textContent = entry.title;
     if (!searchAll && key === categoryKey) link.setAttribute('aria-current', 'page');
-    document.getElementById('categories').append(link);
+    else link.removeAttribute('aria-current');
 }
 
 function createCoverCard(titleText, source, href, actionText, fallback) {
@@ -645,6 +642,11 @@ function addWallpaperPreview(media, item) {
     media.addEventListener('focus', loadPreview);
 }
 
+function catalogThumbnail(source) {
+    const match = source.match(/^img\/(panels-260518|room-reform)\/(?:samples\/)?([^/]+\.webp)$/);
+    return match ? 'img/catalog-thumbnails/' + match[1] + '/' + match[2] : source;
+}
+
 function createCard(item, index) {
     if (isRoomReform) {
           const cover = `img/collection-covers/panel-${item.id}.webp`;
@@ -668,10 +670,9 @@ function createCard(item, index) {
         image.loading = index < 3 ? 'eager' : 'lazy';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
-        const preview = item.img.match(/^img\/(panels-260518|room-reform)\/(?:samples\/)?([^/]+\.webp)$/);
-        const thumbnail = preview ? 'img/catalog-thumbnails/' + preview[1] + '/' + preview[2] : null;
+        const thumbnail = catalogThumbnail(item.img);
         image.addEventListener('error', function recoverImage() {
-            if (thumbnail && image.getAttribute('src') === thumbnail) {
+            if (thumbnail !== item.img && image.getAttribute('src') === thumbnail) {
                 image.src = item.img;
                 return;
             }
@@ -684,7 +685,7 @@ function createCard(item, index) {
             placeholder.textContent = 'Фото пока недоступно';
         });
         image.addEventListener('load', () => placeholder.remove(), {once: true});
-        image.src = thumbnail || item.img;
+        image.src = thumbnail;
         media.prepend(image);
         if (item.category === 'wallpaper') addWallpaperPreview(media, item);
     }
@@ -704,7 +705,7 @@ function createCard(item, index) {
         sample.loading = 'lazy';
         sample.referrerPolicy = 'no-referrer';
         sample.addEventListener('error', () => sample.remove(), {once: true});
-        sample.src = swatch.image;
+        sample.src = catalogThumbnail(swatch.image);
         texture.append(sample);
     }
     const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || 'Фактура по запросу';
@@ -801,7 +802,12 @@ function addCardFact(meta, name) {
 }
 
 function normalize(value) {
-    return value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+    return value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё', 'е');
+}
+
+const articleLetters = Object.fromEntries([...'авекмнорстух'].map((letter, index) => [letter, 'abekmhopctyx'[index]]));
+function articleTokens(value) {
+    return normalize(value).replace(/[авекмнорстух]/g, letter => articleLetters[letter]).match(/[\p{L}\p{N}]+/gu) || [];
 }
 
 function renderPanelGroupIndex(query) {
@@ -826,6 +832,7 @@ function renderPanelGroupIndex(query) {
 
 function render(page = 1) {
     const query = normalize(search.value.trim());
+    const articleQuery = /\d/.test(query) ? articleTokens(query) : [];
     if (panelGroupView) {
         renderPanelGroupIndex(query);
         saveCatalogState(1);
@@ -851,6 +858,13 @@ function render(page = 1) {
         const {discovery} = item;
         const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...discovery.colors, ...textureNames, categories[item.category].title];
         const facetMatches = (name, values) => !appliedFilters[name].length || appliedFilters[name].some(value => values.includes(value));
+        const literalMatch = !query || searchable.some(value => value && normalize(value).includes(query));
+        const articleMatches = !literalMatch && articleQuery.length > 0 &&
+            [item.sku, item.title].some(value => {
+                if (!value) return false;
+                const words = articleTokens(value);
+                return articleQuery.every(word => words.includes(word));
+            });
         return (!appliedFilters.group.length || appliedFilters.group.includes(group)) &&
             (!appliedFilters.brand.length || appliedFilters.brand.includes(item.brand)) &&
             (!appliedFilters.collection.length || appliedFilters.collection.includes(item.collection)) &&
@@ -865,7 +879,7 @@ function render(page = 1) {
             (!appliedFilters.theme.length || appliedFilters.theme.some(theme => item.themes.includes(theme))) &&
             (!appliedFilters.texture.length || appliedFilters.texture.some(name => textureNames.includes(name))) &&
             (!activeTopic || discovery.subjects.includes(activeTopic)) &&
-            (!query || searchable.some(value => value && normalize(value).includes(query)));
+            (literalMatch || articleMatches);
     });
     updateAppliedChips();
     count.classList.toggle('catalog-visually-hidden', Boolean(matches.length));
@@ -944,6 +958,8 @@ document.getElementById('clear').addEventListener('click', () => {
 render(Math.max(1, Math.floor(Number(params.get('page')) || 1)));
 document.querySelector('.catalog-results').classList.remove('is-loading');
 document.getElementById('catalog-loading').hidden = true;
+document.querySelector('.catalog-designer').hidden = false;
+document.querySelector('.footer').hidden = false;
 if (restoredScroll) requestAnimationFrame(() => scrollTo(0, restoredScroll));
 else if (location.hash === '#catalog-search-panel' && !showWallpaperCollections) {
     showCatalogPanel(searchPanel);
