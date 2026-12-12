@@ -44,8 +44,6 @@ function showProduct(info, description) {
     const selectedColor = configureColors(info.colorOptions, showPhoto);
     const getArtwork = () => selectedColor()?.image || source ||
         (category === 'fresco' ? info.largeImage || productPhotos[0] : '');
-    const interior = addInteriorPreview(product, info, getArtwork,
-        category !== 'wallpaper' && info.kind !== 'Фактура фрески' ? category : undefined);
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
@@ -102,7 +100,7 @@ function showProduct(info, description) {
             frescoLink, categoryLink.href);
     }
     if ((category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески') {
-        setupWallArtProduct(product, info, photos, interior, category, getArtwork);
+        setupWallArtProduct(product, info, photos, category, getArtwork);
     }
     configureRequest(info, selectedColor, productKind);
     if ((category === 'fresco' || category === 'panno') && info.kind !== 'Фактура фрески') {

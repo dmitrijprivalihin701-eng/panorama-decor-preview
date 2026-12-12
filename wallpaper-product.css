@@ -9,7 +9,6 @@
 .wallpaper-favorite[aria-pressed="true"] {color:var(--panel-wine)}
 .wallpaper-photo-tools {display:flex;align-items:center;gap:12px;margin:9px 0 0}
 .wallpaper-photo-tools .fresco-gallery:not([hidden]) {flex:1;min-width:0;margin:0}
-.wallpaper-photo-tools .shop-button {flex:none;margin-left:auto;max-width:180px;text-wrap:balance}
 .wallpaper-product-page .shop-button {
   min-height:40px;border-radius:7px;padding:7px 12px;font:700 13px/1.3 var(--panel-sans);
   letter-spacing:0;text-transform:none;text-align:center
@@ -76,8 +75,6 @@
 .wallpaper-wall-repeat input {min-height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;color:inherit;background:var(--panel-paper)}
 .wallpaper-product-page #wallpaper-wall-result {display:block;margin-top:8px;color:var(--panel-wine);font-weight:700}
 .wallpaper-product-page #wallpaper-apply-count:disabled {opacity:.55;cursor:default}
-.wallpaper-preview-dialog {width:min(980px,calc(100% - 24px))}
-.wallpaper-preview-dialog .product-interior {margin-top:8px}
 @media(max-width:900px) {
   .wallpaper-product-page .wallpaper-media {display:contents}
   .wallpaper-product-page .wallpaper-details {grid-row:3}
@@ -85,7 +82,6 @@
 @media(max-width:480px) {
   .wallpaper-photo-tools {flex-wrap:wrap}
   .wallpaper-photo-tools .fresco-gallery:not([hidden]) {flex-basis:100%}
-  .wallpaper-photo-tools .shop-button {max-width:none}
   .wallpaper-quantity {grid-template-columns:1fr}
   .wallpaper-product-page .wallpaper-spec-list {grid-template-columns:1fr}
 }

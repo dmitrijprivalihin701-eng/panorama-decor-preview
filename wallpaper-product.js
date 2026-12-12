@@ -47,18 +47,6 @@ function renderWallpaperProduct(item) {
     setupShopGallery(image, gallery, node('panel-image-missing'), item.title, photos, item.img);
     addPanelGalleryArrows(image, gallery);
     setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title);
-    if (photos.length) {
-        const preview = node('wallpaper-preview-dialog');
-        const interior = addInteriorPreview(product, item, () => item.sourceImage || item.img || photos[0]);
-        product.querySelector('.product-info-tabs > a')?.remove();
-        interior.querySelector('h2').remove();
-        preview.append(interior);
-        preview.querySelector('.panel-wall-heading button').addEventListener('click', () => preview.close());
-        const tryOn = node('wallpaper-try-on');
-        tryOn.hidden = false;
-        tryOn.addEventListener('click', () => preview.showModal());
-    }
-
     renderShopDescription(node('panel-description'), item.description);
     const overview = ['Вид обоев', 'Основа', 'Рисунок', 'Цвет', 'Тип обоев', 'Помещение', 'Стиль', 'Год', 'Тон', 'Покрытие'];
     const overviewSpecs = overview.map(label => [label, specs[label]]);

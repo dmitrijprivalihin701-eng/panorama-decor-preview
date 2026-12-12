@@ -1,4 +1,4 @@
-function setupWallArtProduct(product, info, photos, interior, category, getArtwork) {
+function setupWallArtProduct(product, info, photos, category, getArtwork) {
     const isPanno = category === 'panno';
     product.classList.add('panno-product');
     product.classList.toggle('panno-type', isPanno);
@@ -6,7 +6,7 @@ function setupWallArtProduct(product, info, photos, interior, category, getArtwo
     document.body.classList.toggle('panno-type-page', isPanno);
     const form = product.querySelector('#fresco-request');
     const photo = product.querySelector('#product-photo');
-    const details = product.querySelector(':scope > .shop-product-details:not(.product-interior)');
+    const details = product.querySelector(':scope > .shop-product-details');
     const copy = form.parentElement;
     const media = document.createElement('div');
     media.className = 'panno-media';
@@ -23,7 +23,7 @@ function setupWallArtProduct(product, info, photos, interior, category, getArtwo
         document.getElementById('product-category').after(crumb);
     }
     collection.textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
-    setupPannoGallery(photo, photos, interior, info);
+    setupPannoGallery(photo, photos, info);
     if (info.cleanDesignCredit) {
         const credit = document.createElement('a');
         credit.className = 'wall-art-image-credit';
@@ -73,10 +73,10 @@ function setupWallArtProduct(product, info, photos, interior, category, getArtwo
     else actions.before(form.querySelector('#product-estimate'));
     actions.after(result);
     setupPannoConsultation(form, consultation, result.querySelector('button'), info);
-    setupPannoInfo(details, info, interior, isPanno);
+    setupPannoInfo(details, info, isPanno);
 }
 
-function setupPannoGallery(photo, photos, interior, info) {
+function setupPannoGallery(photo, photos, info) {
     const main = photo.querySelector('#product-image');
     const stage = main.parentElement;
     const gallery = photo.querySelector('#product-gallery');
@@ -109,17 +109,6 @@ function setupPannoGallery(photo, photos, interior, info) {
     favorite.type = 'button';
     stage.append(favorite);
     setupProductFavorite(favorite, frescoLink(info), info.title);
-
-    const dialog = createPannoDialog(photo, 'panno-preview-dialog', 'Примерить в моём интерьере');
-    interior.querySelector('h2').remove();
-    dialog.append(interior);
-    const tryOn = document.createElement('button');
-    tryOn.type = 'button';
-    tryOn.className = 'shop-button panno-try-on';
-    tryOn.textContent = 'Примерить в моём интерьере';
-    tryOn.setAttribute('aria-haspopup', 'dialog');
-    tryOn.addEventListener('click', () => dialog.showModal());
-    tools.append(tryOn);
 }
 
 function setupPannoDimensions(form, getArtwork, referenceSize, category, customSize) {
@@ -249,7 +238,7 @@ function setupPannoDimensions(form, getArtwork, referenceSize, category, customS
     fields[0].dispatchEvent(new Event('input', {bubbles:true}));
 }
 
-function setupPannoInfo(details, info, interior, isPanno) {
+function setupPannoInfo(details, info, isPanno) {
     const nav = details.querySelector('.product-detail-nav');
     const panels = Array.from(details.querySelector('.product-detail-grid').children);
     const install = document.createElement('section');
@@ -258,7 +247,8 @@ function setupPannoInfo(details, info, interior, isPanno) {
         'Способ монтажа зависит от выбранного материала. Подготовку стены, тип крепления и порядок стыковки уточнит специалист.';
     const delivery = document.createElement('section');
     delivery.innerHTML = '<h2>Доставка и оплата</h2><p>Доставка по Москве, Московской области и регионам России оплачивается покупателем. Возможен самовывоз. Оплата картой или по счёту.</p>';
-    const production = interior.querySelector('[data-production]').textContent;
+    const production = info.production || info.specifications?.['Изготовление'] ||
+        info.specs?.['Срок изготовления'] || 'Уточним по артикулу и параметрам заказа.';
     if (production) {
         const line = document.createElement('p');
         line.textContent = 'Срок изготовления: ' + production;
