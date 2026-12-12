@@ -129,7 +129,7 @@ function configureColors(options, showPhoto) {
             image.loading = 'lazy';
             image.referrerPolicy = 'no-referrer';
             image.addEventListener('error', () => {
-                if (option.thumbnail && image.src !== option.image) {
+                if (option.thumbnail && image.getAttribute('src') !== option.image) {
                     image.src = option.image;
                 } else {
                     image.remove();

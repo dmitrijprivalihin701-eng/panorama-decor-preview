@@ -50,6 +50,14 @@ const catalogTextures = {
         {"name": "Кракелюр Золото", "code": "FK-G", "image": "https://static.ortograf.ru/i/texture/FK-G-krakelyur-zoloto.jpg?h=1000&m=0&w=1000", "price": 9390},
         {"name": "Флорентина Суперфасад", "code": "FFSO", "image": "https://static.ortograf.ru/i/texture/FFSO-%281%29.jpg?h=1000&m=0&w=1000", "price": 9990}
     ],
+    "FACTURA": [
+        {name: 'Премиум текстиль', image: 'img/factura/materials/premium-textile.webp'},
+        {name: 'Премиум флиз грейн', image: 'img/factura/materials/premium-fliz-grain.webp'},
+        {name: 'Скин', image: 'img/factura/materials/skin.webp'},
+        {name: 'Смарт текстиль', image: 'img/factura/materials/smart-textile.webp'},
+        {name: 'Эко текстиль', image: 'img/factura/materials/eco-textile.webp'},
+        {name: 'Эко флизелин', image: 'img/factura/materials/eco-flizelin.webp'}
+    ],
     "Room Reform": [
         {"name":"Флиз RM"},
         {"name":"Винил RZ"}
