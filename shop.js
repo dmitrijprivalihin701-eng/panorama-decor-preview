@@ -10,7 +10,7 @@ function keepSavedWallpaperPhoto(item) {
     if (!item.image) return item;
     const roll = typeof item.href === 'string' && item.href.startsWith('wallpaper.html?');
     const art = item.kind === 'Обои' && typeof item.href === 'string' && item.href.startsWith('fresco.html?');
-    const archive = /^https:\/\/raw\.githubusercontent\.com\/dmitrijprivalihin701-eng\/panorama-decor-preview\/[a-f0-9]{40}\/img\/wallpaper\/(?:marburg\/surgaz|surgaz-import|grandeco\/archives-\d{8}|andrea-rossi\/supplier-\d{8})\//;
+    const archive = /^https:\/\/raw\.githubusercontent\.com\/dmitrijprivalihin701-eng\/panorama-decor-preview\/[a-f0-9]{40}\/img\/wallpaper\/(?:marburg\/surgaz|surgaz-import|grandeco\/archives-\d{8}|andrea-rossi\/supplier-\d{8}|supplier-zips-\d{8})\//;
     if (art || item.kind === 'Авторские обои на заказ' || (roll && !archive.test(item.image))) {
         return {...item, image: undefined};
     }
