@@ -22,7 +22,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'supplier-images-20261213-v2', collections: 'supplier-images-20261213-v2', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'ortograf-supplier-v1'}[key]
+        const version = {wallpaper: 'andrea-rossi-photos-v1', collections: 'andrea-rossi-photos-v1', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'ortograf-supplier-v1'}[key]
             || 'affresco-media';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
