@@ -13,22 +13,7 @@ function configureWallpaperCollections(showCollections) {
     const count = document.getElementById('wallpaper-collection-count');
     const groups = new Map();
     const imported = new Map();
-    const covers = new Map([
-        ['Bernardo Bartalucci', 'bernardo-bartalucci'],
-        ['Alessandro Allori', 'alessandro-allori'],
-        ['Andrea Rossi', 'andrea-rossi'],
-        ['Bruno Zoff', 'bruno-zoff'],
-        ['Grandeco', 'grandeco'],
-        ['A.S. Creation', 'as-creation'],
-        ['Erismann', 'erismann'],
-        ['Rasch', 'rasch']
-    ].map(([brand, file]) => [brand, `img/collection-covers/${file}.webp`]));
-    covers.set('Marburg', 'https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/6256da8f2f4f23ef89f0808659cab775dd2fcf1f/img/wallpaper/marburg/surgaz/interiors/47223-1.jpg');
-    const fallbackCovers = [
-        'int_chinoiserie.jpg', 'int_pink_bedroom.jpg', 'int_blue_hall.jpg',
-        'int_flowers.jpg', 'int_blue_wall.jpg', 'int_pink_living.jpg',
-        'bedroom.jpg', 'living.jpg', 'damask.jpg'
-    ];
+    const covers = new Map();
     for (const {url, id, brand, count, cover} of catalogData.collections) {
         imported.set(url, {id, count});
         if (cover && !covers.has(brand)) covers.set(brand, cover);
@@ -61,15 +46,16 @@ function configureWallpaperCollections(showCollections) {
         trigger.className = 'catalog-brand-card wallpaper-brand-trigger';
         const media = document.createElement('span');
         media.className = 'catalog-brand-image';
-        const image = document.createElement('img');
-        const fallback = brand === 'Marburg' ? covers.get(brand) : 'img/' + fallbackCovers[index % fallbackCovers.length];
-        if (brand !== 'Marburg') media.style.backgroundImage = `url("${fallback}")`;
-        image.alt = '';
-        image.loading = 'lazy';
-        image.referrerPolicy = 'no-referrer';
-        if (brand !== 'Marburg') image.addEventListener('error', () => { image.src = fallback; }, {once: true});
-        image.src = covers.get(brand) || fallback;
-        media.append(image);
+        const cover = covers.get(brand);
+        if (cover) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', () => image.remove(), {once: true});
+            image.src = cover;
+            media.append(image);
+        }
         const copy = document.createElement('span');
         copy.className = 'catalog-brand-copy';
         const title = document.createElement('span');

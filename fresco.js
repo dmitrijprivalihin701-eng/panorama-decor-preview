@@ -143,25 +143,28 @@ function configureColors(options, showPhoto, activeColor) {
             button.type = 'button';
             button.className = 'product-swatch';
             button.setAttribute('aria-pressed', String(option === activeColor));
-            const image = document.createElement('img');
-            image.alt = '';
-            image.loading = 'lazy';
-            image.referrerPolicy = 'no-referrer';
-            image.addEventListener('error', () => {
-                if (option.thumbnail && image.getAttribute('src') !== option.image) {
-                    image.src = option.image;
-                } else {
-                    image.remove();
-                }
-            });
-            image.src = option.thumbnail || option.image;
+            if (option.thumbnail || option.image) {
+                const image = document.createElement('img');
+                image.alt = '';
+                image.loading = 'lazy';
+                image.referrerPolicy = 'no-referrer';
+                image.addEventListener('error', () => {
+                    if (option.image && image.getAttribute('src') !== option.image) {
+                        image.src = option.image;
+                    } else {
+                        image.remove();
+                    }
+                });
+                image.src = option.thumbnail || option.image;
+                button.append(image);
+            }
             const label = document.createElement('span');
             label.textContent = option.label;
-            button.append(image, label);
+            button.append(label);
             button.addEventListener('click', () => {
                 activeColor = option;
                 for (const choice of grid.children) choice.setAttribute('aria-pressed', String(choice === button));
-                showPhoto(option.image);
+                if (option.image) showPhoto(option.image);
             });
             grid.append(button);
         }

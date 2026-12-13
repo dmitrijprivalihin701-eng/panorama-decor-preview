@@ -7,7 +7,7 @@ function productDataBucket(key) {
 }
 
 async function loadShopProduct(type, key) {
-    const version = type === 'wallpaper' ? 'wallpaper-import-20261213' : 'affresco-prices';
+    const version = type === 'wallpaper' ? 'wallpaper-archive-only-v1' : 'art-wallpaper-archive-v1';
     const response = await fetch('data/products/' + type + '-' + productDataBucket(key) + '.json?v=' + version);
     if (!response.ok) throw new Error('Product data: ' + response.status);
     const bucket = await response.json();

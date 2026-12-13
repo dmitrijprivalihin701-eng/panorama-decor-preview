@@ -22,7 +22,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'wallpaper-import-20261213', collections: 'wallpaper-import-20261213', 'art-wallpaper': 'affresco-prices'}[key]
+        const version = {wallpaper: 'wallpaper-archive-only-v1', collections: 'wallpaper-archive-only-v1', 'art-wallpaper': 'wallpaper-archive-only-v1'}[key]
             || 'affresco-media';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
@@ -42,11 +42,11 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=wallpaper-import-20261213'),
-                    loadScript('wallpaper-collections.js?v=wallpaper-import-20261213'));
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=wallpaper-archive-only-v1'),
+                    loadScript('wallpaper-collections.js?v=wallpaper-archive-only-v1'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
-                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=wallpaper-import-20261213'));
+                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=wallpaper-archive-only-v1'));
             }
         }
         for (const key of ['fresco', 'panno']) {
