@@ -22,7 +22,8 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = key === 'wallpaper' ? 'allori-photos' : 'affresco-media';
+        const version = {wallpaper: 'allori-photos', collections: 'affresco-collections', 'art-wallpaper': 'affresco-collections'}[key]
+            || 'affresco-media';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
         data[key] = await response.json();
@@ -41,7 +42,7 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=affresco-media'),
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=affresco-collections'),
                     loadScript('wallpaper-collections.js?v=mobile-audit'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));

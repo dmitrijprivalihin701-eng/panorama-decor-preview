@@ -120,7 +120,12 @@ function showProduct(info, description, related) {
         const link = document.createElement('a');
         link.className = 'shop-button';
         link.textContent = 'Уточнить наличие';
-        link.href = shopConsultationLink({product: info.title, details: 'Артикул ' + info.sku, source: shopProductHref()});
+        const updateLink = () => {
+            const details = selectedColor()?.label || 'Артикул ' + info.sku;
+            link.href = shopConsultationLink({product: info.title, details, source: shopProductHref()});
+        };
+        document.getElementById('color-grid').addEventListener('click', updateLink);
+        updateLink();
         document.getElementById('fresco-request').replaceWith(link);
         return;
     }
@@ -198,9 +203,10 @@ function configureRequest(info, selectedColor, productKind) {
     slot.append(sizeButton);
     form.prepend(slot);
     moveShopActionsOnDesktop(slot, orderActions, document.getElementById('product-cart-status'));
+    const cartButton = form.querySelector('[value="cart"]');
     const action = setupMobileProductAction({
         target: openDimensions,
-        submit: form.querySelector('[value="cart"]') || form.querySelector('[value="quote"]'),
+        submit: cartButton || form.querySelector('[value="quote"]'),
         label: isPanno ? 'Выбрать размер' : 'Рассчитать по стене'
     });
     const guided = (['Ортограф','Affresco','Alltowall'].includes(info.brand) || isPanno) && textures.length > 0;
@@ -287,6 +293,19 @@ function configureRequest(info, selectedColor, productKind) {
     function dimensions() {
         return [form.elements.width.valueAsNumber, form.elements.height.valueAsNumber];
     }
+    if (cartButton && info.colorOptions?.some(option => option.available === false)) {
+        const cartLabel = cartButton.textContent;
+        const updateAvailability = () => {
+            const needsConfirmation = selectedColor()?.available === false;
+            const status = 'Доступность уточняется';
+            cartButton.textContent = needsConfirmation ? 'Уточнить наличие' : cartLabel;
+            cartButton.formNoValidate = needsConfirmation;
+            document.getElementById('product-price').textContent = needsConfirmation ? status : productPriceLabel(info);
+            if (dimensions().every(value => value > 0)) action.complete();
+        };
+        document.getElementById('color-grid').addEventListener('click', updateAvailability);
+        updateAvailability();
+    }
     function billableArea(area) {
         return Math.max(area, Number.parseFloat(String(info.minimumArea || '').replace(',', '.')) || 0);
     }
@@ -365,7 +384,8 @@ function configureRequest(info, selectedColor, productKind) {
             result.scrollIntoView({block: 'nearest'});
             return;
         }
-        if (!quoteOnly && event.submitter?.value === 'cart') {
+        const needsAvailability = color?.available === false;
+        if (!quoteOnly && event.submitter?.value === 'cart' && !needsAvailability) {
             const rate = textures.find(entry => entry.name === texture.value)?.price;
             const unitAmount = info.showReferencePrices && rate && width > 0 && height > 0
                 ? billableArea(width * height / 10000) * rate : undefined;
@@ -378,7 +398,7 @@ function configureRequest(info, selectedColor, productKind) {
             return;
         }
         const lines = [
-            'Хочу рассчитать: ' + info.title,
+            (needsAvailability ? 'Хочу уточнить наличие: ' : 'Хочу рассчитать: ') + info.title,
             'Артикул: ' + info.sku,
             'Коллекция: ' + (isPanno ? [info.brand, info.collection].filter(Boolean).join(' · ') : info.brand),
             width > 0 && height > 0 && (isPanno ? 'Размер панно: ' : 'Размер стены: ') + width + ' × ' + height + ' см',
