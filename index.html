@@ -82,7 +82,7 @@ a{color:var(--ink)}
 .m-brand-list li + li {border-left:1px solid var(--line)}
 .m-brand-list a {display:grid;place-items:center;min-height:88px;padding:12px 10px;text-align:center;font:600 clamp(17px,2.4vw,32px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
 .m-brand-list img {display:block;width:min(100%,150px);height:46px;object-fit:contain}
-.m-brand-list .brand-ortograf {mix-blend-mode:multiply}
+.m-brand-list :is(.brand-ortograf,.brand-image-blend) {mix-blend-mode:multiply}
 .m-brand-list a:hover,.m-brand-list a:focus-visible {background:var(--card);color:var(--wine)}
 .m-directions-map {position:relative;background:var(--bg2)}
 .m-directions-map iframe {display:block;width:100%;height:clamp(420px,34vw,540px);border:0}
@@ -674,15 +674,27 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     <li><a href="catalog.html?category=panno&amp;brand=FACTURA"><img src="img/brand-factura.webp" alt="FACTURA" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=bamboo&amp;line=standart"><span class="brand-lockup brand-lockup-dzsp"><img src="img/brand-dzsp.webp" alt="" loading="lazy" decoding="async"><span>ДЗСП</span></span></a></li>
     <li><a href="catalog.html?category=bamboo&amp;line=bmb"><img class="brand-image-stacked" src="img/brand-bmb-home.webp" alt="BMB Home" loading="lazy" decoding="async"></a></li>
-    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Alessandro+Allori"><span class="brand-lockup"><span class="brand-monogram" aria-hidden="true">AA</span><span>Alessandro Allori</span></span></a></li>
-    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Andrea+Rossi"><span class="brand-lockup"><span class="brand-monogram" aria-hidden="true">AR</span><span>Andrea Rossi</span></span></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Alessandro+Allori"><img class="brand-image-blend" src="img/brand-alessandro-allori.webp" alt="Alessandro Allori" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Andrea+Rossi"><img class="brand-image-blend" src="img/brand-andrea-rossi.webp" alt="Andrea Rossi" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=A.S.+Creation"><img src="img/brand-as-creation.webp" alt="A.S. Creation" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Bernardo+Bartalucci"><img class="brand-image-stacked" src="img/brand-bernardo-bartalucci.webp" alt="Bernardo Bartalucci" loading="lazy" decoding="async"></a></li>
-    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Bruno+Zoff"><span class="brand-lockup"><span class="brand-monogram" aria-hidden="true">BZ</span><span>Bruno Zoff</span></span></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Bruno+Zoff"><img class="brand-image-blend" src="img/brand-bruno-zoff.webp" alt="Bruno Zoff" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Erismann"><img src="img/brand-erismann.webp" alt="Erismann" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Grandeco"><img src="img/brand-grandeco.webp" alt="Grandeco" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Marburg"><img src="img/brand-marburg.webp" alt="Marburg" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Rasch"><img class="brand-image-blend" src="img/brand-rasch.webp" alt="Rasch" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Sirpi"><img class="brand-image-blend" src="img/brand-sirpi.webp" alt="Sirpi" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Loymina"><img class="brand-image-blend" src="img/brand-loymina.webp" alt="Loymina" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Milassa"><img class="brand-image-blend" src="img/brand-milassa.webp" alt="Milassa" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Roberto Cavalli"><img class="brand-image-blend" src="img/brand-roberto-cavalli.webp" alt="Roberto Cavalli" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Decori &amp; Decori"><img class="brand-image-blend" src="img/brand-decori-decori.webp" alt="Decori &amp; Decori" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Zambaiti+Parati"><img class="brand-image-blend" src="img/brand-zambaiti-parati.webp" alt="Zambaiti Parati" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Emiliana+Parati"><img class="brand-image-blend" src="img/brand-emiliana-parati.webp" alt="Emiliana Parati" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Gianfranco Ferré"><img class="brand-image-blend" src="img/brand-gianfranco-ferre.webp" alt="Gianfranco Ferré" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Dolce &amp; Gabbana"><img class="brand-image-blend" src="img/brand-dolce-gabbana.webp" alt="Dolce &amp; Gabbana" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Wiganford"><img class="brand-image-blend" src="img/brand-wiganford.webp" alt="Wiganford" loading="lazy" decoding="async"></a></li>
+    <li><a href="#form" data-service="Подбор по бренду Paint by HYGGE"><img class="brand-image-blend" src="img/brand-paint-by-hygge.webp" alt="Paint by HYGGE" loading="lazy" decoding="async"></a></li>
+    <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Fipar"><img class="brand-image-blend" src="img/brand-fipar.webp" alt="Fipar" loading="lazy" decoding="async"></a></li>
   </ul>
 </section>
 

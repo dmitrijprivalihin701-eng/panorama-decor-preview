@@ -18,12 +18,12 @@ function configureWallpaperCollections(showCollections) {
         ['Alessandro Allori', 'alessandro-allori'],
         ['Andrea Rossi', 'andrea-rossi'],
         ['Bruno Zoff', 'bruno-zoff'],
-        ['Marburg', 'marburg'],
         ['Grandeco', 'grandeco'],
         ['A.S. Creation', 'as-creation'],
         ['Erismann', 'erismann'],
         ['Rasch', 'rasch']
     ].map(([brand, file]) => [brand, `img/collection-covers/${file}.webp`]));
+    covers.set('Marburg', 'https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/6256da8f2f4f23ef89f0808659cab775dd2fcf1f/img/wallpaper/marburg/surgaz/interiors/47223-1.jpg');
     const fallbackCovers = [
         'int_chinoiserie.jpg', 'int_pink_bedroom.jpg', 'int_blue_hall.jpg',
         'int_flowers.jpg', 'int_blue_wall.jpg', 'int_pink_living.jpg',
@@ -62,12 +62,12 @@ function configureWallpaperCollections(showCollections) {
         const media = document.createElement('span');
         media.className = 'catalog-brand-image';
         const image = document.createElement('img');
-        const fallback = 'img/' + fallbackCovers[index % fallbackCovers.length];
-        media.style.backgroundImage = `url("${fallback}")`;
+        const fallback = brand === 'Marburg' ? covers.get(brand) : 'img/' + fallbackCovers[index % fallbackCovers.length];
+        if (brand !== 'Marburg') media.style.backgroundImage = `url("${fallback}")`;
         image.alt = '';
         image.loading = 'lazy';
         image.referrerPolicy = 'no-referrer';
-        image.addEventListener('error', () => { image.src = fallback; }, {once: true});
+        if (brand !== 'Marburg') image.addEventListener('error', () => { image.src = fallback; }, {once: true});
         image.src = covers.get(brand) || fallback;
         media.append(image);
         const copy = document.createElement('span');

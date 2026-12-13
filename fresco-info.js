@@ -7,6 +7,11 @@ const wallArtSourceFiles = {
     "Room Reform:C8901": "img/textures/room-reform-c8901-art.webp"
 };
 
+const creativille3dTextures = {
+    '066120': 'img/textures/creativille-066120-3d.jpg',
+    '837505': 'img/textures/creativille-837505-3d.jpg'
+};
+
 const madeToMeasurePannoTitle = 'Панно под заказ (по вашим размерам)';
 const photoPannoTitle = 'Фотообои-панно';
 
@@ -104,6 +109,12 @@ function frescoInfo(item) {
     if (localArt && item.brand === 'Creativille') {
         combined.photos = [localArt];
         combined.imageBackup = localArt;
+        combined.cleanDesignCredit = true;
+    }
+    if (item.brand === 'Creativille' && Object.hasOwn(creativille3dTextures, item.sku)) {
+        const texture = creativille3dTextures[item.sku];
+        combined.sourceImage = texture;
+        combined.thumbnail = texture;
         combined.cleanDesignCredit = true;
     }
     if (item.brand === 'Ортограф' && item.kind === 'Фреска' && !combined.textures) {

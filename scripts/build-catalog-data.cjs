@@ -28,7 +28,7 @@ function catalogRecord(record, withPreview = false) {
         const picked = keep(record[key] || {}, facets);
         if (Object.keys(picked).length) item[key] = picked;
     }
-    const preview = withPreview && (record.photos?.find(url => url.startsWith('img/wallpaper/') && url.includes('/interiors/')) ||
+    const preview = withPreview && (record.photos?.find(url => url.includes('/interiors/')) ||
         record.photos?.find(url => url.includes('/preview_slide_') && url !== record.img));
     const alternate = withPreview && record.photos?.find(url => url !== record.img);
     if (preview || alternate) item.photos = [preview || alternate];
@@ -41,7 +41,8 @@ for (const item of wallpaper) {
         url: item.collectionUrl, id: item.collectionId, brand: item.brand, count: 0
     };
     summary.count++;
-    summary.cover ||= item.photos?.find(url => url.includes('/preview_slide_'));
+    summary.cover ||= item.photos?.find(url => url.includes('/interiors/') || url.includes('/preview_slide_'))
+        || item.thumbnail || item.img;
     collections.set(item.collectionUrl, summary);
 }
 for (const item of art) {
