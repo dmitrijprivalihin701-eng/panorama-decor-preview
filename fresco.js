@@ -170,6 +170,17 @@ function configureColors(options, showPhoto, activeColor) {
     return () => activeColor;
 }
 
+function factoryPanelEstimate(pricing, width, height) {
+    const row = pricing?.sizes.find(([, panelHeight]) => panelHeight === height);
+    if (!row || !(width > 0)) return null;
+    const [panelWidth, , panelPrice] = row;
+    const quantity = Math.round(width / panelWidth);
+    if (!quantity || Math.abs(width - quantity * panelWidth) > 0.001) return null;
+    if (pricing.maxWidth && width > pricing.maxWidth) return null;
+    if (pricing.maxPanels && quantity > pricing.maxPanels) return null;
+    return {quantity, panelPrice, amount: Math.round(quantity * panelPrice)};
+}
+
 function configureRequest(info, selectedColor, productKind) {
     const form = document.getElementById('fresco-request');
     const texture = document.getElementById('product-texture');
@@ -209,6 +220,29 @@ function configureRequest(info, selectedColor, productKind) {
         submit: cartButton || form.querySelector('[value="quote"]'),
         label: isPanno ? 'Выбрать размер' : 'Рассчитать по стене'
     });
+    const hasPanelPricing = info.colorOptions?.some(option => option.factoryPanelPricing);
+    let factorySizes;
+    let factorySizeLabel;
+    let factoryNote;
+    if (hasPanelPricing) {
+        factorySizeLabel = document.createElement('label');
+        factorySizeLabel.className = 'factory-panel-size';
+        factorySizeLabel.textContent = 'Стандартный размер одной панели';
+        factorySizes = document.createElement('select');
+        factorySizes.id = 'factory-panel-size';
+        factorySizeLabel.append(factorySizes);
+        factoryNote = document.createElement('small');
+        factoryNote.className = 'factory-panel-note';
+        factoryNote.setAttribute('aria-live', 'polite');
+        areaOutput.before(factorySizeLabel, factoryNote);
+        factorySizes.addEventListener('change', () => {
+            if (!factorySizes.value) return;
+            const [width, height] = selectedColor().factoryPanelPricing.sizes[Number(factorySizes.value)];
+            form.elements.width.value = width;
+            form.elements.height.value = height;
+            form.elements.width.dispatchEvent(new Event('input', {bubbles: true}));
+        });
+    }
     const guided = (['Ортограф','Affresco','Alltowall'].includes(info.brand) || isPanno) && textures.length > 0;
     if (guided) {
         textures.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
@@ -293,19 +327,6 @@ function configureRequest(info, selectedColor, productKind) {
     function dimensions() {
         return [form.elements.width.valueAsNumber, form.elements.height.valueAsNumber];
     }
-    if (cartButton && info.colorOptions?.some(option => option.available === false)) {
-        const cartLabel = cartButton.textContent;
-        const updateAvailability = () => {
-            const needsConfirmation = selectedColor()?.available === false;
-            const status = 'Доступность уточняется';
-            cartButton.textContent = needsConfirmation ? 'Уточнить наличие' : cartLabel;
-            cartButton.formNoValidate = needsConfirmation;
-            document.getElementById('product-price').textContent = needsConfirmation ? status : productPriceLabel(info);
-            if (dimensions().every(value => value > 0)) action.complete();
-        };
-        document.getElementById('color-grid').addEventListener('click', updateAvailability);
-        updateAvailability();
-    }
     function billableArea(area) {
         return Math.max(area, Number.parseFloat(String(info.minimumArea || '').replace(',', '.')) || 0);
     }
@@ -313,10 +334,28 @@ function configureRequest(info, selectedColor, productKind) {
         const [width, height] = dimensions();
         const area = width > 0 && height > 0 ? width * height / 10000 : 0;
         areaOutput.textContent = area ? 'Площадь: ' + numberFormat.format(area) + ' м²' : '';
-        const option = textures.find(entry => entry.name === texture.value);
         const estimate = document.getElementById('product-estimate');
-        estimate.hidden = !(area && info.showReferencePrices && option?.price);
         const sizeLabel = area ? numberFormat.format(width) + ' × ' + numberFormat.format(height) + ' см' : '';
+        if (hasPanelPricing) {
+            const pricing = selectedColor()?.factoryPanelPricing;
+            const subtotal = factoryPanelEstimate(pricing, width, height);
+            const sizeIndex = pricing?.sizes.findIndex(([panelWidth, panelHeight]) => panelWidth === width && panelHeight === height);
+            factorySizes.value = sizeIndex >= 0 ? String(sizeIndex) : '';
+            factoryNote.textContent = area && !subtotal ? 'Стоимость для этих размеров уточнит специалист.' : '';
+            estimate.hidden = !subtotal;
+            if (!subtotal) {
+                action.update(sizeLabel);
+                return;
+            }
+            const total = shopMoney(subtotal.amount);
+            document.getElementById('product-estimate-total').textContent = total;
+            document.getElementById('product-estimate-calculation').textContent =
+                subtotal.quantity + ' шт. × ' + shopMoney(subtotal.panelPrice) + ' · по ценам фабрики';
+            action.update(sizeLabel + ' · ' + total);
+            return;
+        }
+        const option = textures.find(entry => entry.name === texture.value);
+        estimate.hidden = !(area && info.showReferencePrices && option?.price);
         if (estimate.hidden) {
             action.update(sizeLabel);
             return;
@@ -330,6 +369,7 @@ function configureRequest(info, selectedColor, productKind) {
             (['Affresco', 'Alltowall'].includes(info.brand) ? ' · по прайсу фабрики, цену уточним' : '');
     };
     form.addEventListener('input', event => {
+        if (event.target === factorySizes) return;
         if ((event.target === form.elements.width || event.target === form.elements.height) &&
             dimensions().every(value => value > 0)) action.complete();
         updateEstimate();
@@ -363,7 +403,30 @@ function configureRequest(info, selectedColor, productKind) {
             });
         }
     }
-    updateEstimate();
+    if (cartButton && (hasPanelPricing || info.colorOptions?.some(option => option.available === false))) {
+        const cartLabel = cartButton.textContent;
+        const updateVariant = () => {
+            const color = selectedColor();
+            const needsConfirmation = color?.available === false;
+            cartButton.textContent = needsConfirmation ? 'Уточнить наличие' : cartLabel;
+            cartButton.formNoValidate = needsConfirmation;
+            const sizes = color?.factoryPanelPricing?.sizes || [];
+            const reference = sizes.length ? shopMoney(Math.min(...sizes.map(([, , price]) => price)), true) + ' / панель' : '';
+            document.getElementById('product-price').textContent = needsConfirmation ? 'Доступность уточняется'
+                : productPriceLabel(info, hasPanelPricing ? reference : info.supplierPrice);
+            if (factorySizes) {
+                factorySizeLabel.hidden = !sizes.length;
+                factorySizes.replaceChildren(new Option('Выбрать размер', ''), ...sizes.map(([width, height, price], index) =>
+                    new Option(width + ' × ' + height + ' см · ' + shopMoney(price), index)));
+            }
+            if (dimensions().every(value => value > 0)) action.complete();
+            updateEstimate();
+        };
+        document.getElementById('color-grid').addEventListener('click', updateVariant);
+        updateVariant();
+    } else {
+        updateEstimate();
+    }
     form.addEventListener('submit', event => {
         event.preventDefault();
         const [width, height] = dimensions();
@@ -387,8 +450,9 @@ function configureRequest(info, selectedColor, productKind) {
         const needsAvailability = color?.available === false;
         if (!quoteOnly && event.submitter?.value === 'cart' && !needsAvailability) {
             const rate = textures.find(entry => entry.name === texture.value)?.price;
-            const unitAmount = info.showReferencePrices && rate && width > 0 && height > 0
-                ? billableArea(width * height / 10000) * rate : undefined;
+            const unitAmount = hasPanelPricing ? factoryPanelEstimate(color?.factoryPanelPricing, width, height)?.amount
+                : info.showReferencePrices && rate && width > 0 && height > 0
+                    ? billableArea(width * height / 10000) * rate : undefined;
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
