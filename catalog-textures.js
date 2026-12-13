@@ -68,7 +68,8 @@ const catalogTextures = {
 };
 
 function productTextures(item) {
-    if (item.kind === 'Панно Lines' || (item.kind === 'Фотообои-панно' && !item.textures?.length)) return [];
+    if (item.kind === 'Панно Lines' ||
+        (['Фотообои-панно', 'Авторские обои на заказ'].includes(item.kind) && !item.textures?.length)) return [];
     const swatches = catalogTextures[item.brand] || [];
     if (item.kind === 'Фактура фрески') return swatches.filter(entry => entry.code === item.sku);
     if (item.brand === 'Room Reform' && item.kind !== 'Фотопанно') {

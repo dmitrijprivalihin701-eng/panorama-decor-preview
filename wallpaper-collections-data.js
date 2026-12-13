@@ -111,5 +111,7 @@ const wallpaperCollections = [
     {"brand": "Erismann", "title": "Play of Ligth", "count": 24, "url": "https://oboi-ma.ru/oboi/f/brand-erismann/collection_id-play_of_ligth/"},
     {"brand": "Erismann", "title": "Spotlight 2", "count": 49, "url": "https://oboi-ma.ru/oboi/f/brand-erismann/collection_id-spotlight_2/"},
     {"brand": "Rasch", "title": "Wall Textures XL 3", "count": 49, "url": "https://oboi-ma.ru/oboi/f/brand-rasch/collection_id-wall_textures_xl_3/"},
-    {"brand": "Rasch", "title": "Wall Textures XL 4", "count": 96, "url": "https://oboi-ma.ru/oboi/f/brand-rasch/collection_id-wall_textures_xl_4/"}
+    {"brand": "Rasch", "title": "Wall Textures XL 4", "count": 96, "url": "https://oboi-ma.ru/oboi/f/brand-rasch/collection_id-wall_textures_xl_4/"},
+    {"brand": "Affresco", "title": "Symphony", "count": 79, "url": "https://affresco.ru/catalog/wallpaper-and-panels/filter/affresco-is-symphony/apply/"},
+    {"brand": "Affresco", "title": "Исторические обои XIX века. Часть 1", "count": 16, "url": "https://affresco.ru/news/katalog-istoricheskikh-oboev-xix-veka-chast-1.html"}
 ];

@@ -64,7 +64,6 @@ const frescoDetails = {
         title: 'Плакучая ива',
         collection: 'Ботаника · Сады',
         referenceSize: '145 × 100 см (пропорции исходного сюжета)',
-        photos: ["img/textures/photo-affresco-id139729.jpg"],
         textures: [{"name": "Velure", "price": 3900}, {"name": "Beze", "price": 5200}, {"name": "Velatura", "price": 5800}, {"name": "Sabbia", "price": 6200}, {"name": "Pietra", "price": 7600}, {"name": "Craquelure", "price": 7000}, {"name": "Colore", "price": 5200}, {"name": "Colore Light", "price": 5200}, {"name": "Satin", "price": 3600}, {"name": "Savanna", "price": 4700}],
         description: 'Декоративная фреска из раздела «Сады» с изображением плакучей ивы. Размер полотна задаётся при заказе.'
     },
@@ -94,7 +93,8 @@ const frescoDetails = {
 };
 
 function frescoInfo(item) {
-    let profile = item.kind === 'Панно Lines' ? affrescoLinesProfile : frescoProfiles[item.brand] || {};
+    let profile = item.kind === 'Авторские обои на заказ' ? {} : frescoProfiles[item.brand] || {};
+    if (item.kind === 'Панно Lines') profile = affrescoLinesProfile;
     if (item.brand === 'Room Reform' && item.kind === 'Фотопанно') profile = roomReformPannoProfile;
     if (item.brand === 'Creativille' && item.kind === photoPannoTitle) profile = creativillePannoProfile;
     const detail = frescoDetails[item.brand + ':' + item.sku] || {};

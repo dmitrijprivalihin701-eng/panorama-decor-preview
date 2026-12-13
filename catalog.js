@@ -28,7 +28,7 @@ const wallpaperCollectionId = filterWallpaper ? params.get('collection') : null;
 const wallpaperBrand = filterWallpaper ? params.get('brand') : null;
 const wallpaperProducts = catalogData.wallpaper || [];
 const artProducts = key => catalogData['art-' + key] || [];
-const wallpaperCollection = wallpaperCollectionId ? wallpaperProducts.find(item =>
+const wallpaperCollection = wallpaperCollectionId ? [...wallpaperProducts, ...artProducts('wallpaper')].find(item =>
     item.collectionId === wallpaperCollectionId && (!wallpaperBrand || item.brand === wallpaperBrand)
 ) : null;
 
@@ -201,7 +201,7 @@ function createFeature() {
             label: 'Коллекция фресок',
             title: 'Сады',
             description: 'Плакучие ивы, цветущие ветви и птицы среди листвы. Выберите сюжет и закажите фреску по размерам вашей стены.',
-            image: frescoDetails['Affresco:ID139729'].photos[0],
+            image: 'img/textures/photo-affresco-id139729.jpg',
             alt: 'Фреска «Плакучая ива» из коллекции «Сады»',
             fallback: 'img/int_chinoiserie.jpg',
             href: '?category=fresco&q=' + encodeURIComponent('Сады'),
@@ -675,7 +675,7 @@ function createCard(item, index) {
         image.loading = index < 3 ? 'eager' : 'lazy';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
-        const thumbnail = catalogThumbnail(item.img);
+        const thumbnail = item.thumbnail || catalogThumbnail(item.img);
         image.addEventListener('error', function recoverImage() {
             if (thumbnail !== item.img && image.getAttribute('src') === thumbnail) {
                 image.src = item.img;

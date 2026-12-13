@@ -32,6 +32,11 @@ function showProduct(info, description, related) {
     const categoryLink = document.getElementById('product-category');
     const categoryParams = new URLSearchParams({category});
     if (category === 'fresco' || category === 'panno') categoryParams.set('brand', info.brand);
+    if (category === 'wallpaper' && info.collectionId) {
+        categoryParams.set('brand', info.brand);
+        categoryParams.set('collection', info.collectionId);
+        categoryParams.set('view', 'products');
+    }
     categoryLink.href = 'catalog.html?' + categoryParams;
     categoryLink.textContent = {panno: 'Панно', fresco: 'Фрески', wallpaper: 'Обои'}[category];
     const productKind = ['Панно под заказ', photoPannoTitle].includes(info.kind)
@@ -53,7 +58,8 @@ function showProduct(info, description, related) {
         ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
         document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || productPhotos[0] || info.img);
-    const selectedColor = configureColors(info.colorOptions, showPhoto);
+    const defaultColor = category === 'wallpaper' ? info.colorOptions?.find(option => option.image === photos[0]) : undefined;
+    const selectedColor = configureColors(info.colorOptions, showPhoto, defaultColor);
     const getArtwork = () => selectedColor()?.image || source ||
         (category === 'fresco' ? info.largeImage || productPhotos[0] : '');
 
@@ -124,15 +130,14 @@ function showProduct(info, description, related) {
     }
 }
 
-function configureColors(options, showPhoto) {
-    let activeColor;
+function configureColors(options, showPhoto, activeColor) {
     if (options?.length) {
         const grid = document.getElementById('color-grid');
         for (const option of options) {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'product-swatch';
-            button.setAttribute('aria-pressed', 'false');
+            button.setAttribute('aria-pressed', String(option === activeColor));
             const image = document.createElement('img');
             image.alt = '';
             image.loading = 'lazy';

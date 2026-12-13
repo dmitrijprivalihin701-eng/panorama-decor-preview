@@ -14,7 +14,7 @@ const bucketFor = vm.runInNewContext(read('product-data.js') + '\nproductDataBuc
 
 const fields = [
     'id', 'sku', 'title', 'brand', 'kind', 'collection', 'collections', 'collectionId', 'tags', 'themes', 'colors',
-    'material', 'texture', 'textures', 'author', 'size', 'img', 'imageBackup', 'retailPrice',
+    'material', 'texture', 'textures', 'author', 'size', 'img', 'thumbnail', 'imageBackup', 'retailPrice',
     'supplierPrice', 'showReferencePrices', 'availability', 'createdAt', 'dateAdded', 'publishedAt',
     'isNew', 'excludedTextures'
 ];
@@ -42,6 +42,15 @@ for (const item of wallpaper) {
     };
     summary.count++;
     summary.cover ||= item.photos?.find(url => url.includes('/preview_slide_'));
+    collections.set(item.collectionUrl, summary);
+}
+for (const item of art) {
+    if (category(item) !== 'wallpaper' || !item.collectionUrl || !item.collectionId) continue;
+    const summary = collections.get(item.collectionUrl) || {
+        url: item.collectionUrl, id: item.collectionId, brand: item.brand, count: 0
+    };
+    summary.count++;
+    summary.cover ||= item.photos?.find(url => url.includes('/interiors/')) || item.thumbnail || item.img;
     collections.set(item.collectionUrl, summary);
 }
 writeData('collections', [...collections.values()]);
