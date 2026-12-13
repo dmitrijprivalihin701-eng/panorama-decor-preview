@@ -6,6 +6,17 @@ function roomReformProfileOffer() {
     return {unitAmount, size: '3 м', priceLabel: shopMoney(unitAmount) + ' / шт.'};
 }
 
+function keepSavedWallpaperPhoto(item) {
+    if (!item.image) return item;
+    const roll = typeof item.href === 'string' && item.href.startsWith('wallpaper.html?');
+    const art = item.kind === 'Обои' && typeof item.href === 'string' && item.href.startsWith('fresco.html?');
+    const archive = /^https:\/\/raw\.githubusercontent\.com\/dmitrijprivalihin701-eng\/panorama-decor-preview\/[a-f0-9]{40}\/img\/wallpaper\/(?:marburg\/surgaz|surgaz-import|grandeco\/archives-\d{8}|andrea-rossi\/supplier-\d{8})\//;
+    if (art || item.kind === 'Авторские обои на заказ' || (roll && !archive.test(item.image))) {
+        return {...item, image: undefined};
+    }
+    return item;
+}
+
 function readShopCart() {
     try {
         const items = JSON.parse(localStorage.getItem(shopCartKey) || '[]');
@@ -15,7 +26,7 @@ function readShopCart() {
             if (item.kind === 'Профиль' && item.sku && item.accessoryId === 'room-reform:' + item.sku && !shopCartUnitPrice(item)) {
                 return {...item, ...roomReformProfileOffer()};
             }
-            return item;
+            return keepSavedWallpaperPhoto(item);
         });
     } catch {
         return [];
@@ -195,7 +206,8 @@ function readShopFavorites() {
     try {
         const saved = JSON.parse(localStorage.getItem(shopFavoritesKey) || '[]');
         if (Array.isArray(saved)) return saved.filter(item => item && typeof item.href === 'string' &&
-            /^(fresco|wallpaper|panel|room-reform)\.html\?/.test(item.href) && typeof item.title === 'string');
+            /^(fresco|wallpaper|panel|room-reform)\.html\?/.test(item.href) && typeof item.title === 'string')
+            .map(keepSavedWallpaperPhoto);
     } catch {}
     return [];
 }

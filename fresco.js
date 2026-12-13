@@ -61,7 +61,7 @@ function showProduct(info, description, related) {
     const defaultColor = category === 'wallpaper' ? info.colorOptions?.find(option => option.image === photos[0]) : undefined;
     const selectedColor = configureColors(info.colorOptions, showPhoto, defaultColor);
     const getArtwork = () => selectedColor()?.image || source ||
-        (category === 'fresco' ? info.largeImage || productPhotos[0] : '');
+        (category === 'fresco' && info.sourceImage !== '' ? info.largeImage || productPhotos[0] : '');
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
