@@ -110,6 +110,9 @@
 .texture-guide dl > div {padding:8px 0;border-top:1px solid var(--line)}
 .texture-guide dt {font-weight:600;color:var(--wine)}
 .texture-guide dd {margin:3px 0 0}
+.texture-guide-samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.texture-guide-samples a {display:grid;gap:4px;padding-top:5px;font-size:13px}
+.texture-guide-samples img {width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--card);border-radius:4px}
 .rr-cover {display:block;width:100%;height:auto}
 .series-tabs button {
   appearance:none;

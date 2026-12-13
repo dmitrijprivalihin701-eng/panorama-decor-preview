@@ -246,7 +246,7 @@ function configureRequest(info, selectedColor, productKind) {
             form.elements.width.dispatchEvent(new Event('input', {bubbles: true}));
         });
     }
-    const guided = (['Ортограф','Affresco','Alltowall'].includes(info.brand) || isPanno) && textures.length > 0;
+    const guided = (['Ортограф','Affresco','Alltowall','RFresco'].includes(info.brand) || isPanno) && textures.length > 0;
     if (guided) {
         textures.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
         configureTextureGuide(info, textures);
@@ -509,6 +509,23 @@ function configureTextureGuide(info, textures) {
             /суперфасад/i.test(option.name) ? 'Фасадный вариант. Условия применения подтвердим при расчёте.' :
             'Сравните рельеф с соседними вариантами на образце при освещении вашей комнаты.');
         row.append(term, detail);
+        if (option.samples?.length) {
+            const samples = document.createElement('dd');
+            samples.className = 'texture-guide-samples';
+            for (const sample of option.samples) {
+                const link = document.createElement('a');
+                link.href = sample.image;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                const image = document.createElement('img');
+                image.src = sample.image;
+                image.alt = '';
+                image.loading = 'lazy';
+                link.append(image, sample.label);
+                samples.append(link);
+            }
+            row.append(samples);
+        }
         list.append(row);
     }
     if (info.brand === 'Alltowall') {
