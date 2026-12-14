@@ -54,7 +54,9 @@ function showProduct(info, description, related) {
         info.img?.match(/^(https:\/\/alltowall\.ru\/upload\/shop_\d+\/.+\/)(?:small_)?(s[a-z0-9]+)_interior/i);
     const source = info.sourceImage || productPhotos.find(url => /[_-]preview[_.]/i.test(url)) ||
         (allToWallImage && allToWallImage[1] + allToWallImage[2] + '_preview.jpg');
-    const photos = category === 'panno' && source
+    const photos = info.kind === 'Панно Lines' && info.img
+        ? [...new Set([info.img, source, ...productPhotos].filter(Boolean))]
+        : category === 'panno' && source
         ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
         document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || productPhotos[0] || info.img);
@@ -513,16 +515,11 @@ function configureTextureGuide(info, textures) {
             const samples = document.createElement('dd');
             samples.className = 'texture-guide-samples';
             for (const sample of option.samples) {
-                const link = document.createElement('a');
-                link.href = sample.image;
-                link.target = '_blank';
-                link.rel = 'noopener';
                 const image = document.createElement('img');
                 image.src = sample.image;
-                image.alt = '';
+                image.alt = sample.label;
                 image.loading = 'lazy';
-                link.append(image, sample.label);
-                samples.append(link);
+                samples.append(image);
             }
             row.append(samples);
         }

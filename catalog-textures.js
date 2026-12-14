@@ -82,11 +82,22 @@ const catalogTextures = {
         {"name":"Винил RZ"}
     ],
     "Creativille": [
-        {"name":"Винил на флизелине"}
+        {name: 'Рогожка', price: 3800, description: 'Шовное полотно с лёгким рельефом.'},
+        {name: 'Песок', price: 4700, image: 'img/textures/creativille/sand.webp', description: 'Шовное полотно с мелкозернистым рельефом.'},
+        {name: 'Кора', price: 5200, description: 'Шовное полотно со слабо выраженным рельефом.'},
+        {name: 'Шелкон', price: 5200, description: 'Шовное полотно с выраженным рельефом.'},
+        {name: 'Лён', price: 5500, description: 'Шовное полотно с лёгкой фактурой ткани.'},
+        {name: 'Бриз', price: 5500, description: 'Шовное полотно со слабо выраженным рельефом.'},
+        {name: 'Бетон', price: 5500, description: 'Бесшовное полотно с фактурой бетона.'},
+        {name: 'Хлопок', price: 5500, description: 'Бесшовное полотно с фактурой ткани.'},
+        {name: 'Мрамор', price: 6800, image: 'img/textures/creativille/marble.webp', description: 'Шовное полотно с выраженным рельефом.'}
     ]
 };
 
 function productTextures(item) {
+    if (item.brand === 'Creativille' && item.kind === 'Фотообои-панно' && !item.textures?.length) {
+        return catalogTextures.Creativille;
+    }
     if (item.kind === 'Панно Lines' ||
         (['Фотообои-панно', 'Авторские обои на заказ'].includes(item.kind) && !item.textures?.length)) return [];
     const swatches = catalogTextures[item.brand] || [];

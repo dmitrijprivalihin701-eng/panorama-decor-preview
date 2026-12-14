@@ -104,14 +104,20 @@
 .product-estimate {display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--catalog-rule)}
 .product-estimate strong {font:600 clamp(25px,3vw,38px)/1.1 var(--catalog-serif);color:var(--wine)}
 .fresco-quote-only .shop-product-actions {grid-template-columns:1fr}
-.texture-guide {width:min(580px,calc(100% - 24px));max-height:85dvh;padding:clamp(16px,3vw,30px);border:1px solid var(--line);background:#faf4eb;color:var(--ink)}
+.texture-guide {--guide-padding:clamp(16px,3vw,30px);width:min(580px,calc(100% - 24px));max-height:85dvh;padding:0;overflow:hidden;border:1px solid var(--line);background:#faf4eb;color:var(--ink)}
 .texture-guide::backdrop {background:#2b1d16a8}
-.texture-guide form {display:flex;justify-content:end}
+.texture-guide-layout {display:flex;flex-direction:column;max-height:calc(85dvh - 2px)}
+.texture-guide-header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--guide-padding);border-bottom:1px solid var(--line)}
+.texture-guide-header h2,.texture-guide-header form {margin:0}
+.texture-guide-close {display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--wine);font:inherit;font-size:28px;line-height:1;cursor:pointer}
+.texture-guide-close:hover {background:#f1e4e3}
+.texture-guide-close:focus-visible {outline:2px solid var(--wine);outline-offset:-2px}
+.texture-guide-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px var(--guide-padding) var(--guide-padding)}
+.texture-guide-body > p:first-child {margin-top:0}
 .texture-guide dl > div {padding:8px 0;border-top:1px solid var(--line)}
 .texture-guide dt {font-weight:600;color:var(--wine)}
 .texture-guide dd {margin:3px 0 0}
-.texture-guide-samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.texture-guide-samples a {display:grid;gap:4px;padding-top:5px;font-size:13px}
+.texture-guide-samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;padding-top:5px}
 .texture-guide-samples img {width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--card);border-radius:4px}
 .rr-cover {display:block;width:100%;height:auto}
 .series-tabs button {

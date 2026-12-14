@@ -1,7 +1,7 @@
 const panels260518Collection = {
     title: 'Китайская коллекция',
     line: '260518',
-    cover: 'img/panels-260518/37-detail.webp'
+    cover: 'img/collection-covers/panel-china.webp'
 };
 
 const panels260518Profiles = [

@@ -8,7 +8,7 @@ const wallpaperCollections = [
     {"brand": "Bernardo Bartalucci", "title": "Gaga", "count": 98, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-gaga/"},
     {"brand": "Bernardo Bartalucci", "title": "Artadi", "count": 85, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-artadi/"},
     {"brand": "Bernardo Bartalucci", "title": "Concept 106", "count": 106, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-concept_106/"},
-    {"brand": "Bernardo Bartalucci", "title": "Баррос", "count": 83, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-barros/"},
+    {"brand": "Bernardo Bartalucci", "title": "Баррос", "count": 85, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-barros/"},
     {"brand": "Bernardo Bartalucci", "title": "Абруззо", "count": 100, "url": "https://oboi-ma.ru/oboi/f/brand-bernardo_bartalucci/collection_id-abruzzo/"},
     {"brand": "Alessandro Allori", "title": "Bodega", "count": 92, "url": "https://oboi-ma.ru/oboi/f/brand-alessandro_allori/collection_id-bodega/"},
     {"brand": "Alessandro Allori", "title": "Bodega Grand", "count": 86, "url": "https://oboi-ma.ru/oboi/f/brand-alessandro_allori/collection_id-bodega_grand/"},

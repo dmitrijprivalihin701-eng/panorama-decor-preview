@@ -424,6 +424,8 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="category-caption.css">
 <script src="shop.js?v=wallpaper-archive-v2" defer></script>
+<link rel="stylesheet" href="brand-carousel.css">
+<script src="brand-carousel.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
 </head>
@@ -509,7 +511,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
   </div>
 </header>
 <div class="room-scene">
-  <img class="room-photo" src="img/collection-covers/hero-morocco.webp" alt="Гостиная с обоями Monochrome Morocco, тёмными бамбуковыми панелями и фреской с журавлями" fetchpriority="high">
+  <img class="room-photo" src="img/collection-covers/hero-floraison-04.webp" alt="Гостиная с тёмными обоями с медным рисунком, бамбуковыми панелями и розовой фреской Floraison с птицами" fetchpriority="high">
   <div class="room-zones">
     <a class="room-zone" href="catalog.html?category=wallpaper"><span>Обои</span></a>
     <a class="room-zone" href="catalog.html?category=bamboo"><span>Бамбуковые панели</span></a>
@@ -664,6 +666,8 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 
 <section class="wrap m-sec m-brands" id="brands" aria-labelledby="brands-title">
   <h2 class="m-h" id="brands-title">Наши бренды</h2>
+  <div class="m-brand-carousel">
+    <div class="m-brand-viewport">
   <ul class="m-brand-list">
     <li><a href="catalog.html?category=fresco&amp;brand=Affresco"><img src="img/brand-affresco.svg" alt="Affresco" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=fresco&amp;brand=Alltowall"><img src="img/brand-alltowall.webp" alt="Alltowall" loading="lazy" decoding="async"></a></li>
@@ -696,6 +700,13 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     <li><a href="#form" data-service="Подбор по бренду Paint by HYGGE"><img class="brand-image-blend" src="img/brand-paint-by-hygge.webp" alt="Paint by HYGGE" loading="lazy" decoding="async"></a></li>
     <li><a href="catalog.html?category=wallpaper&amp;view=products&amp;brand=Fipar"><img class="brand-image-blend" src="img/brand-fipar.webp" alt="Fipar" loading="lazy" decoding="async"></a></li>
   </ul>
+    </div>
+    <div class="m-brand-controls" hidden>
+      <button type="button" data-brand-step="-1" aria-label="Предыдущий бренд">‹</button>
+      <button type="button" data-brand-pause aria-label="Приостановить прокрутку брендов">Ⅱ</button>
+      <button type="button" data-brand-step="1" aria-label="Следующий бренд">›</button>
+    </div>
+  </div>
 </section>
 
 <!-- 7. Вопросы -->

@@ -7,16 +7,16 @@
 <link rel="stylesheet" href="catalog.css?v=desktop-audit">
 <link rel="stylesheet" href="wordmark.css?v=smooth-anchor">
 <link rel="stylesheet" href="shop.css">
-<link rel="stylesheet" href="fresco.css?v=rfresco-factures-v1">
+<link rel="stylesheet" href="fresco.css?v=texture-guide-close">
 <script src="shop.js?v=wallpaper-archive-v2" defer></script>
-<script src="product-data.js?v=supplier-catalog-20261214" defer></script>
+<script src="product-data.js?v=affresco-lines-photos" defer></script>
 <script src="fresco-info.js?v=creativille-3d" defer></script>
-<script src="catalog-textures.js?v=rfresco-factures-v2" defer></script>
+<script src="catalog-textures.js?v=creativille-materials" defer></script>
 <script src="catalog-discovery.js" defer></script>
 <script src="wall-size.js?v=mobile-audit" defer></script>
 <link rel="stylesheet" href="panno-product.css?v=product-details">
 <script src="panno-product.js?v=desktop-audit" defer></script>
-<script src="fresco.js?v=ortograf-supplier-v1" defer></script>
+<script src="fresco.js?v=affresco-lines-photos" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
@@ -162,10 +162,16 @@
     </div>
   </section>
   <dialog id="texture-guide" class="texture-guide" aria-labelledby="texture-guide-title">
-    <form method="dialog"><button class="shop-button" aria-label="Закрыть подсказку">Закрыть</button></form>
-    <h2 id="texture-guide-title">Как выбрать фактуру</h2>
-    <p>Фактура задаёт рельеф, блеск и то, как рисунок выглядит при боковом свете. Для мелких деталей обычно выбирают более ровную поверхность, для эффекта штукатурки — выраженный рельеф.</p>
-    <dl id="texture-guide-options"></dl>
+    <div class="texture-guide-layout">
+      <div class="texture-guide-header">
+        <h2 id="texture-guide-title">Как выбрать фактуру</h2>
+        <form method="dialog"><button type="submit" class="texture-guide-close" aria-label="Закрыть подсказку" autofocus>×</button></form>
+      </div>
+      <div class="texture-guide-body">
+        <p>Фактура задаёт рельеф, блеск и то, как рисунок выглядит при боковом свете. Для мелких деталей обычно выбирают более ровную поверхность, для эффекта штукатурки — выраженный рельеф.</p>
+        <dl id="texture-guide-options"></dl>
+      </div>
+    </div>
   </dialog>
   <section class="product-related" id="product-related" hidden>
     <div class="product-related-heading"><h2>Похожие дизайны</h2><a>Смотреть все →</a></div>

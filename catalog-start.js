@@ -22,8 +22,8 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'coco-art-5095-v1', collections: 'coco-art-5095-v1', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
-            || 'affresco-media';
+        const version = {wallpaper: 'wallpaper-archives-20261214-v2', collections: 'wallpaper-archives-20261214-v2', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
+            || 'affresco-lines-photos';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
         data[key] = await response.json();
@@ -42,7 +42,7 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=supplier-images-20261213-v2'),
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=wallpaper-archives-20261214-v2'),
                     loadScript('wallpaper-collections.js?v=supplier-images-20261213-v2'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
@@ -59,11 +59,11 @@
             if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js'));
             if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js'));
             if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-order-dialog'));
-            resources.push(loadScript('panels-260518-data.js?v=full-wall-and-panel-prices'));
+            resources.push(loadScript('panels-260518-data.js?v=panel-cover'));
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=affresco-media');
+        await loadScript('catalog.js?v=panel-catalog-photos');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

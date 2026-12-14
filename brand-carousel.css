@@ -1,0 +1,51 @@
+.m-brand-carousel {
+  container-type:inline-size;
+  --brand-slots:5;
+}
+.m-brand-carousel.is-ready .m-brand-viewport {
+  display:flex;
+  overflow-x:auto;
+  border-block:1px solid var(--line);
+  scrollbar-width:none;
+  overscroll-behavior-inline:contain;
+}
+.m-brand-carousel.is-ready .m-brand-viewport::-webkit-scrollbar {display:none}
+.m-brand-carousel.is-ready .m-brand-list {
+  display:flex;
+  flex:none;
+  border:0;
+}
+.m-brand-carousel.is-ready .m-brand-list li {
+  box-sizing:border-box;
+  flex:0 0 calc(100cqw / var(--brand-slots));
+  width:calc(100cqw / var(--brand-slots));
+  border:0;
+  border-inline-end:1px solid var(--line);
+}
+.m-brand-carousel.is-ready .m-brand-list a:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:-4px;
+}
+.m-brand-controls {
+  display:flex;
+  gap:7px;
+  justify-content:center;
+  margin-top:12px;
+}
+.m-brand-controls[hidden] {display:none}
+.m-brand-controls button {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  font:500 17px/1 system-ui,sans-serif;
+  cursor:pointer;
+}
+.m-brand-controls button:hover,.m-brand-controls button:focus-visible {color:var(--wine);border-color:currentColor}
+.m-brand-controls button:focus-visible {outline:1px solid currentColor;outline-offset:3px}
+@media (max-width:760px) {.m-brand-carousel {--brand-slots:3}}
+@media (max-width:410px) {.m-brand-carousel {--brand-slots:2}}
