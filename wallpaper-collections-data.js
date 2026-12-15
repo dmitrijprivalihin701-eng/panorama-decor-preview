@@ -152,6 +152,8 @@ const wallpaperCollections = [
     {"brand": "Emiliana Parati", "title": "Blumarine 6", "count": 37, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-blumarine_6/"},
     {"brand": "Emiliana Parati", "title": "Damasco Reale", "count": 32, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-damasco_reale/"},
     {"brand": "Emiliana Parati", "title": "Essential", "count": 43, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-essential/"},
+    {"brand": "Emiliana Parati", "title": "Tendenze", "count": 37, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-tendenze/"},
+    {"brand": "Emiliana Parati", "title": "Tesori d'Oriente", "count": 26, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-tesori_d_oriente/"},
     {"brand": "Loymina", "title": "Шервуд", "count": 72, "url": "https://oboi-ma.ru/oboi/f/brand-loymina/collection_id-shervud/"},
     {"brand": "Milassa", "title": "Classic Estate", "count": 76, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-classic_estate/"},
     {"brand": "Milassa", "title": "Mirabelle", "count": 71, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-mirabelle/"},
