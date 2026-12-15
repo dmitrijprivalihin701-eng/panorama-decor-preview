@@ -9,12 +9,12 @@
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="fresco.css?v=desktop-audit">
 <script src="shop.js?v=wallpaper-archive-v2" defer></script>
-<script src="product-data.js?v=emiliana-parati-20261215" defer></script>
+<script src="product-data.js?v=bartalucci-textures-20261215" defer></script>
 <script src="catalog-discovery.js" defer></script>
 <link rel="stylesheet" href="panel-product.css?v=cart-vitrine">
-<link rel="stylesheet" href="wallpaper-product.css?v=product-details">
+<link rel="stylesheet" href="wallpaper-product.css?v=rapport-request">
 <script src="panel-product.js?v=cart-vitrine" defer></script>
-<script src="wallpaper-product.js?v=allori-photos" defer></script>
+<script src="wallpaper-product.js?v=rapport-request" defer></script>
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
@@ -106,7 +106,7 @@
           <h2 id="wallpaper-repeat-title">Раппорт</h2>
           <div class="wallpaper-repeat-value">
             <span aria-hidden="true"></span><strong id="wallpaper-repeat" hidden></strong>
-            <button type="button" class="shop-button" data-show-info="wallpaper-rapport-tab" id="wallpaper-ask-repeat" hidden>Уточнить</button>
+            <button type="button" class="shop-button" id="wallpaper-ask-repeat" aria-haspopup="dialog" aria-controls="wallpaper-repeat-request" hidden>Уточнить</button>
           </div>
           <small>Шаг повторения рисунка</small>
         </section>
@@ -122,6 +122,21 @@
         </div>
         <button type="button" class="panel-wall-trigger" id="wallpaper-wall-open" aria-haspopup="dialog"><span class="panel-calculator-icon" aria-hidden="true"></span>Рассчитать по размерам стены <span aria-hidden="true">›</span></button>
       </div>
+      <dialog class="panel-wall-calculator wallpaper-repeat-request" id="wallpaper-repeat-request" aria-labelledby="wallpaper-repeat-request-title">
+        <div class="panel-wall-heading">
+          <h2 id="wallpaper-repeat-request-title">Уточнить раппорт</h2>
+          <button type="button" id="wallpaper-repeat-request-close" aria-label="Закрыть">×</button>
+        </div>
+        <p id="wallpaper-repeat-request-product"></p>
+        <form id="wallpaper-repeat-request-form">
+          <div class="panel-wall-fields">
+            <label>Имя<input name="name" autocomplete="name" required maxlength="100" autofocus></label>
+            <label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="32"></label>
+          </div>
+          <button type="submit" class="shop-button shop-button-primary">Открыть письмо</button>
+          <p>Проверьте и отправьте заявку в почтовом приложении.</p>
+        </form>
+      </dialog>
       <dialog class="panel-wall-calculator" id="wallpaper-wall" aria-labelledby="wallpaper-wall-title">
         <div class="panel-wall-heading"><h2 id="wallpaper-wall-title">Рассчитать по размерам стены</h2><button type="button" id="wallpaper-wall-close" aria-label="Закрыть">×</button></div>
         <form id="wallpaper-wall-form">

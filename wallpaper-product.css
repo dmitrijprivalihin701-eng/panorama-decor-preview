@@ -55,6 +55,9 @@
 .wallpaper-repeat-value span {width:26px;height:26px;border:1px dashed var(--panel-wine);border-radius:2px;flex:none}
 .wallpaper-repeat-value strong {color:var(--panel-wine)}
 .wallpaper-repeat-value .shop-button {min-height:28px;padding:3px 8px;font-size:12px}
+.wallpaper-repeat-request {width:min(390px,calc(100% - 24px))}
+.wallpaper-repeat-request .panel-wall-fields {grid-template-columns:1fr;margin-block:14px}
+.wallpaper-repeat-request .panel-wall-heading button {min-width:36px;min-height:36px}
 .wallpaper-quantity {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:10px}
 .wallpaper-quantity > div > label {display:block;margin-bottom:4px;font-weight:700}
 .wallpaper-quantity .panel-quantity-stepper input {width:54px}

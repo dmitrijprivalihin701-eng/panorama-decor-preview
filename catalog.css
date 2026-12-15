@@ -431,6 +431,11 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
   #cards .card-copy h3 a {font:inherit}
   #cards .catalog-card-meta,#cards .catalog-card-code,
   #cards .card:has(h3 a) .catalog-card-actions > a {display:none}
+  #cards .catalog-card-pattern {display:block;margin:5px 0;padding-top:5px}
+  #cards .catalog-card-pattern > div:first-child {display:none}
+  #cards .catalog-card-pattern > div + div {border:0;padding:0}
+  #cards .catalog-card-pattern dt {font:600 10px/1.3 var(--site-type);letter-spacing:0;text-transform:none}
+  #cards .catalog-card-pattern dd {margin:2px 0 0;font:500 12px/1.35 var(--site-type)}
   #cards .catalog-mobile-fact {
     display:block;
     margin:4px 0 5px;

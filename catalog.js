@@ -723,20 +723,27 @@ function createCard(item, index) {
     const collection = item.collection || item.kind;
     categoryValue.textContent = item.author ||
         (searchAll && collection ? categoryName + ' · ' + collection : collection || categoryName);
-    const texture = addCardFact(meta, 'Фактура');
-    texture.className = 'catalog-card-texture';
-    const swatch = item.swatches.find(option => option.image) || item.swatches[0];
-    if (swatch?.image) {
-        const sample = document.createElement('img');
-        sample.alt = '';
-        sample.loading = 'lazy';
-        sample.referrerPolicy = 'no-referrer';
-        sample.addEventListener('error', () => sample.remove(), {once: true});
-        sample.src = catalogThumbnail(swatch.image);
-        texture.append(sample);
+    if (item.category === 'wallpaper') {
+        meta.classList.add('catalog-card-pattern');
+        const pattern = addCardFact(meta, 'Категория рисунка');
+        const specifiedPattern = item.specifications?.['Рисунок']?.trim() || item.specs?.['Рисунок']?.trim();
+        pattern.textContent = specifiedPattern || item.discovery.subjects.join(', ') || 'Не указана';
+    } else {
+        const texture = addCardFact(meta, 'Фактура');
+        texture.className = 'catalog-card-texture';
+        const swatch = item.swatches.find(option => option.image) || item.swatches[0];
+        if (swatch?.image) {
+            const sample = document.createElement('img');
+            sample.alt = '';
+            sample.loading = 'lazy';
+            sample.referrerPolicy = 'no-referrer';
+            sample.addEventListener('error', () => sample.remove(), {once: true});
+            sample.src = catalogThumbnail(swatch.image);
+            texture.append(sample);
+        }
+        const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || 'Фактура по запросу';
+        texture.append(textureLabel + (item.swatches.length > 1 ? ' +' + (item.swatches.length - 1) : ''));
     }
-    const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || 'Фактура по запросу';
-    texture.append(textureLabel + (item.swatches.length > 1 ? ' +' + (item.swatches.length - 1) : ''));
     const copy = document.createElement('div');
     copy.className = 'card-copy';
     const heading = document.createElement('h3');

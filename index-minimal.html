@@ -428,6 +428,8 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <script src="brand-carousel.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
+<link rel="stylesheet" href="showroom.css?v=spread">
+<script src="showroom.js?v=spread" defer></script>
 </head>
 <body>
 <div>
@@ -639,15 +641,24 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <!-- 3. Калькулятор -->
 <!-- 4. Шоурум -->
 <section id="about" class="wrap m-sec" aria-labelledby="showroom-title">
-<div class="m-show">
-<img class="m-show-media" src="img/int_pink_living.jpg" alt="Интерьер с розовой люстрой" loading="lazy" decoding="async">
-<div class="m-show-copy">
-<div class="m-cap">Шоурум</div>
-<h2 class="m-h" id="showroom-title">Потрогайте фактуры вживую</h2>
-<p class="m-p">Огромный выбор обоев, фресок, панно и бамбуковых панелей. Дизайнер выслушает пожелания и подберёт несколько вариантов: акцентную стену, компаньоны или обои во все комнаты.</p>
-<a class="m-link" href="#directions">Как до нас добраться</a>
-<a href="#form" class="m-btn">Записаться на подбор</a>
-</div>
+<div class="showroom-feature">
+  <div class="showroom-video" data-showroom-player>
+    <video src="video/showroom-tour.mp4" poster="img/showroom/video-poster.jpg" width="720" height="1280" preload="none" playsinline controls aria-label="Видеообзор шоурума Panorama Decor"></video>
+    <img class="showroom-cover" src="img/showroom/showroom-32.jpg" width="720" height="1280" alt="" loading="lazy" decoding="async" hidden>
+    <button class="showroom-play" type="button" hidden><span aria-hidden="true">▶</span> Смотреть видео <small>1:01</small></button>
+  </div>
+  <div class="showroom-copy">
+    <h2 class="showroom-title" id="showroom-title">Загляните в шоурум</h2>
+    <p class="m-p">Посмотрите, как выглядят стенды с обоями, фресками и панелями.</p>
+    <div class="showroom-actions">
+      <a class="showroom-button" href="showroom.html">Смотреть фото шоурума</a>
+      <a class="showroom-button showroom-button-outline" href="#directions">Посмотреть на карте</a>
+    </div>
+    <div class="showroom-samples">
+      <img src="img/showroom/showroom-24.jpg" width="720" height="1280" alt="Фреска с птицами" loading="lazy" decoding="async">
+      <img src="img/showroom/showroom-35.jpg" width="720" height="1280" alt="Стенд стеновых панелей" loading="lazy" decoding="async">
+    </div>
+  </div>
 </div>
 </section>
 

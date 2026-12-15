@@ -48,6 +48,7 @@ function renderWallpaperProduct(item, related) {
         size.repeat === 0 ? 'Без подгонки' : panelNumber.format(size.repeat / 10) + ' см';
     node('wallpaper-rapport-note').textContent = size.repeat === null ? 'Уточните шаг повторения у специалиста.' :
         size.repeat === 0 ? 'Для этого рисунка подгонка не требуется.' : 'Шаг для этого артикула — ' + panelNumber.format(size.repeat / 10) + ' см.';
+    if (size.repeat === null) setupWallpaperRepeatRequest(item);
 
     const photos = [...new Set([...(item.photos || []), item.img].filter(Boolean))];
     const image = node('panel-img');
@@ -97,6 +98,39 @@ function renderWallpaperProduct(item, related) {
     setupWallpaperOrder(item, price, amount, Boolean(unitPrice?.from), size);
     renderShopRelated(node('panel-related'), related, wallpaperLink, collection.href);
     product.hidden = false;
+}
+
+function setupWallpaperRepeatRequest(item) {
+    const dialog = document.getElementById('wallpaper-repeat-request');
+    const form = document.getElementById('wallpaper-repeat-request-form');
+    const {name, phone} = form.elements;
+    const product = item.title + ' · Артикул ' + item.sku;
+
+    document.getElementById('wallpaper-repeat-request-product').textContent = product;
+    document.getElementById('wallpaper-ask-repeat').addEventListener('click', () => dialog.showModal());
+    document.getElementById('wallpaper-repeat-request-close').addEventListener('click', () => dialog.close());
+    for (const field of [name, phone]) {
+        field.addEventListener('input', () => field.setCustomValidity(''));
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const digits = phone.value.replace(/\D/g, '');
+        name.setCustomValidity(name.value.trim() ? '' : 'Введите ваше имя.');
+        phone.setCustomValidity(digits.length >= 10 && digits.length <= 15 ? '' : 'Введите номер телефона с кодом города или страны.');
+        if (!form.reportValidity()) return;
+
+        const subject = 'Panorama Decor — уточнить раппорт';
+        const body = [
+            'Подскажите, пожалуйста, шаг повторения рисунка для этих обоев.',
+            product,
+            new URL(wallpaperLink(item), location.href).href,
+            'Имя: ' + name.value.trim(),
+            'Телефон: ' + phone.value.trim()
+        ].join('\r\n');
+        location.href = 'mailto:lili.mulahanova@yandex.ru?subject=' + encodeURIComponent(subject) +
+            '&body=' + encodeURIComponent(body);
+    });
 }
 
 function renderWallpaperSpecs(list, specs) {
