@@ -37,12 +37,13 @@
   padding:13px 18px;
   border:1px solid #e8d8c8;
   color:#fff9ef;
-  background:#30231dec;
+  background:#681c30db;
   white-space:nowrap;
   font:700 14px/1.35 Manrope,sans-serif;
   cursor:pointer;
 }
 .showroom-play small {color:#ebd5c4}
+.showroom-play:hover {background:#681c30f2}
 .showroom-copy {
   align-self:center;
   display:grid;
