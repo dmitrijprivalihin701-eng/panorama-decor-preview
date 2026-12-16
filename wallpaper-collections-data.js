@@ -158,5 +158,8 @@ const wallpaperCollections = [
     {"brand": "Milassa", "title": "Classic Estate", "count": 76, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-classic_estate/"},
     {"brand": "Milassa", "title": "Mirabelle", "count": 71, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-mirabelle/"},
     {"brand": "Sirpi", "title": "Missoni Home 4", "count": 56, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-missoni_home_4/"},
-    {"brand": "Sirpi", "title": "Academy a tribute to Gustav Klimt", "count": 43, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-academy_a_tribute_to_gustav_klimt/"}
+    {"brand": "Sirpi", "title": "Academy a tribute to Gustav Klimt", "count": 43, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-academy_a_tribute_to_gustav_klimt/"},
+    {"brand": "Fipar", "title": "Platino", "count": 38, "url": "https://oboi-ma.ru/oboi/f/brand-fipar/collection_id-platino/"},
+    {"brand": "Rasch", "title": "My Cottage", "count": 27, "url": "https://oboi-ma.ru/oboi/f/brand-rasch/collection_id-my_cottage/"},
+    {"brand": "HYGGE", "title": "Made in Russia", "count": 16, "url": "https://oboi-ma.ru/oboi/f/brand-hygge/collection_id-made_in_russia/"},
 ];
