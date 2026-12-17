@@ -13,9 +13,24 @@ function configureWallpaperCollections(showCollections) {
     const count = document.getElementById('wallpaper-collection-count');
     const groups = new Map();
     const imported = new Map();
-    const covers = new Map();
+    const covers = new Map([
+        ['Bernardo Bartalucci', 'img/collection-covers/bernardo-bartalucci.webp'],
+        ['Alessandro Allori', 'img/collection-covers/alessandro-allori.webp'],
+        ['Andrea Rossi', 'img/collection-covers/andrea-rossi.webp'],
+        ['Bruno Zoff', 'img/collection-covers/bruno-zoff.webp'],
+        ['A.S. Creation', 'img/collection-covers/as-creation.webp'],
+        ['Erismann', 'img/collection-covers/erismann.webp'],
+        ['Grandeco', 'img/collection-covers/grandeco.webp'],
+        ['Marburg', 'img/collection-covers/marburg.webp'],
+        ['Rasch', 'img/collection-covers/rasch.webp']
+    ]);
+    const exampleCovers = [
+        'img/collection-covers/home-wallpaper-botanical.webp',
+        'img/collection-covers/hero-morocco.webp',
+        'img/collection-covers/hero-botanical.webp'
+    ];
     for (const {url, id, brand, count, cover} of catalogData.collections) {
-        imported.set(url, {id, count});
+        imported.set(url, {id, count, cover});
         if (cover && !covers.has(brand)) covers.set(brand, cover);
     }
     for (const collection of wallpaperCollections) {
@@ -37,6 +52,19 @@ function configureWallpaperCollections(showCollections) {
         return '?' + filters;
     }
 
+    function coverImage(source, key) {
+        const index = [...key].reduce((sum, character) => sum + character.codePointAt(0), 0);
+        const fallback = exampleCovers[index % exampleCovers.length];
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { image.src = fallback; }, {once: true});
+        image.src = source || fallback;
+        return image;
+    }
+
     function createBrandCard(brand, matches) {
         const index = brands.indexOf(brand);
         const card = document.createElement('article');
@@ -46,16 +74,7 @@ function configureWallpaperCollections(showCollections) {
         trigger.className = 'catalog-brand-card wallpaper-brand-trigger';
         const media = document.createElement('span');
         media.className = 'catalog-brand-image';
-        const cover = covers.get(brand);
-        if (cover) {
-            const image = document.createElement('img');
-            image.alt = '';
-            image.loading = 'lazy';
-            image.referrerPolicy = 'no-referrer';
-            image.addEventListener('error', () => image.remove(), {once: true});
-            image.src = cover;
-            media.append(image);
-        }
+        media.append(coverImage(covers.get(brand), brand));
         const copy = document.createElement('span');
         copy.className = 'catalog-brand-copy';
         const title = document.createElement('span');
@@ -75,15 +94,17 @@ function configureWallpaperCollections(showCollections) {
         for (const item of matches) {
             const row = document.createElement('li');
             const link = document.createElement('a');
-            link.textContent = item.title;
             const loaded = imported.get(item.url);
+            const name = document.createElement('span');
+            name.textContent = item.title;
+            link.append(coverImage(loaded?.cover, item.title), name);
             if (loaded) {
                 link.href = productsUrl(brand, loaded.id);
                 link.setAttribute('aria-label', 'Смотреть все обои коллекции ' + item.title);
                 const action = document.createElement('span');
                 action.className = 'wallpaper-collection-link-action';
                 action.textContent = 'Смотреть все →';
-                link.append(action);
+                name.append(action);
             } else {
                 link.href = item.url;
                 link.target = '_blank';

@@ -22,7 +22,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'parser-textures-20261217', collections: 'parser-textures-20261217', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
+        const version = {wallpaper: 'loymina-milassa-textures', collections: 'loymina-milassa-textures', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
@@ -42,11 +42,11 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=parser-textures-20261217'),
-                    loadScript('wallpaper-collections.js?v=supplier-images-20261213-v2'));
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=loymina-milassa-textures'),
+                    loadScript('wallpaper-collections.js?v=collection-photos'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
-                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=supplier-images-20261213-v2'));
+                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=collection-photos'));
             }
         }
         for (const key of ['fresco', 'panno']) {
