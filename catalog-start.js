@@ -13,7 +13,7 @@
     }
 
     const wait = document.getElementById('catalog-loading');
-    const lineTitles = {standart: 'Standart · ДЗСП', '260518': 'Китайская коллекция', bmb: 'BMB Home'};
+    const lineTitles = {standart: 'Standart · ДЗСП', '260518': 'Китайская коллекция', bmb: 'BMB Home', 'slat-panels': 'Реечные панели', 'new-wall': 'New Wall'};
     document.getElementById('category-title').textContent = searching ? 'Поиск по каталогу'
         : (category === 'bamboo' && lineTitles[params.get('line')]) || params.get('brand') || titles[category];
     if (browsing) document.querySelector('#categories [data-category="' + category + '"]').setAttribute('aria-current', 'page');
@@ -22,7 +22,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {wallpaper: 'loymina-milassa-hosted-textures', collections: 'loymina-milassa-hosted-textures', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
+        const version = {wallpaper: 'loymina-milassa-hosted-textures', collections: 'collection-texture-covers', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
@@ -43,10 +43,10 @@
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
                 resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=loymina-milassa-hosted-textures'),
-                    loadScript('wallpaper-collections.js?v=collection-photos'));
+                    loadScript('wallpaper-collections.js?v=collection-texture-covers'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
-                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=collection-photos'));
+                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=collection-texture-covers'));
             }
         }
         for (const key of ['fresco', 'panno']) {
@@ -59,11 +59,12 @@
             if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js'));
             if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js'));
             if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-order-dialog'));
-            resources.push(loadScript('panels-260518-data.js?v=panel-cover'));
+            resources.push(loadScript('panels-260518-data.js?v=panel-cover'),
+                loadScript('slat-panels-data.js?v=1'), loadScript('new-wall-panels-data.js?v=1'));
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=wallpaper-pattern');
+        await loadScript('catalog.js?v=bamboo-supplier-collections');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

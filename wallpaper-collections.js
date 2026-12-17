@@ -29,9 +29,16 @@ function configureWallpaperCollections(showCollections) {
         'img/collection-covers/hero-morocco.webp',
         'img/collection-covers/hero-botanical.webp'
     ];
-    for (const {url, id, brand, count, cover} of catalogData.collections) {
-        imported.set(url, {id, count, cover});
+    const brandTextures = new Map();
+    const sampleTextures = [
+        'img/catalog-thumbnails/wallpaper/bigi-plus/textures/2092-11.webp',
+        'img/catalog-thumbnails/wallpaper/coco/textures/5084-1.webp',
+        'img/catalog-thumbnails/wallpaper/brigida/textures/84264-1.webp'
+    ];
+    for (const {url, id, brand, count, cover, texture} of catalogData.collections) {
+        imported.set(url, {id, count, texture});
         if (cover && !covers.has(brand)) covers.set(brand, cover);
+        if (texture && !brandTextures.has(brand)) brandTextures.set(brand, texture);
     }
     for (const collection of wallpaperCollections) {
         if (!groups.has(collection.brand)) groups.set(collection.brand, []);
@@ -52,9 +59,9 @@ function configureWallpaperCollections(showCollections) {
         return '?' + filters;
     }
 
-    function coverImage(source, key) {
+    function coverImage(source, key, fallbacks = exampleCovers) {
         const index = [...key].reduce((sum, character) => sum + character.codePointAt(0), 0);
-        const fallback = exampleCovers[index % exampleCovers.length];
+        const fallback = fallbacks[index % fallbacks.length];
         const image = document.createElement('img');
         image.alt = '';
         image.loading = 'lazy';
@@ -97,7 +104,7 @@ function configureWallpaperCollections(showCollections) {
             const loaded = imported.get(item.url);
             const name = document.createElement('span');
             name.textContent = item.title;
-            link.append(coverImage(loaded?.cover, item.title), name);
+            link.append(coverImage(loaded?.texture || brandTextures.get(brand), item.title, sampleTextures), name);
             if (loaded) {
                 link.href = productsUrl(brand, loaded.id);
                 link.setAttribute('aria-label', 'Смотреть все обои коллекции ' + item.title);

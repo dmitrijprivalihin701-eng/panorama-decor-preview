@@ -1,7 +1,7 @@
 const panelParams = new URLSearchParams(location.search);
 const panelId = panelParams.get('id');
 const isWallpaperProduct = document.body.dataset.category === 'wallpaper';
-const panelProducts = isWallpaperProduct ? wallpaperProducts : bmbProducts.concat(standartProducts, panels260518Products);
+const panelProducts = isWallpaperProduct ? wallpaperProducts : bmbProducts.concat(standartProducts, panels260518Products, slatPanelProducts, newWallPanelProducts);
 const record = panelProducts.find(item => item.id === panelId);
 
 if (record) renderPanel(record);
@@ -10,6 +10,8 @@ else document.getElementById('panel-missing').hidden = false;
 function renderPanel(item) {
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
     const isSupplierPanel = !isWallpaperProduct && item.collection === panels260518Collection.title;
+    const supplierCollection = isWallpaperProduct ? null : [slatPanelsCollection, newWallPanelsCollection]
+        .find(collection => collection.title === item.collection);
     const profileOffer = bmbProfileOffer(item);
     document.title = item.title + ' — Panorama Decor';
     setShopProductConsultation(item.title);
@@ -45,10 +47,15 @@ function renderPanel(item) {
         categoryLink.href = 'catalog.html?' + new URLSearchParams({category: 'bamboo', line: panels260518Collection.line});
         categoryLink.textContent = 'Бамбуковые панели / ' + panels260518Collection.title;
     }
+    if (supplierCollection) {
+        const categoryLink = document.getElementById('panel-category');
+        categoryLink.href = 'catalog.html?' + new URLSearchParams({category: 'bamboo', line: supplierCollection.line});
+        categoryLink.textContent = 'Бамбуковые панели / ' + supplierCollection.title;
+    }
     const specs = document.getElementById('panel-specs');
     for (const [label, value] of [
         ['Артикул', item.sku], ['Тип', item.kind], ['Бренд', isWallpaperProduct && item.brand],
-        ['Коллекция', item.collection], [isWallpaperProduct ? 'Размер рулона' : 'Размер', !isStandartPanel && item.size],
+        ['Коллекция', item.collection], ['Материал', supplierCollection && item.material], [isWallpaperProduct ? 'Размер рулона' : 'Размер', !isStandartPanel && item.size],
         ...(item.specs ? Object.entries(item.specs) : [['Фактура', item.texture]])
     ]) {
         if (!value || (isStandartPanel && label === 'Толщина')) continue;
@@ -60,14 +67,14 @@ function renderPanel(item) {
         row.append(term, detail);
         specs.append(row);
     }
-    if (item.specsSource) {
+    if (item.specsSource || item.providerUrl) {
         const row = document.createElement('div');
         const term = document.createElement('dt');
         const description = document.createElement('dd');
         const source = document.createElement('a');
         term.textContent = 'Источник характеристик';
-        source.textContent = 'Bamburum · артикул ' + item.specs['Артикул поставщика'];
-        source.href = item.specsSource;
+        source.textContent = item.providerUrl ? item.brand : 'Bamburum · артикул ' + item.specs['Артикул поставщика'];
+        source.href = item.providerUrl || item.specsSource;
         source.target = '_blank';
         source.rel = 'noopener';
         description.append(source);
@@ -90,7 +97,7 @@ function renderPanel(item) {
     }
     if (isWallpaperProduct) renderShopDescription(document.getElementById('panel-description'), item.description);
     const supplierGallery = isSupplierPanel ? setupSupplierInstallation() : null;
-    if (!isWallpaperProduct && !isStandartPanel && !isSupplierPanel && item.kind !== 'Профиль') renderPanelInstallation();
+    if (!isWallpaperProduct && !isStandartPanel && !isSupplierPanel && !supplierCollection && item.kind !== 'Профиль') renderPanelInstallation();
     const selectedStandart = isStandartPanel ? setupStandartPanel(item) : null;
     const related = panelProducts.filter(row => row !== item && row.img && row.brand === item.brand &&
         (isWallpaperProduct ? row.collectionId === item.collectionId
@@ -101,7 +108,7 @@ function renderPanel(item) {
     const image = document.getElementById('panel-img');
     const gallery = document.getElementById('panel-gallery');
     setupShopGallery(image, gallery,
-        document.getElementById('panel-image-missing'), item.title, item.photos, item.img);
+        document.getElementById('panel-image-missing'), item.title, item.photos || [item.img].filter(Boolean), item.img);
     const addToCart = document.getElementById('panel-add');
     const request = document.getElementById('panel-request');
     addToCart.hidden = Boolean(item.availability);

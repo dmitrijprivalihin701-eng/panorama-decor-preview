@@ -36,6 +36,11 @@ function catalogRecord(record, withPreview = false) {
 }
 
 const collections = new Map();
+function collectionTexture(item) {
+    return [item.thumbnail, item.img].find(image =>
+        image && !/interior|preview_slide|collection-covers|placeholder/i.test(image));
+}
+
 for (const item of wallpaper) {
     const summary = collections.get(item.collectionUrl) || {
         url: item.collectionUrl, id: item.collectionId, brand: item.brand, count: 0
@@ -43,6 +48,7 @@ for (const item of wallpaper) {
     summary.count++;
     summary.cover ||= item.photos?.find(url => url.includes('/interiors/') || url.includes('/preview_slide_'))
         || item.thumbnail || item.img;
+    summary.texture ||= collectionTexture(item);
     collections.set(item.collectionUrl, summary);
 }
 for (const item of art) {
@@ -52,6 +58,7 @@ for (const item of art) {
     };
     summary.count++;
     summary.cover ||= item.photos?.find(url => url.includes('/interiors/')) || item.thumbnail || item.img;
+    summary.texture ||= collectionTexture(item);
     collections.set(item.collectionUrl, summary);
 }
 writeData('collections', [...collections.values()]);
