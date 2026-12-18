@@ -219,4 +219,10 @@ const wallpaperCollections = [
     {"brand": "Milassa", "title": "Полинезия", "count": 41, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-polynesia/"},
     {"brand": "Milassa", "title": "Ритмика", "count": 82, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-geometrica/"},
     {"brand": "Milassa", "title": "Сады Прованса", "count": 90, "url": "https://oboi-ma.ru/oboi/f/brand-milassa/collection_id-sady_provansa/"},
+    {"brand": "Emiliana Parati", "title": "Voyage 2", "count": 64, "url": "https://oboi-ma.ru/oboi/f/brand-emiliana_parati/collection_id-voyage_2/"},
+    {"brand": "Sirpi", "title": "Alta Gamma Shade", "count": 49, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-alta_gamma_shade/"},
+    {"brand": "Sirpi", "title": "Missoni Home 2", "count": 51, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-missoni_home_2/"},
+    {"brand": "Sirpi", "title": "Missoni Home 3", "count": 8, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-missoni_home_3/"},
+    {"brand": "Sirpi", "title": "Missoni Home 5", "count": 47, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-missoni_home_5/"},
+    {"brand": "Sirpi", "title": "Missoni Home 6", "count": 54, "url": "https://oboi-ma.ru/oboi/f/brand-sirpi/collection_id-missoni_home_6/"},
 ];

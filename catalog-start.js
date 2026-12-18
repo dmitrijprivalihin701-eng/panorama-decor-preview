@@ -42,7 +42,7 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=parser-textures-20261218'),
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=parser-textures-20261218-index'),
                     loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
             } else {
                 resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
