@@ -1,0 +1,45 @@
+name: Replace showroom video soundtrack
+on:
+  push:
+    branches:
+      - panorama-showroom-audio-20261219
+permissions:
+  contents: write
+jobs:
+  replace-soundtrack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/showroom-tour.mp4
+            /.github/showroom-score.py
+      - name: Replace audio without re-encoding the picture
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          cp .github/showroom-score.py "$RUNNER_TEMP/showroom-score.py"
+          git switch --detach HEAD^
+          original=video/showroom-tour.mp4
+          updated="$RUNNER_TEMP/showroom.mp4"
+          test "$(git hash-object "$original")" = e9eee607cb1308364340c9eeda4bbf8bc25ee968
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$original")
+          python3 "$RUNNER_TEMP/showroom-score.py" "$duration" "$RUNNER_TEMP/audio.wav"
+          ffmpeg -hide_banner -loglevel error -i "$original" -i "$RUNNER_TEMP/audio.wav" \
+            -map 0:v:0 -map 1:a:0 -af volume=6dB -map_metadata -1 -c:v copy -c:a aac -b:a 128k \
+            -movflags +faststart -shortest "$updated"
+          video_hash() {
+            ffmpeg -v error -i "$1" -map 0:v:0 -c copy -f streamhash -hash sha256 -
+          }
+          test "$(video_hash "$original")" = "$(video_hash "$updated")"
+          test "$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$updated")" = aac
+          cp "$updated" "$original"
+          git add -- "$original"
+          git -c user.name='Panorama Decor' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Replace showroom ambient audio with an original instrumental soundtrack'
+          git push origin HEAD:refs/heads/panorama-showroom-audio-result-20261219
