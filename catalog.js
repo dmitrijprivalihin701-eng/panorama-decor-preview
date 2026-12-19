@@ -1,7 +1,6 @@
 const categories = {
     wallpaper: {title: 'Обои'},
     fresco: {title: 'Фрески'},
-    panno: {title: 'Панно'},
     bamboo: {title: 'Бамбуковые панели'}
 };
 
@@ -25,7 +24,7 @@ const supplierPanelCollection = isPanelCatalog ? supplierPanelCollections.find((
 const panelBrandIndex = isPanelCatalog && params.get('view') === 'brands';
 const panelTextureIndex = isPanelCatalog && params.get('view') === 'textures';
 const panelGroupView = panelBrandIndex || panelTextureIndex;
-const isWallArt = categoryKey === 'fresco' || categoryKey === 'panno';
+const isWallArt = categoryKey === 'fresco';
 const showWallpaperCollections = !searchAll && categoryKey === 'wallpaper' &&
     params.get('view') === 'collections';
 const filterWallpaper = !searchAll && categoryKey === 'wallpaper' && !showWallpaperCollections;
@@ -51,13 +50,13 @@ const panelTextureCovers = {
     'Рельефная': 'img/panels-260518/45-panel.webp',
     'Тканевая': 'img/collection-covers/panel-textile.webp'
 };
-const wallpaperCollection = wallpaperCollectionId ? [...wallpaperProducts, ...artProducts('wallpaper')].find(item =>
+const wallpaperCollection = wallpaperCollectionId ? wallpaperProducts.find(item =>
     item.collectionId === wallpaperCollectionId && (!wallpaperBrand || item.brand === wallpaperBrand)
 ) : null;
 
 function recordsFor(key) {
-    if (key === 'fresco' || key === 'panno') {
-        return artProducts(key).map(item => ({
+    if (key === 'fresco') {
+        return [...artProducts('fresco'), ...artProducts('panno')].map(item => ({
             ...frescoInfo(item), category: key, href: frescoLink(item)
         }));
     }
@@ -95,12 +94,9 @@ function recordsFor(key) {
         return Array.from({length: Math.max(...collections.map(items => items.length))}, (_, index) =>
             collections.map(items => items[index]).filter(Boolean)).flat();
     }
-    return [
-        ...wallpaperProducts.map(item => ({
-            ...item, category: key, href: 'wallpaper.html?' + new URLSearchParams({id: item.id})
-        })),
-        ...artProducts(key).map(item => ({...frescoInfo(item), category: key, href: frescoLink(item)}))
-    ];
+    return wallpaperProducts.map(item => ({
+        ...item, category: key, href: 'wallpaper.html?' + new URLSearchParams({id: item.id})
+    }));
 }
 
 const categoryRecords = searchAll
@@ -122,7 +118,7 @@ const artBrand = artBrands.has(params.get('brand')) ? params.get('brand') : '';
 const showBrandIndex = isWallArt && !artBrand && params.get('view') !== 'all';
 const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
     .map(item => {
-        const [colors = [], themes = []] = item.category === 'panno'
+        const [colors = [], themes = []] = item.category === 'fresco'
             ? pannoFacets[item.brand]?.[item.sku] || []
             : [];
         const swatches = item.category === 'bamboo' && (item.sku || item.providerUrl) && item.texture
@@ -234,16 +230,6 @@ function createFeature() {
             href: '?category=fresco&q=' + encodeURIComponent('Сады'),
             action: 'Смотреть коллекцию'
         };
-    } else if (categoryKey === 'panno') {
-        feature = {
-            label: 'Индивидуальный заказ',
-            title: 'Панно по вашему изображению',
-            description: 'Пришлите фото, рисунок или эскиз. Отрисуем сюжет, адаптируем его к пропорциям стены и изготовим панно по вашим размерам.',
-            image: 'img/custom-art-panno.webp',
-            alt: 'Панно с журавлями в интерьере',
-            href: 'index-minimal.html#custom-art',
-            action: 'Обсудить свой сюжет'
-        };
     }
     if (!feature) return null;
 
@@ -319,10 +305,9 @@ function renderPagination(totalPages, currentPage) {
     }
 }
 
-const artBrandTitle = wallArtBrandTitle(artBrand, categoryKey);
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
     isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
-    supplierPanelCollection?.details.title || artBrandTitle || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || category.title;
+    supplierPanelCollection?.details.title || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
 document.getElementById('breadcrumb-category').textContent = artBrand || isStandart || isPanels260518 || supplierPanelCollection
@@ -388,37 +373,31 @@ function createCoverCard(titleText, source, href, actionText, fallback) {
 
 const brandIndex = document.getElementById('fresco-brands');
 if (showBrandIndex) {
-    const covers = categoryKey === 'panno' ? {
+    const covers = {
         'Room Reform': 'img/panno-cover-room-reform.webp?v=olive-landscape',
-        Affresco: 'img/panno-cover-affresco.webp',
         FACTURA: 'img/panno-cover-factura.webp',
-        Creativille: 'img/panno-cover-creativille.webp'
-    } : {
+        Creativille: 'img/panno-cover-creativille.webp',
         Affresco: 'img/fresco-cover-affresco.webp',
         Alltowall: 'img/fresco-cover-alltowall.webp',
         'Ортограф': 'img/fresco-cover-ortograf.webp',
         RFresco: 'img/fresco-cover-rfresco.webp'
     };
-    brandIndex.setAttribute('aria-label', categoryKey === 'panno' ? 'Бренды панно' : 'Бренды фресок');
+    brandIndex.setAttribute('aria-label', 'Бренды фресок');
     const grid = document.getElementById('fresco-brand-cards');
     grid.classList.add('art-cover-grid');
-    if (categoryKey === 'panno') grid.classList.add('panno-brand-grid');
     for (const [brand, items] of artBrands) {
         const fallback = items.find(item => item.img)?.img;
-        grid.append(createCoverCard(wallArtBrandTitle(brand, categoryKey), covers[brand] || fallback,
+        grid.append(createCoverCard(brand, covers[brand] || fallback,
             '?' + new URLSearchParams({category: categoryKey, brand}),
             items.length.toLocaleString('ru-RU') + ' в каталоге →', fallback));
     }
-    const all = createCoverCard(categoryKey === 'panno' ? 'Смотреть все панно' : 'Смотреть все фрески',
-        categoryKey === 'panno' ? 'img/custom-art-panno.webp' : 'img/fresco-cover-all.webp',
+    const all = createCoverCard('Смотреть все фрески', 'img/fresco-cover-all.webp',
         '?' + new URLSearchParams({category: categoryKey, view: 'all'}), 'Открыть каталог →', 'img/custom-art-panno.webp');
     all.classList.add('catalog-all-cover');
-    if (categoryKey === 'panno') brandIndex.append(all);
-    else grid.append(all);
+    grid.append(all);
 }
 function itemGroup(item) {
     if (item.category === 'fresco') return item.kind === 'Фактура фрески' ? 'Образцы фактур' : 'Сюжеты фресок';
-    if (item.category === 'panno') return item.kind;
     if (item.category === 'bamboo') return item.kind === 'Профиль' ? 'Профили' : 'Панели';
     return '';
 }
@@ -511,12 +490,11 @@ const collectionNames = item => item.collections || [item.collection].filter(Boo
 if (inlineSearch || isPanelCatalog) {
     updateFilterSummaries.push(createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)));
 }
-if (inlineSearch || isPanelCatalog || (categoryKey === 'fresco' && artBrand && records.some(item => item.collections?.length))) {
+if (inlineSearch || isPanelCatalog || isWallArt) {
     updateFilterSummaries.push(createFilter('collection', 'Коллекция', 'Все коллекции', records.flatMap(collectionNames).sort(collator.compare)));
 }
 const authorName = item => item.author || 'Автор не указан';
-if (categoryKey === 'panno') {
-    filterFields.classList.add('panno-filter-fields');
+if (isWallArt) {
     updateFilterSummaries.push(
         createFilter('author', 'Автор работы', 'Все авторы', records.map(authorName).sort(collator.compare)),
         createFilter('theme', 'Тематика', 'Все темы', records.flatMap(item => item.themes).sort(collator.compare))
@@ -532,7 +510,7 @@ if (categoryKey !== 'bamboo' || searchAll) {
         createFilter('priceBand', 'Стоимость', 'Любая стоимость', ['До 3 000 ₽','3 000–5 999 ₽','6 000–9 999 ₽','От 10 000 ₽','По запросу'])
     );
 }
-if (isWallArt && !(categoryKey === 'panno' && artBrand)) {
+if (isWallArt) {
     updateFilterSummaries.push(createFilter('group', 'Группа', 'Все группы', records.map(itemGroup)));
 }
 updateFilterSummaries.push(createFilter('material', 'Материал', 'Все материалы', records.map(item => item.material)));
@@ -566,7 +544,7 @@ filterForm.addEventListener('keydown', event => {
     }
 });
 
-if (['fresco','panno','wallpaper'].includes(categoryKey)) {
+if (['fresco', 'wallpaper'].includes(categoryKey)) {
     topics.hidden = false;
     for (const [label, value] of [['Все', ''], ...Object.keys(catalogSubjects).map(label => [label, label])]) {
         const button = document.createElement('button');

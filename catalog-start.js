@@ -1,7 +1,12 @@
 (async () => {
-    const params = new URLSearchParams(location.search);
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    if (params.get('category') === 'panno') {
+        params.set('category', 'fresco');
+        history.replaceState(history.state, '', url);
+    }
     const category = params.get('category');
-    const titles = {wallpaper: 'Обои', fresco: 'Фрески', panno: 'Панно', bamboo: 'Бамбуковые панели'};
+    const titles = {wallpaper: 'Обои', fresco: 'Фрески', bamboo: 'Бамбуковые панели'};
     const browsing = Object.hasOwn(titles, category);
     const searching = !browsing && (Boolean(params.get('q')?.trim()) || params.get('view') === 'search');
     const hub = document.getElementById('catalog-hub');
@@ -22,7 +27,7 @@
 
     const data = Object.create(null);
     async function loadData(key) {
-        const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'catalog-photos-20261219-e', collections: 'catalog-photos-20261219-e', 'art-wallpaper': 'supplier-images-20261213-v2', fresco: 'supplier-catalog-20261214'}[key]
+        const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'catalog-photos-20261219-e', collections: 'fresco-catalog-20261219', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
@@ -42,17 +47,16 @@
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
-                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=parser-textures-20261218-index'),
+                resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=fresco-catalog-20261219'),
                     loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
             } else {
-                resources.push(loadData('wallpaper'), loadData('art-wallpaper'));
+                resources.push(loadData('wallpaper'));
                 if (!searching) resources.push(loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
             }
         }
-        for (const key of ['fresco', 'panno']) {
-            if (searching || category === key) resources.push(loadData('art-' + key));
+        if (searching || category === 'fresco') {
+            resources.push(loadData('art-fresco'), loadData('art-panno'), loadScript('panno-facets.js'));
         }
-        if (searching || category === 'panno') resources.push(loadScript('panno-facets.js'));
         if (searching || category === 'bamboo') {
             const line = params.get('line');
             const allPanels = searching || !['rr', 'bmb', 'standart', '260518'].includes(line);
@@ -64,7 +68,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=bamboo-supplier-collections');
+        await loadScript('catalog.js?v=fresco-catalog-20261219');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

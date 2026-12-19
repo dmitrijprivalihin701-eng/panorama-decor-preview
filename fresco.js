@@ -8,6 +8,10 @@ const product = document.getElementById('product');
         const entry = brand && sku ? await loadShopProduct('art', brand + ':' + sku) : null;
         if (entry) {
             const {item, related} = entry;
+            if (item.brand === 'Affresco' && wallArtCategory(item) === 'wallpaper') {
+                location.replace('catalog.html?category=wallpaper&view=collections');
+                return;
+            }
             showProduct(frescoInfo(item), frescoDetails[brand + ':' + sku]?.description ?? item.description, related);
         } else showShopProductUnavailable('product-missing');
     } catch (error) {
@@ -30,7 +34,7 @@ function showProduct(info, description, related) {
     document.getElementById('product-name-crumb').textContent = info.title;
     const category = wallArtCategory(info);
     const categoryLink = document.getElementById('product-category');
-    const categoryParams = new URLSearchParams({category});
+    const categoryParams = new URLSearchParams({category: category === 'wallpaper' ? 'wallpaper' : 'fresco'});
     if (category === 'fresco' || category === 'panno') categoryParams.set('brand', info.brand);
     if (category === 'wallpaper' && info.collectionId) {
         categoryParams.set('brand', info.brand);
@@ -38,11 +42,9 @@ function showProduct(info, description, related) {
         categoryParams.set('view', 'products');
     }
     categoryLink.href = 'catalog.html?' + categoryParams;
-    categoryLink.textContent = {panno: 'Панно', fresco: 'Фрески', wallpaper: 'Обои'}[category];
-    const productKind = ['Панно под заказ', photoPannoTitle].includes(info.kind)
-        ? wallArtBrandTitle(info.brand, category)
-        : categoryLink.textContent;
-    document.getElementById('product-type').textContent = {fresco: 'Фреска', panno: 'Панно', wallpaper: 'Обои'}[category];
+    categoryLink.textContent = category === 'wallpaper' ? 'Обои' : 'Фрески';
+    const productKind = category === 'wallpaper' ? 'Обои' : 'Фреска';
+    document.getElementById('product-type').textContent = productKind;
     document.getElementById('product-kind').textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
     document.getElementById('product-title').textContent = info.title;
     document.getElementById('product-price').textContent = productPriceLabel(info);

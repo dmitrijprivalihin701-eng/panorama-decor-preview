@@ -12,13 +12,8 @@ const creativille3dTextures = {
     '837505': 'img/textures/creativille-837505-3d.jpg'
 };
 
-const madeToMeasurePannoTitle = 'Панно под заказ (по вашим размерам)';
 const photoPannoTitle = 'Фотообои-панно';
 
-function wallArtBrandTitle(brand, category) {
-    if (category === 'panno' && brand === 'Creativille') return photoPannoTitle;
-    return brand === 'FACTURA' ? madeToMeasurePannoTitle : brand;
-}
 
 const frescoProfiles = {
     Affresco: {

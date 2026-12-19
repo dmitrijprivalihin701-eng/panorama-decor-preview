@@ -310,7 +310,7 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
 
 .catalog-category-grid {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:14px;
   margin-bottom:36px;
 }
