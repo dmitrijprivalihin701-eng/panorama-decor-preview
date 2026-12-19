@@ -7,7 +7,7 @@ function productDataBucket(key) {
 }
 
 async function loadShopProduct(type, key) {
-    const version = type === 'wallpaper' ? 'catalog-photos-20261219-c' : 'catalog-photos-20261219-c';
+    const version = type === 'wallpaper' ? 'catalog-photos-20261219-d' : 'catalog-photos-20261219-d';
     const response = await fetch('data/products/' + type + '-' + productDataBucket(key) + '.json?v=' + version);
     if (!response.ok) throw new Error('Product data: ' + response.status);
     const bucket = await response.json();
