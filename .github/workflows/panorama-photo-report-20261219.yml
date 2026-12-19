@@ -1,0 +1,155 @@
+name: Verify Panorama Decor publication and export reports
+on:
+  push:
+    branches:
+      - panorama-photo-report-20261219
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Verify the live catalog and assemble CSV reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 50436250085 -R "$GITHUB_REPOSITORY" -n panorama-retry-verification -D wave-2
+          gh run download 50438796134 -R "$GITHUB_REPOSITORY" -n panorama-verified-source-report -D wave-3
+          gh run download 50440011507 -R "$GITHUB_REPOSITORY" -n panorama-verified-source-report -D wave-4
+          python - <<'PY'
+          from collections import Counter, defaultdict
+          from concurrent.futures import ThreadPoolExecutor
+          import csv
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from urllib.request import urlopen
+          from PIL import Image
+          
+          repo='dmitrijprivalihin701-eng/panorama-decor-preview'
+          head='7e5a15eafea32b56ff24ed6e6ea9191e1e550600'
+          raw=f'https://raw.githubusercontent.com/{repo}'
+          site='https://dmitrijprivalihin701-eng.github.io/panorama-decor-preview'
+          root=Path.cwd()
+          out=root/'reports'
+          out.mkdir(exist_ok=True)
+          
+          def get(url):
+              with urlopen(url,timeout=45) as response:
+                  return response.read()
+          
+          def source(commit,path):
+              return json.loads(get(f'{raw}/{commit}/{path}'))
+          
+          def live(path):
+              remote=get(f'{site}/{path}?verified={head}')
+              expected=get(f'{raw}/{head}/{path}')
+              assert remote==expected,path
+              return json.loads(remote)
+          
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              p=pool.submit(source,'ef55e84b7a9b414e9011c13653e2a1adb5620972','.github/panorama-import.json')
+              q=pool.submit(source,'95c3c788d1a650758644da6bd4466b8f174209d7','.github/panorama-retry/scope-original.json')
+              w=pool.submit(live,'data/catalog-wallpaper.json')
+              a=pool.submit(live,'data/catalog-art-panno.json')
+              initial,scopes,wall,art=p.result(),q.result(),w.result(),a.result()
+          assert len(scopes)==68
+          later=[json.loads((root/f'wave-{n}'/'retry-audit.json').read_text()) for n in (2,3,4)]
+          published=initial+[row for step in later for row in step['applied']]
+          assert len(published)==3201
+          
+          wall_id={r['id']:r for r in wall}
+          art_id={(r['brand'],r['sku']):r for r in art}
+          by_collection=defaultdict(list)
+          wall_groups=defaultdict(list)
+          art_groups=defaultdict(list)
+          for r in wall:
+              wall_groups[r['collectionId']].append(r)
+          for r in art:
+              if r['brand']=='CoDe':
+                  art_groups[r['collection']].append(r)
+          for r in published:
+              assert 'breeze' not in r['collection'].casefold()
+              item=art_id[r['brand'],r['sku']] if r['brand']=='CoDe' else wall_id[r['id']]
+              assert item['img'].endswith('/'+r['asset']),r['sku']
+              by_collection[r['collection']].append(r)
+          bodega=wall_id['alessandro-allori-bodega-R95002-1']
+          assert bodega.get('img')
+          
+          source_samples={}
+          for r in later[-1]['applied']:
+              source_samples.setdefault(r['collection'],r)
+          def verify_sample(r):
+              path=wall_id[r['id']]['img']
+              image=get(f'{site}/{path}?verified={head}')
+              with Image.open(BytesIO(image)) as decoded:
+                  decoded.load()
+                  assert list(decoded.size)==r['dimensions'],r['sku']
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              list(pool.map(verify_sample,source_samples.values()))
+          
+          with (out/'Panorama_status_kollektsiy.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+              writer=csv.writer(stream,delimiter=';')
+              writer.writerow(['Бренд','Коллекция','Карточек на витрине','Карточек с фото','Карточек без фото',
+                               'Фото добавлено при импорте','Артикулы без фото','Адрес исходного каталога','Источники фото'])
+              total=0
+              missing=0
+              for scope in scopes:
+                  title=scope['title']
+                  staged=by_collection[title]
+                  ids={r['collectionId'] for r in staged if r.get('collectionId')}
+                  cid=scope.get('id') or next(iter(ids),None)
+                  rows=art_groups[title] if title in ('Fabula','Flora') else wall_groups[cid]
+                  no_photo=[r['sku'] for r in rows if not r.get('img')]
+                  hosts={urlsplit(r['image_url']).hostname for r in staged}
+                  bonus=int(title=='Bodega')
+                  count=len(staged)+bonus
+                  if bonus:
+                      hosts.add('oboi-ma.ru')
+                  total+=count
+                  missing+=len(no_photo)
+                  assert rows,title
+                  writer.writerow([scope.get('brand') or rows[0]['brand'],title,len(rows),len(rows)-len(no_photo),
+                                   len(no_photo),count,', '.join(no_photo),scope['url'],', '.join(sorted(hosts))])
+          assert total==3202
+          known_marks={('Bodega','RTE2403-7'),('Baccara','RBA3005-11')}
+          issues=[]
+          for r in published:
+              w,h=r['dimensions']
+              why=[]
+              if min(w,h)<900:
+                  why.append('Меньшая сторона ниже 900 px')
+              if (r['collection'],r['sku']) in known_marks:
+                  why.append('На оригинале заметен водяной знак')
+              if why:
+                  issues.append([r['brand'],r['collection'],r['sku'],w,h,' / '.join(why),'Опубликовано',r['image_url']])
+          issues.append(['Alessandro Allori','Bodega','R95002-1',1300,1301,'На оригинале заметен водяной знак',
+                         'Опубликовано',f"{site}/{bodega['img']}"])
+          issues.sort(key=lambda r:(r[0].casefold(),r[1].casefold(),r[2].casefold()))
+          with (out/'Panorama_foto_k_zamene.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+              writer=csv.writer(stream,delimiter=';')
+              writer.writerow(['Бренд','Коллекция','Артикул','Ширина, px','Высота, px','Причина','Статус','Источник фото'])
+              writer.writerows(issues)
+          summary={'collections':len(scopes),'published':total,'no_photo':missing,'photo_samples':len(source_samples),
+                   'below_900':sum(min(r[3:5])<900 for r in issues),'flagged':len(issues),
+                   'new_cards':sum(r['brand']=='CoDe' for r in initial)+sum(r['new'] for step in later for r in step['applied']),
+                   'existing_cards':None}
+          summary['existing_cards']=total-summary['new_cards']
+          print('PANORAMA_FINAL_SUMMARY',json.dumps(summary,ensure_ascii=False),flush=True)
+          (out/'Panorama_proverka.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+          assert not missing,missing
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Panorama_vitrina_reports
+          path: reports/
+          if-no-files-found: ignore
