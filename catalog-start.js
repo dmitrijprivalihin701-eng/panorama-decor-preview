@@ -60,7 +60,7 @@
             if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js'));
             if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-order-dialog'));
             resources.push(loadScript('panels-260518-data.js?v=panel-cover'),
-                loadScript('slat-panels-data.js?v=1'), loadScript('new-wall-panels-data.js?v=1'));
+                loadScript('slat-panels-data.js?v=supplier-prices-20261219'), loadScript('new-wall-panels-data.js?v=supplier-prices-20261219'));
         }
         await Promise.all(resources);
         window.catalogData = data;

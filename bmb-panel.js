@@ -143,7 +143,7 @@ function renderPanel(item) {
         putInShopCart({
             href: shopProductHref(), image: item.img || item.photos[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
-            priceLabel: isSupplierPanel ? item.supplierPrice : undefined,
+            priceLabel: isSupplierPanel || supplierCollection ? item.supplierPrice : undefined,
             width: item.width, height: item.height,
             unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
             ...variant, ...profileOffer,
