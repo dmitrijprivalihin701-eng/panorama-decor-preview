@@ -1,0 +1,41 @@
+name: Import verified Panorama Decor photos once
+on:
+  push:
+    branches:
+      - panorama-photo-import-20261219
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image decoder
+        run: python -m pip install Pillow==11.3.0
+      - name: Verify originals and build catalog update
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/panorama-import"
+          cp .github/panorama-import.py .github/panorama-import.json "$RUNNER_TEMP/panorama-import/"
+          git switch --detach afef638c040cf0d900a1e62ede2ba7250de1b889
+          python "$RUNNER_TEMP/panorama-import/panorama-import.py" "$RUNNER_TEMP/panorama-import/panorama-import.json" "$RUNNER_TEMP/panorama-import/quality.csv"
+          node --check catalog-start.js
+          node --check product-data.js
+          git add -- data catalog-start.js catalog.html product-data.js fresco.html wallpaper.html img/panno/code img/wallpaper/imported
+          git -c user.name='Panorama Decor import' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified Panorama Decor catalog photographs and specifications'
+          git push origin HEAD:refs/heads/panorama-photo-result-20261219
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panorama-import-verification
+          path: |
+            ${{ runner.temp }}/panorama-import/quality.csv
+            ${{ runner.temp }}/panorama-import/result.json
+          if-no-files-found: ignore
+
