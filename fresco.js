@@ -58,10 +58,24 @@ function showProduct(info, description, related) {
         (allToWallImage && allToWallImage[1] + allToWallImage[2] + '_preview.jpg');
     const photos = info.kind === 'Панно Lines' && info.img
         ? [...new Set([info.img, source, ...productPhotos].filter(Boolean))]
-        : category === 'panno' && source
+        : category === 'panno' && source && !info.patternImage
         ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),
         document.getElementById('product-image-missing'), info.title, photos, info.imageBackup || productPhotos[0] || info.img);
+    if (info.patternImage) {
+        const gallery = document.getElementById('product-gallery');
+        const patternThumb = [...gallery.children].find(thumb => thumb.dataset.photo === info.patternImage);
+        if (patternThumb) {
+            patternThumb.setAttribute('aria-label', 'Фактура без интерьера');
+            patternThumb.title = 'Фактура без интерьера';
+            const action = document.createElement('button');
+            action.type = 'button';
+            action.className = 'shop-button';
+            action.textContent = 'Фактура без интерьера';
+            action.addEventListener('click', () => showPhoto(info.patternImage));
+            gallery.after(action);
+        }
+    }
     const defaultColor = category === 'wallpaper' ? info.colorOptions?.find(option => option.image === photos[0]) : undefined;
     const selectedColor = configureColors(info.colorOptions, showPhoto, defaultColor);
     const getArtwork = () => selectedColor()?.image || source ||
@@ -373,7 +387,7 @@ function configureRequest(info, selectedColor, productKind) {
         document.getElementById('product-estimate-calculation').textContent =
             numberFormat.format(billedArea) + ' м² × ' + frescoPricePerMeter(option.price) +
             (billedArea > area ? ' · минимальная площадь заказа' : '') +
-            (['Affresco', 'Alltowall'].includes(info.brand) ? ' · по прайсу фабрики, цену уточним' : '');
+            (['Affresco', 'Alltowall', 'RFresco'].includes(info.brand) ? ' · по прайсу фабрики, цену уточним' : '');
     };
     form.addEventListener('input', event => {
         if (event.target === factorySizes) return;
@@ -464,7 +478,7 @@ function configureRequest(info, selectedColor, productKind) {
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
                 width, height, texture: texture.value, color: color?.label, options: extras.join(' ') || undefined,
-                unitAmount, priceFrom: ['Affresco', 'Alltowall'].includes(info.brand)
+                unitAmount, priceFrom: ['Affresco', 'Alltowall', 'RFresco'].includes(info.brand)
             }, document.getElementById('product-cart-status'));
             return;
         }
