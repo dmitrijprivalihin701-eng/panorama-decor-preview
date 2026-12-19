@@ -403,7 +403,10 @@ function configureRequest(info, selectedColor, productKind) {
         const option = textures.find(entry => entry.name === texture.value);
         if (option?.format) document.getElementById('product-type').textContent = option.format;
         const reference = option?.price ? frescoPricePerMeter(option.price) : info.supplierPrice;
-        document.getElementById('product-price').textContent = option?.retailPrice || productPriceLabel(info, reference);
+        const unpricedRFrescoFinish = info.brand === 'RFresco' && info.collection !== 'SALE' && option && !option.price;
+        document.getElementById('product-price').textContent = unpricedRFrescoFinish
+            ? 'Стоимость фактуры по запросу'
+            : option?.retailPrice || productPriceLabel(info, reference);
         updateEstimate();
     });
     if (guided) {
