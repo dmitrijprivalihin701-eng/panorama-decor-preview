@@ -88,3 +88,5 @@
   .wallpaper-quantity {grid-template-columns:1fr}
   .wallpaper-product-page .wallpaper-spec-list {grid-template-columns:1fr}
 }
+#wallpaper-wall label:not([hidden]) select {max-width:100%;padding:9px;font:inherit;color:inherit;background:inherit;border:1px solid var(--line)}
+#wallpaper-wall label[hidden]{display:none}

@@ -56,7 +56,7 @@ const wallpaperCollection = wallpaperCollectionId ? wallpaperProducts.find(item 
 
 function recordsFor(key) {
     if (key === 'fresco') {
-        return [...artProducts('fresco'), ...artProducts('panno')].map(item => ({
+        return [...artProducts('fresco'), ...artProducts('panno')].filter(publicArtwork).map(item => ({
             ...frescoInfo(item), category: key, href: frescoLink(item)
         }));
     }
@@ -118,6 +118,10 @@ const artBrand = artBrands.has(params.get('brand')) ? params.get('brand') : '';
 const showBrandIndex = isWallArt && !artBrand && params.get('view') !== 'all';
 const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
     .map(item => {
+        const groupKey = item.category === 'fresco' ? 'art' : item.category === 'bamboo' ? 'panel' : 'wallpaper';
+        const id = groupKey === 'art' ? item.brand + ':' + item.sku : item.id;
+        const extra = catalogData['extra-' + groupKey]?.[id];
+        if (extra) item = {...item, specs:{...item.specs,...extra}};
         const [colors = [], themes = []] = item.category === 'fresco'
             ? pannoFacets[item.brand]?.[item.sku] || []
             : [];
@@ -125,7 +129,8 @@ const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
             ? [{name: item.texture, image: item.img}]
             : productTextures(item);
         const record = {...item, colors: [...new Set([...(item.colors || []), ...colors])], themes: item.themes || themes, swatches};
-        return {...record, discovery: catalogDiscovery(record)};
+        const discovery = catalogDiscovery(record);
+        return {...record, discovery, facets:catalogAttributes(record,discovery)};
     });
 
 const search = document.getElementById('search');
@@ -144,6 +149,15 @@ if (inlineSearch) {
 }
 let appliedFilters = {group: [], material: [], texture: [], author: [], color: [], theme: [], brand: [], collection: [],
     coating: [], subject: [], room: [], style: [], priceBand: []};
+const extraNames = {kind:'Тип товара',base:'Основа',coat:'Покрытие',country:'Страна',rollWidth:'Ширина рулона',
+    rollLength:'Длина рулона',repeat:'Раппорт',features:'Свойства',stock:'Наличие',thickness:'Толщина',tone:'Тон',
+    custom:'Изготовление',panelSize:'Размер',imitation:'Имитация материала',photoShade:'Оттенок по фото'};
+for (const name of Object.keys(extraNames)) appliedFilters[name]=[];
+const priceMin = document.getElementById('price-min'), priceMax = document.getElementById('price-max');
+const validBudget = s => s && Number.isFinite(Number(s)) && Number(s)>=0 ? s : '';
+let priceLow = priceMin.value = validBudget(params.get('min'));
+let priceHigh = priceMax.value = validBudget(params.get('max'));
+const searchCache = new WeakMap();
 let appliedSort = '';
 const cards = document.getElementById('cards');
 if (isRoomReform || panelGroupView) cards.classList.add('art-cover-grid', 'panel-series-grid');
@@ -196,7 +210,7 @@ let activeTopic = !isPanelCatalog && Object.hasOwn(catalogSubjects, params.get('
 function saveCatalogState(page) {
     const url = new URL(location.href);
     if (searchAll) url.searchParams.set('view', 'search');
-    for (const [key, value] of Object.entries({q: search.value.trim(), sort: appliedSort, topic: activeTopic, page: page > 1 ? page : ''})) {
+    for (const [key, value] of Object.entries({min:priceLow,max:priceHigh,q: search.value.trim(), sort: appliedSort, topic: activeTopic, page: page > 1 ? page : ''})) {
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
     }
@@ -397,7 +411,7 @@ if (showBrandIndex) {
     grid.append(all);
 }
 function itemGroup(item) {
-    if (item.category === 'fresco') return item.kind === 'Фактура фрески' ? 'Образцы фактур' : 'Сюжеты фресок';
+    if (item.category === 'fresco') return item.kind === 'Фактура фрески' ? 'Образцы фактур' : wallArtCategory(item)==='panno' ? 'Панно' : 'Сюжеты фресок';
     if (item.category === 'bamboo') return item.kind === 'Профиль' ? 'Профили' : 'Панели';
     return '';
 }
@@ -487,10 +501,10 @@ for (const item of records) {
 }
 const updateFilterSummaries = [];
 const collectionNames = item => item.collections || [item.collection].filter(Boolean);
-if (inlineSearch || isPanelCatalog) {
+if (!panelGroupView && !showWallpaperCollections && !isRoomReform) {
     updateFilterSummaries.push(createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)));
 }
-if (inlineSearch || isPanelCatalog || isWallArt) {
+if (!panelGroupView && !showWallpaperCollections) {
     updateFilterSummaries.push(createFilter('collection', 'Коллекция', 'Все коллекции', records.flatMap(collectionNames).sort(collator.compare)));
 }
 const authorName = item => item.author || 'Автор не указан';
@@ -500,14 +514,14 @@ if (isWallArt) {
         createFilter('theme', 'Тематика', 'Все темы', records.flatMap(item => item.themes).sort(collator.compare))
     );
 }
-if (categoryKey !== 'bamboo' || searchAll) {
+if (!panelGroupView && !isRoomReform) {
     updateFilterSummaries.push(
-        createFilter('coating', 'Тип покрытия', 'Все покрытия', records.map(item => item.discovery.coating)),
+
         createFilter('color', 'Цвет', 'Все цвета', records.flatMap(item => item.discovery.colors).sort(collator.compare)),
-        createFilter('subject', 'Сюжет', 'Все сюжеты', Object.keys(catalogSubjects)),
-        createFilter('room', 'Помещение', 'Все помещения', Object.keys(catalogRooms)),
-        createFilter('style', 'Стиль интерьера', 'Все стили', Object.keys(catalogStyles)),
-        createFilter('priceBand', 'Стоимость', 'Любая стоимость', ['До 3 000 ₽','3 000–5 999 ₽','6 000–9 999 ₽','От 10 000 ₽','По запросу'])
+        createFilter('subject', 'Сюжет', 'Все сюжеты', records.flatMap(item=>item.discovery.subjects)),
+        createFilter('room', 'Помещение', 'Все помещения', records.flatMap(item=>item.discovery.rooms)),
+        createFilter('style', 'Стиль интерьера', 'Все стили', records.flatMap(item=>item.discovery.styles)),
+        createFilter('priceBand', 'Стоимость', 'Любая стоимость', records.map(item=>catalogPriceBand(item.discovery.price)))
     );
 }
 if (isWallArt) {
@@ -516,6 +530,11 @@ if (isWallArt) {
 updateFilterSummaries.push(createFilter('material', 'Материал', 'Все материалы', records.map(item => item.material)));
 updateFilterSummaries.push(createFilter('texture', isRoomReform ? 'Серия' : 'Фактура',
     isRoomReform ? 'Все серии' : 'Все фактуры', records.flatMap(itemTextureNames), textureImages));
+if (!isRoomReform && !panelGroupView) for (const [name,label] of Object.entries(extraNames)) {
+    const values = [...new Set(records.flatMap(row=>row.facets[name]))].sort(collator.compare);
+    if (values.length) updateFilterSummaries.push(createFilter(name,label,'Все варианты',values));
+}
+priceMin.closest('div').hidden = !records.some(row => row.discovery.price>0);
 const linkedFilters = isPanelCatalog ? ['brand', 'texture'] : ['subject'];
 for (const field of filterFields.querySelectorAll('input[type="checkbox"]')) {
     const values = params.getAll('f-' + field.name);
@@ -546,7 +565,7 @@ filterForm.addEventListener('keydown', event => {
 
 if (['fresco', 'wallpaper'].includes(categoryKey)) {
     topics.hidden = false;
-    for (const [label, value] of [['Все', ''], ...Object.keys(catalogSubjects).map(label => [label, label])]) {
+    for (const [label, value] of [['Все', ''], ...Object.keys(catalogSubjects).filter(label=>records.some(r=>r.discovery.subjects.includes(label))).map(label => [label, label])]) {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
@@ -603,12 +622,14 @@ function updateAppliedChips() {
         }
     }
     if (activeTopic) {
-        const label = [...topics.children].find(button => button.dataset.topic === activeTopic).textContent;
+        const label = activeTopic;
         add(label, () => {
             activeTopic = '';
             updateTopicButtons();
         });
     }
+    if (priceLow) add('От ' + priceLow + ' ₽',()=>{priceLow=priceMin.value='';});
+    if (priceHigh) add('До ' + priceHigh + ' ₽',()=>{priceHigh=priceMax.value='';});
     if (appliedSort) {
         const label = sort.selectedOptions[0].textContent;
         add(label, () => {
@@ -763,7 +784,7 @@ function createCard(item, index) {
     } else if (item.category === 'wallpaper' && (item.retailPrice || item.supplierPrice)) {
         const price = document.createElement('strong');
         const amount = item.retailPrice || item.supplierPrice;
-        price.textContent = /^от\s/i.test(amount) ? amount : 'от ' + amount;
+        price.textContent = amount;
         actions.append(price);
     } else if (item.retailPrice) {
         const price = document.createElement('strong');
@@ -778,7 +799,7 @@ function createCard(item, index) {
         }
         const request = document.createElement('a');
         let anchor = '#fresco-request';
-        if (item.samples && item.category === 'bamboo') anchor = '#series-request';
+        if ((item.samples || item.id?.startsWith('rr-')) && item.category === 'bamboo') anchor = '#series-request';
         else if (item.category === 'bamboo' || item.collectionId) anchor = '#panel-request';
         request.href = item.href ? item.href + anchor : 'index-minimal.html#form';
         request.textContent = 'Рассчитать стоимость';
@@ -786,7 +807,7 @@ function createCard(item, index) {
     }
     if (!actions.querySelector('strong, span')) {
         const price = document.createElement('strong');
-        price.className = 'catalog-mobile-price';
+        price.className = 'catalog-card-price';
         price.textContent = 'Цена по запросу';
         actions.prepend(price);
     }
@@ -808,6 +829,7 @@ function createCard(item, index) {
         actions.append(details);
     }
     copy.append(meta, actions);
+    if (item.href) compareControl(copy,item);
     card.append(media, copy);
     return card;
 }
@@ -864,7 +886,7 @@ function render(page = 1) {
         saveCatalogState(1);
         return;
     }
-    const browsingBrands = showBrandIndex && !query && !activeTopic &&
+    const browsingBrands = showBrandIndex && !priceLow && !priceHigh && !query && !activeTopic &&
         !Object.values(appliedFilters).some(values => values.length) && !appliedSort;
     brandIndex.hidden = !browsingBrands;
     cards.hidden = browsingBrands;
@@ -875,23 +897,26 @@ function render(page = 1) {
         saveCatalogState(1);
         return;
     }
+    const selectedExtra = Object.keys(extraNames).filter(name=>appliedFilters[name].length);
     const matches = records.filter(item => {
         const group = itemGroup(item);
-        if (item.brand === 'Ортограф' && item.kind === 'Фактура фрески' &&
-            !appliedFilters.group.includes(group)) return false;
+        if (priceLow || priceHigh) {
+            const price = item.discovery.price;
+            if (price === null || (priceLow && price < Number(priceLow)) || (priceHigh && price > Number(priceHigh))) return false;
+        }
+        for (const key of selectedExtra) if (!appliedFilters[key].some(value=>item.facets[key].includes(value))) return false;
         const collections = collectionNames(item);
         const subjects = [item.title, ...collections, ...(item.tags || []), ...item.themes];
         const textureNames = itemTextureNames(item);
         const {discovery} = item;
-        const searchable = [...subjects, item.sku, item.brand, item.material, item.author, ...discovery.colors, ...textureNames, categories[item.category].title];
+        if (query && !searchCache.has(item)) {
+            const fields = [...subjects,item.sku,item.brand,item.material,item.author,...discovery.colors,...textureNames,categories[item.category].title];
+            searchCache.set(item,{text:normalize(fields.filter(Boolean).join('\n')),words:[item.sku,item.title].map(v=>articleTokens(v || ''))});
+        }
         const facetMatches = (name, values) => !appliedFilters[name].length || appliedFilters[name].some(value => values.includes(value));
-        const literalMatch = !query || searchable.some(value => value && normalize(value).includes(query));
+        const literalMatch = !query || searchCache.get(item).text.includes(query);
         const articleMatches = !literalMatch && articleQuery.length > 0 &&
-            [item.sku, item.title].some(value => {
-                if (!value) return false;
-                const words = articleTokens(value);
-                return articleQuery.every(word => words.includes(word));
-            });
+            searchCache.get(item).words.some(words=>articleQuery.every(word=>words.includes(word)));
         return (!appliedFilters.group.length || appliedFilters.group.includes(group)) &&
             (!appliedFilters.brand.length || appliedFilters.brand.includes(item.brand)) &&
             facetMatches('collection', collections) &&
@@ -909,7 +934,8 @@ function render(page = 1) {
             (literalMatch || articleMatches);
     });
     updateAppliedChips();
-    count.classList.toggle('catalog-visually-hidden', Boolean(matches.length));
+    count.classList.remove('catalog-visually-hidden');
+    nearMatches(matches.length,query);
     count.textContent = matches.length ? 'Найдено: ' + matches.length : 'Ничего не найдено. Измените запрос или сбросьте фильтры.';
     if (appliedSort === 'popular') {
         const views = readCatalogViews();
@@ -931,8 +957,8 @@ function render(page = 1) {
     const pageCount = Math.ceil(matches.length / pageSize);
     page = Math.max(1, Math.min(page, pageCount));
     const start = (page - 1) * pageSize;
-    cards.replaceChildren(...matches.slice(start, start + pageSize).map(createCard));
-    if (collectionFeature && page === 1 && !query && !activeTopic &&
+    cards.replaceChildren(...matches.slice(start, start + pageSize).map(createCard));syncComparison();
+    if (collectionFeature && !priceLow && !priceHigh && page === 1 && !query && !activeTopic &&
         !Object.values(appliedFilters).some(values => values.length) && !appliedSort &&
         cards.childElementCount > (twoColumns.matches ? 2 : 3)) {
         positionFeature();
@@ -963,18 +989,24 @@ document.addEventListener('keydown', event => {
     }
 });
 function applyFilters() {
+    priceMax.setCustomValidity(priceMin.value && priceMax.value && +priceMin.value > +priceMax.value ? 'Максимальная цена меньше минимальной.' : '');
+    if (!filterForm.reportValidity()) return;
+    priceLow = priceMin.value;
+    priceHigh = priceMax.value;
     const data = new FormData(filterForm);
     appliedFilters = Object.fromEntries(Object.keys(appliedFilters).map(name => [name, data.getAll(name)]));
     showCatalogPanel(null);
     render();
     filtersToggle.focus();
 }
+filterForm.addEventListener('input',()=>priceMax.setCustomValidity(''));
 filterForm.addEventListener('submit', event => {
     event.preventDefault();
     applyFilters();
 });
 document.getElementById('clear').addEventListener('click', () => {
     filterForm.reset();
+    priceMax.setCustomValidity('');
     sort.value = '';
     appliedSort = '';
     for (const update of updateFilterSummaries) update?.();
@@ -982,6 +1014,114 @@ document.getElementById('clear').addEventListener('click', () => {
     updateTopicButtons();
     applyFilters();
 });
+const finder = params.get('view');
+const smartMode = finder === 'smart';
+const nearby = document.getElementById('close-matches');
+const smartFields = {style:'Стиль',subject:'Рисунок',room:'Помещение',color:'Цвет',material:'Материал',priceBand:'Стоимость',brand:'Бренд'};
+if (inlineSearch && ['style','rooms','smart','brands'].includes(finder)) {
+    const keys = {style:['style','subject'],rooms:['room'],brands:['brand'],smart:Object.keys(smartFields)}[finder];
+    for (const key of [...keys].reverse()) {
+        const field=filterFields.querySelector('input[name="'+key+'"]')?.closest('details');
+        if(field) filterFields.prepend(field);
+    }
+    const note = document.getElementById('finder-note');
+    note.hidden=!smartMode;
+    if (!params.has('page') && !initialQuery && !priceLow && !priceHigh && !Object.values(appliedFilters).some(a=>a.length)) {
+        showCatalogPanel(filterForm);
+        if (!smartMode) filterFields.querySelector('details').open=true;
+    }
+}
+function nearMatches(total,query) {
+    nearby.replaceChildren();
+    nearby.hidden=true;
+    if (total || !smartMode || query || activeTopic) return;
+    // Relax one aesthetic preference only. Keep budget, stock, technical constraints and room.
+    const soft=['style','subject','color'].filter(k=>appliedFilters[k].length);
+    if(!soft.length) return;
+    const tests={
+        brand:i=>[i.brand],collection:collectionNames,material:i=>[i.material],texture:itemTextureNames,
+        color:i=>i.discovery.colors,subject:i=>i.discovery.subjects,room:i=>i.discovery.rooms,
+        style:i=>i.discovery.styles,priceBand:i=>[catalogPriceBand(i.discovery.price)]
+    };
+    const seen=new Set();
+    for(const i of records){
+        const price=i.discovery.price;
+        if(i.availability || ((priceLow || priceHigh) && (price===null || (priceLow && price<+priceLow) || (priceHigh && price>+priceHigh)))) continue;
+        const values=k=>tests[k]?.(i) || i.facets[k] || [];
+        const misses=Object.keys(appliedFilters).filter(k=>appliedFilters[k].length && !appliedFilters[k].some(v=>values(k).includes(v)));
+        const k=misses[0];
+        if(misses.length!==1 || !soft.includes(k) || !values(k).length || seen.has(i.href)) continue;
+        seen.add(i.href);
+        const link=document.createElement('a');
+        link.href=i.href;
+        link.textContent=i.title+' — '+smartFields[k].toLowerCase()+' отличается ('+values(k).join(', ')+')';
+        nearby.append(link);
+        if(seen.size===3)break;
+    }
+    if(seen.size) {nearby.prepend('Близкие варианты с одним отличием'); nearby.hidden=false;}
+}
+
+const compareKey='panorama-compare-v1';
+const compareButton=document.createElement('button');
+compareButton.type='button';
+compareButton.className='shop-button compare-open';
+const comparison=document.createElement('dialog');
+comparison.className='comparison';
+comparison.setAttribute('aria-label','Сравнение товаров');
+document.body.append(comparison);
+browseActions.append(compareButton);
+function readComparison(){
+    try {return JSON.parse(localStorage.getItem(compareKey)||'[]').filter(i=>/^(wallpaper|panel|room-reform|fresco)\.html\?/.test(i.href)).slice(0,4);}
+    catch{return [];}
+}
+function syncComparison(){
+    const rows=readComparison();
+    compareButton.hidden=!rows.length;
+    compareButton.textContent='Сравнение ('+rows.length+')';
+    for (const b of document.querySelectorAll('button[data-compare]')) {
+        const on=rows.some(i=>i.href===b.dataset.compare);
+        b.textContent=on?'Убрать из сравнения':'Сравнить';
+        b.setAttribute('aria-pressed',String(on));
+    }
+}
+function showComparison(){
+    const close=document.createElement('button');
+    close.className='shop-button';close.textContent='Закрыть';close.onclick=()=>comparison.close();
+    const grid=document.createElement('div');comparison.replaceChildren(close,grid);
+    for(const row of readComparison()) {
+        const cell=document.createElement('article');
+        const a=document.createElement('a');a.textContent=row.title;a.href=row.href;cell.append(a);
+        for(const [label,value] of Object.entries(row.details)) {
+            const p=document.createElement('p');p.textContent=label+' — '+(value || 'Уточнить');cell.append(p);
+        }
+        const remove=document.createElement('button');remove.className='shop-button';remove.textContent='Убрать';
+        remove.onclick=()=>{saveComparison(readComparison().filter(x=>x.href!==row.href));showComparison()};
+        cell.append(remove);grid.append(cell);
+    }
+    if (!grid.children.length) comparison.close();
+    else if (!comparison.open) comparison.showModal();
+}
+function saveComparison(rows) {
+    try {localStorage.setItem(compareKey,JSON.stringify(rows));syncComparison();}
+    catch {window.alert('Не удалось сохранить сравнение в браузере.');}
+}
+function compareControl(copy,item) {
+    const b=document.createElement('button');b.type='button';b.dataset.compare=item.href;
+    b.onclick=()=>{
+        const rows=readComparison();
+        if(rows.some(r=>r.href===item.href)) return saveComparison(rows.filter(r=>r.href!==item.href));
+        if(rows.length>=4) {showComparison();comparison.prepend('Можно сравнить до четырёх товаров. Уберите один, чтобы добавить новый.');return;}
+        const details={'Артикул':item.sku,'Бренд':item.brand,'Коллекция':item.collection,'Цена':item.retailPrice || (item.showReferencePrices && item.supplierPrice) || '',
+            'Размер':item.size || item.facets.panelSize.join(', '),'Материал':item.material,'Цвет':item.discovery.colors.join(', '),
+            'Рисунок':item.discovery.subjects.join(', '),'Толщина':item.facets.thickness.join(', '),'Наличие':item.availability || 'Уточнить'};
+        saveComparison([...rows,{href:item.href,title:item.title,details}]);
+    };
+    copy.append(b);
+}
+window.addEventListener('storage',syncComparison);
+compareButton.onclick=showComparison;
+syncComparison();
+
 render(Math.max(1, Math.floor(Number(params.get('page')) || 1)));
 document.querySelector('.catalog-results').classList.remove('is-loading');
 document.getElementById('catalog-loading').hidden = true;

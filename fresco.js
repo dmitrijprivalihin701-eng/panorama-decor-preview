@@ -6,13 +6,13 @@ const product = document.getElementById('product');
     const sku = query.get('sku');
     try {
         const entry = brand && sku ? await loadShopProduct('art', brand + ':' + sku) : null;
-        if (entry) {
+        if (entry && publicArtwork(entry.item)) {
             const {item, related} = entry;
             if (item.brand === 'Affresco' && wallArtCategory(item) === 'wallpaper') {
                 location.replace('catalog.html?category=wallpaper&view=collections');
                 return;
             }
-            showProduct(frescoInfo(item), frescoDetails[brand + ':' + sku]?.description ?? item.description, related);
+            showProduct(frescoInfo(item), frescoDetails[brand + ':' + sku]?.description ?? item.description, related.filter(publicArtwork).map(artworkImages));
         } else showShopProductUnavailable('product-missing');
     } catch (error) {
         showShopProductUnavailable('product-missing', error);
@@ -43,12 +43,13 @@ function showProduct(info, description, related) {
     }
     categoryLink.href = 'catalog.html?' + categoryParams;
     categoryLink.textContent = category === 'wallpaper' ? 'Обои' : 'Фрески';
-    const productKind = category === 'wallpaper' ? 'Обои' : 'Фреска';
+    productStock(document.getElementById('product-title'),info);
+    const productKind = category === 'wallpaper' ? 'Обои' : category === 'panno' ? 'Панно' : info.kind || 'Фреска';
     document.getElementById('product-type').textContent = productKind;
     document.getElementById('product-kind').textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
     document.getElementById('product-title').textContent = info.title;
     document.getElementById('product-price').textContent = productPriceLabel(info);
-    renderShopDescription(document.getElementById('product-description'), conciseWallArtDescription(description, info.sku));
+    renderShopDescription(document.getElementById('product-description'), conciseWallArtDescription(description || info.description || productSummary({...info,kind:info.kind || productKind}), info.sku));
     const productPhotos = info.photos?.length
         ? [...new Set((category === 'panno' ? info.photos : [...info.photos, info.img]).filter(Boolean))]
         : [info.largeImage || info.img].filter(Boolean);
@@ -112,12 +113,13 @@ function showProduct(info, description, related) {
         row.append(term, detail);
         specs.append(row);
     }
-    if (info.variantSkus?.length) {
+    const variants = (info.variantSkus || []).filter(sku => publicArtwork({brand:info.brand, sku}));
+    if (variants.length) {
         const row = document.createElement('div');
         const term = document.createElement('dt');
         const detail = document.createElement('dd');
         term.textContent = 'Другие оттенки';
-        for (const [index, sku] of info.variantSkus.entries()) {
+        for (const [index, sku] of variants.entries()) {
             const link = document.createElement('a');
             link.href = frescoLink({brand: info.brand, sku});
             link.textContent = sku;
@@ -134,7 +136,7 @@ function showProduct(info, description, related) {
     if ((category === 'panno' || category === 'fresco') && info.kind !== 'Фактура фрески') {
         setupWallArtProduct(product, info, photos, category, getArtwork);
     }
-    if (info.available === false) {
+    if (info.available === false || /нет в наличии|снят/i.test(info.availability || '')) {
         const link = document.createElement('a');
         link.className = 'shop-button';
         link.textContent = 'Уточнить наличие';
@@ -453,6 +455,7 @@ function configureRequest(info, selectedColor, productKind) {
     }
     form.addEventListener('submit', event => {
         event.preventDefault();
+        if (!form.reportValidity()) return;
         const [width, height] = dimensions();
         const color = selectedColor();
         const extras = [
@@ -473,10 +476,10 @@ function configureRequest(info, selectedColor, productKind) {
         }
         const needsAvailability = color?.available === false;
         if (!quoteOnly && event.submitter?.value === 'cart' && !needsAvailability) {
-            const rate = textures.find(entry => entry.name === texture.value)?.price;
+            const rate = textures.find(entry => entry.name === texture.value && !entry.unavailable)?.price;
             const unitAmount = hasPanelPricing ? factoryPanelEstimate(color?.factoryPanelPricing, width, height)?.amount
                 : info.showReferencePrices && rate && width > 0 && height > 0
-                    ? billableArea(width * height / 10000) * rate : undefined;
+                    ? Math.round(billableArea(width * height / 10000) * rate * 100) / 100 : undefined;
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,

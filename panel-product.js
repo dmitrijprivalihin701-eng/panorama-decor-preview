@@ -128,15 +128,17 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         more.disabled = panels === 9999;
         area.textContent = variant.width && variant.height
             ? panelNumber.format(variant.width * variant.height * panels / 10000) + ' м²' : '—';
-        const price = variant.price === null ? 'По запросу' : panelMoney(variant.price * panels, variant.from);
+        const discount = variant.reform ? volumeDiscount(reformArea(readShopCart()) + panels * 366 / 100) : 0;
+        const unit = variant.price === null ? null : Math.round(variant.price * (100 - discount)) / 100;
+        const price = unit === null ? 'По запросу' : panelMoney(unit * panels, variant.from);
         const profileItems = [...profiles.values()];
         const profileTotal = profileItems.reduce((sum, profile) => sum + (profile.unitAmount || 0) * profile.quantity, 0);
         const missingProfilePrice = profileItems.some(profile => !profile.unitAmount);
-        const knownTotal = variant.price * panels + profileTotal;
+        const knownTotal = unit * panels + profileTotal;
         const estimate = knownTotal > 0
             ? panelMoney(knownTotal, variant.from || variant.price === null || missingProfilePrice)
             : price;
-        totalLabel.textContent = 'Панели (' + panels + ' шт.)';
+        totalLabel.textContent = 'Панели (' + panels + ' шт.)' + (discount ? ' −' + discount + '% по объёму заказа' : '');
         subtotal.textContent = price;
         total.textContent = estimate;
         serviceOutputs[0].textContent = services[0].checked ? 'Добавлен · по запросу' : 'Не выбран';
@@ -150,6 +152,8 @@ function setupPanelOrder(container, installationId, refreshRequest) {
         }}));
     }
 
+    window.addEventListener('pageshow', render);
+    window.addEventListener('storage', render);
     quantity.addEventListener('input', render);
     quantity.addEventListener('change', () => { quantity.value = count(); });
     less.addEventListener('click', () => {
@@ -483,7 +487,7 @@ function addPanelProfileOrdering(gallery, order, family, offers = []) {
         const offer = offersByCode.get(code);
         const title = example.querySelector('figcaption').textContent;
         const name = offer?.title || title;
-        const priceLabel = offer?.unitAmount ? panelMoney(offer.unitAmount) + ' / шт.' : 'Цена по запросу';
+        const priceLabel = offer?.unitAmount ? panelMoney(offer.unitAmount) + ' / шт.' : offer?.priceLabel || 'Цена по запросу';
         const price = document.createElement(offer?.priceSource ? 'a' : 'span');
         price.className = 'panel-profile-price';
         price.textContent = priceLabel;

@@ -454,3 +454,34 @@ h2 {margin:40px 0 10px;font-size:clamp(28px,4vw,43px)}
   #cards .catalog-card-actions summary {padding-inline:7px}
   #cards .catalog-card-actions summary::after {width:14px}
 }
+#filter-fields {flex-wrap:wrap}
+#filter-fields .filter-field {flex:1 1 158px;max-width:100%}
+#wallpaper-navigation {flex-wrap:wrap;white-space:normal}
+#wallpaper-navigation a {white-space:normal}
+.review-budget:not([hidden]) {display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.review-budget label {font-size:13px}
+.review-budget input {display:block;width:110px;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fbf6ee;color:inherit;font:inherit}
+#finder-note {flex-basis:100%;margin:4px 0;font-size:14px}
+#close-matches a {display:block;padding:10px 0;text-decoration:underline}
+#count {font-size:14px;margin:12px 0}
+#cards button[data-compare] {position:relative;z-index:2;align-self:start;order:5;font:inherit;font-size:13px;color:var(--wine);background:none;border:0;text-decoration:underline;cursor:pointer;padding:9px 0}
+.comparison {max-width:94vw;max-height:85dvh;padding:18px;border:1px solid var(--line);color:var(--ink);background:#fcf7ef}
+.comparison::backdrop {background:#30221666}
+.comparison>div {display:flex;overflow:auto;gap:16px}
+.comparison article {flex:1 0 165px;max-width:260px;overflow-wrap:anywhere;padding:16px 0;font-size:14px}
+.comparison article a {font-weight:600;text-decoration:underline}
+.catalog-page #catalog-browse-actions {flex-wrap:wrap}
+@media(max-width:600px){#filter-fields .filter-field {flex-basis:100%}#catalog-filters .filter-options{position:static}#wallpaper-navigation a{flex:1 1 135px}}
+@media(max-width:760px){
+  .catalog-page .catalog-results #catalog-filters .filter-actions{position:static;width:100%;padding:0}
+  #catalog-filters .filter-options{position:static}
+  #catalog-filters .review-budget{flex-basis:100%}
+}
+.catalog-page #filter-fields {flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#filter-fields .filter-field summary {min-height:44px}
+#filter-fields .filter-field summary strong {flex-shrink:0}
+#catalog-filters .filter-actions{margin-left:auto}
+@media(min-width:1100px){
+  .catalog-page #wallpaper-navigation a{font-size:clamp(12px,1.04vw,17px);padding-inline:10px}
+  .catalog-page #wallpaper-navigation{justify-content:space-between}
+}

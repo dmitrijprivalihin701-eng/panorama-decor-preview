@@ -24,6 +24,11 @@ function renderPanel(item) {
     document.getElementById('panel-code').textContent = item.sku ? ' / ' + item.sku : '';
     document.getElementById('panel-price').textContent = item.availability || item.retailPrice || profileOffer?.priceLabel ||
         (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
+    productStock(document.getElementById('panel-price'),item);
+    const dimensions = item.size?.match(/^(\d+)\s*×\s*(\d+)\s*×\s*\d+(?:[.,]\d+)?\s*мм/);
+    if (supplierCollection && dimensions && !item.width && !item.height && Number(dimensions[1]) > Number(dimensions[2])) {
+        item = {...item,width:Number(dimensions[2])/10,height:Number(dimensions[1])/10};
+    }
     const mobileFacts = document.getElementById('panel-mobile-facts');
     if (mobileFacts) {
         for (const value of [!isStandartPanel && item.size, item.texture].filter(Boolean)) {
@@ -95,7 +100,12 @@ function renderPanel(item) {
         row.append(term, detail);
         specs.append(row);
     }
-    if (isWallpaperProduct) renderShopDescription(document.getElementById('panel-description'), item.description);
+    const about = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = 'Описание';
+    about.append(heading);
+    renderShopDescription(about, item.description?.length ? item.description : productSummary(item));
+    document.getElementById('panel-title').after(about);
     const supplierGallery = isSupplierPanel ? setupSupplierInstallation() : null;
     if (!isWallpaperProduct && !isStandartPanel && !isSupplierPanel && !supplierCollection && item.kind !== 'Профиль') renderPanelInstallation();
     const selectedStandart = isStandartPanel ? setupStandartPanel(item) : null;
@@ -145,7 +155,7 @@ function renderPanel(item) {
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
             priceLabel: isSupplierPanel || supplierCollection ? item.supplierPrice : undefined,
             width: item.width, height: item.height,
-            unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
+            priceFrom: Boolean(variant), unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
             ...variant, ...profileOffer,
             options: order?.serviceLabel() || undefined
         }, document.getElementById('panel-cart-status'), order?.count() ?? 1, order?.profileCartItems());

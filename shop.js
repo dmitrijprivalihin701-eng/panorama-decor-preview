@@ -1,40 +1,72 @@
 const shopCartKey = 'panorama-cart-v1';
 const shopMoneyNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
 
-function roomReformProfileOffer() {
-    const unitAmount = 1300;
-    return {unitAmount, size: '3 м', priceLabel: shopMoney(unitAmount) + ' / шт.'};
+// Preserve the old reference estimate, but never include it as a confirmed quote.
+function roomReformProfileOffer(code) {
+    const unitAmount = window.panoramaProfileRates?.[code];
+    return {unitAmount: unitAmount > 0 ? unitAmount : null, size: '3 м',
+        priceLabel: unitAmount > 0 ? shopMoney(unitAmount) + ' / шт.' : 'Ориентир 1 300 ₽ за 3 м, уточнить по типу профиля'};
 }
 
 function keepSavedWallpaperPhoto(item) {
-    if (!item.image) return item;
-    const roll = typeof item.href === 'string' && item.href.startsWith('wallpaper.html?');
-    const art = item.kind === 'Обои' && typeof item.href === 'string' && item.href.startsWith('fresco.html?');
-    const archive = /^https:\/\/raw\.githubusercontent\.com\/dmitrijprivalihin701-eng\/panorama-decor-preview\/[a-f0-9]{40}\/img\/wallpaper\/(?:marburg\/surgaz|surgaz-import|grandeco\/archives-\d{8}|andrea-rossi\/supplier-\d{8}|supplier-zips-\d{8})\//;
-    if (art || item.kind === 'Авторские обои на заказ' || (roll && !archive.test(item.image))) {
-        return {...item, image: undefined};
-    }
-    return item;
+    return item.image && !/^(?:img\/|https:\/\/)/i.test(item.image) ? {...item, image: undefined} : item;
+}
+
+function isReformPanel(item) {
+    return item.kind === 'Бамбуковые панели Room Reform' && item.href?.startsWith('room-reform.html?');
+}
+
+function volumeDiscount(area) {
+    return area >= 600 ? 20 : area >= 300 ? 10 : 0;
+}
+
+function reformArea(items) {
+    return items.reduce((count,row) => count + (isReformPanel(row) ? row.quantity : 0), 0) * 366 / 100;
+}
+
+function applyVolumePricing(items) {
+    const discount = volumeDiscount(reformArea(items));
+    return items.map(row => {
+        if (!isReformPanel(row)) return row;
+        const baseAmount = row.baseAmount ?? row.unitAmount;
+        if (!(baseAmount > 0)) return row;
+        const unitAmount = Math.round(baseAmount * (100 - discount)) / 100;
+        return {...row, baseAmount, discount, unitAmount,
+            priceLabel: shopMoney(unitAmount, row.priceFrom) + ' / панель' + (discount ? ' (−' + discount + '%)' : '')};
+    });
+}
+
+function productStock(anchor, item) {
+    const status = document.createElement('p');
+    status.className = 'shop-kicker stock-status';
+    status.textContent = item.availability || 'Уточнить наличие у менеджера';
+    if (item.stockUpdated) status.textContent += ' · ' + item.stockUpdated;
+    if (!item.availability || anchor.textContent !== item.availability) anchor.after(status);
+}
+
+function productSummary(item) {
+    return [[item.kind, item.brand, item.collection && '«' + item.collection + '»'].filter(Boolean).join(' '),
+        item.sku && 'артикул ' + item.sku, item.texture, item.material, item.size].filter(Boolean).join(', ') + '.';
 }
 
 function readShopCart() {
     try {
         const items = JSON.parse(localStorage.getItem(shopCartKey) || '[]');
         if (!Array.isArray(items)) return [];
-        return items.filter(item => item && typeof item.key === 'string' && typeof item.title === 'string' &&
+        return applyVolumePricing(items.filter(item => item && /^(?:wallpaper|fresco|room-reform|panel)\.html\?/.test(item.href) && typeof item.key === 'string' && typeof item.title === 'string' &&
             Number.isInteger(item.quantity) && item.quantity > 0).map(item => {
-            if (item.kind === 'Профиль' && item.sku && item.accessoryId === 'room-reform:' + item.sku && !shopCartUnitPrice(item)) {
-                return {...item, ...roomReformProfileOffer()};
+            if (item.kind === 'Профиль' && item.sku && item.accessoryId === 'room-reform:' + item.sku) {
+                return {...item, ...roomReformProfileOffer(item.sku)};
             }
             return keepSavedWallpaperPhoto(item);
-        });
+        }));
     } catch {
         return [];
     }
 }
 
 function writeShopCart(items) {
-    localStorage.setItem(shopCartKey, JSON.stringify(items));
+    localStorage.setItem(shopCartKey, JSON.stringify(applyVolumePricing(items)));
     updateShopCartBadges(items);
 }
 
@@ -49,6 +81,7 @@ function updateShopCartBadges(items) {
 
 function putInShopCart(item, status, quantity = 1, accessories = []) {
     const items = readShopCart();
+    if (isReformPanel(item)) item = {...item, baseAmount:item.unitAmount};
     for (const line of [{...item, quantity}, ...accessories]) {
         const options = [line.href, line.width, line.height, line.texture];
         if (line.color) options.push(line.color);
@@ -56,6 +89,11 @@ function putInShopCart(item, status, quantity = 1, accessories = []) {
         if (line.options) options.push({services: line.options});
         const key = line.accessoryId ? JSON.stringify(['profile', line.accessoryId]) : JSON.stringify(options);
         const existing = items.find(entry => entry.key === key);
+        if ((existing?.quantity || 0) + line.quantity > 9999) {
+            status.hidden = false;
+            status.textContent = 'Для такого объёма запросите расчёт специалиста.';
+            return;
+        }
         if (existing) Object.assign(existing, line, {quantity: existing.quantity + line.quantity});
         else items.push({...line, key});
     }
@@ -75,7 +113,7 @@ function putInShopCart(item, status, quantity = 1, accessories = []) {
 
 function shopPriceFromLabel(label) {
     const match = String(label || '').match(/^(от\s+)?([\d\s]+(?:[,.]\d{1,2})?)\s*₽/i);
-    if (!match) return null;
+    if (!match || !(Number(match[2].replace(/\s/g,'').replace(',','.')) > 0)) return null;
     return {amount: Number(match[2].replace(/\s/g, '').replace(',', '.')), from: Boolean(match[1])};
 }
 
@@ -439,15 +477,20 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
 
     image.alt = title;
     image.referrerPolicy = 'no-referrer';
+    const failed = new Set();
     image.addEventListener('load', () => { image.hidden = false; fallback.hidden = true; });
     image.addEventListener('error', () => {
-        if (backup && image.src !== new URL(backup, location.href).href) {
-            image.src = backup;
+        failed.add(image.src);
+        const next = [backup, ...photos].find(u=>u && !failed.has(new URL(u,location.href).href));
+        if (next) {
+            showPhoto(next);
             return;
         }
         image.hidden = true;
         fallback.hidden = false;
     });
+    photos = [...new Set(photos.filter(Boolean))];
+    if (!photos.length && backup) photos.push(backup);
     if (!photos.length) {
         image.hidden = true;
         fallback.hidden = false;

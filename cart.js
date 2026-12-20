@@ -17,7 +17,7 @@ function changeCartQuantity(key, difference) {
     const item = items.find(row => row.key === key);
     if (!item) return;
     const snapshot = !difference ? {item: {...item}, index: items.indexOf(item)} : null;
-    item.quantity = difference ? Math.max(1, item.quantity + difference) : 0;
+    item.quantity = difference ? Math.min(9999, Math.max(1, item.quantity + difference)) : 0;
     try {
         writeShopCart(items.filter(row => row.quantity));
         if (snapshot) removedItem = snapshot;
@@ -34,6 +34,11 @@ undoButton.addEventListener('click', () => {
     const items = readShopCart();
     const restored = removedItem.item;
     const item = items.find(row => row.key === restored.key);
+    if (item && item.quantity + restored.quantity > 9999) {
+        cartStatus.hidden = false;
+        cartStatus.textContent = 'Слишком большое количество для восстановления.';
+        return;
+    }
     if (item) item.quantity += restored.quantity;
     else items.splice(removedItem.index, 0, restored);
     try {
@@ -116,6 +121,7 @@ function cartRow(item) {
     less.dataset.step = '-1';
     const more = cartQuantityButton('Увеличить количество', '+', () => changeCartQuantity(item.key, 1));
     more.dataset.step = '1';
+    more.disabled = item.quantity >= 9999;
     const value = document.createElement('span');
     value.textContent = item.quantity;
     quantity.append(less, value, more);
@@ -149,6 +155,11 @@ function renderShopCart(focusKey, step) {
     document.getElementById('cart-unpriced-row').hidden = !unpriced || !priced;
     document.getElementById('cart-unpriced').textContent = cartNumber.format(unpriced);
     document.getElementById('cart-total').textContent = items.length ? label : '—';
+    const note = document.getElementById('cart-quote-note');
+    note.hidden = !items.length;
+    const discount = volumeDiscount(reformArea(items));
+    note.textContent = (discount ? 'На панели Room Reform учтена скидка ' + discount + '%. ' : '') +
+        'Итог предварительный. Менеджер подтвердит наличие, цену, монтаж и доставку до оплаты.';
     cartQuote.href = shopConsultationLink({request: 'cart'});
     if (focusKey) {
         const row = rows[items.findIndex(item => item.key === focusKey)];

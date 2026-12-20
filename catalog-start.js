@@ -50,14 +50,15 @@
                 resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=fresco-catalog-20261219'),
                     loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
             } else {
-                resources.push(loadData('wallpaper'));
+                resources.push(loadData('wallpaper'),loadData('extra-wallpaper'));
                 if (!searching) resources.push(loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
             }
         }
         if (searching || category === 'fresco') {
-            resources.push(loadData('art-fresco'), loadData('art-panno'), loadScript('panno-facets.js'));
+            resources.push(loadData('extra-art'),loadData('art-fresco'), loadData('art-panno'), loadScript('panno-facets.js'));
         }
         if (searching || category === 'bamboo') {
+            resources.push(loadData('extra-panel'));
             const line = params.get('line');
             const allPanels = searching || !['rr', 'bmb', 'standart', '260518'].includes(line);
             if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js'));
@@ -68,7 +69,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=fresco-catalog-20261219');
+        await loadScript('catalog.js?v=review-1');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

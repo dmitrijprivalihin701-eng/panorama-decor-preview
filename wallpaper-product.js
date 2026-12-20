@@ -55,9 +55,10 @@ function renderWallpaperProduct(item, related) {
     const gallery = node('panel-gallery');
     setupShopGallery(image, gallery, node('panel-image-missing'), item.title, photos, item.imageBackup || item.img);
     addPanelGalleryArrows(image, gallery);
-    setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title, item.img);
-    renderShopDescription(node('panel-description'), item.description);
-    const overview = ['Вид обоев', 'Основа', 'Рисунок', 'Цвет', 'Тип обоев', 'Помещение', 'Стиль', 'Год', 'Тон', 'Покрытие'];
+    setupProductFavorite(node('wallpaper-favorite'), wallpaperLink(item), item.title, item.img || photos[0]);
+    renderShopDescription(node('panel-description'), item.description?.length ? item.description : productSummary(item));
+    productStock(node('panel-price'),item);
+    const overview = ['Страна','Стыковка','Раппорт','Свойства','Вид обоев', 'Основа', 'Рисунок', 'Цвет', 'Тип обоев', 'Помещение', 'Стиль', 'Год', 'Тон', 'Покрытие'];
     const overviewSpecs = overview.map(label => [label, specs[label]]);
     renderWallpaperSpecs(node('panel-specs'), overviewSpecs);
     renderWallpaperSpecs(node('wallpaper-specs').querySelector('dl'), [
@@ -66,7 +67,7 @@ function renderWallpaperProduct(item, related) {
     ]);
 
     for (const [icon, label, value] of [
-        ['◇', 'Стиль', specs['Стиль']], ['▱', 'Основа', specs['Основа'] || item.material],
+        ['◇', 'Стиль', specs['Стиль']], ['▱', 'Основа', specs['Основа']],
         ['⌂', 'Помещение', specs['Помещение']], ['↔', 'Ширина рулона', size.width && panelNumber.format(size.width / 1000) + ' м']
     ]) {
         if (!value) continue;
@@ -147,8 +148,8 @@ function renderWallpaperSpecs(list, specs) {
 }
 
 function parseWallpaperSize(item) {
-    const size = item.size?.match(/([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*м/i);
-    const repeat = item.specs?.['Раппорт'] || item.size?.match(/подгон\w*\s+([\d.,]+)\s*[cс]м/i)?.[1];
+    const size = item.size?.match(/(\d+(?:[.,]\d+)?)\s*м?\s*[×xх*]\s*(\d+(?:[.,]\d+)?)\s*м(?!м)/i);
+    const repeat = item.specs?.['Раппорт'] || item.size?.match(/подгон[а-яё]*\s*([\d.,]+)\s*[cс]м/i)?.[1];
     const length = size?.[1] || item.specs?.['Длина'];
     const width = size?.[2] || item.specs?.['Ширина'];
     const toMillimeters = (value, scale) => {
@@ -160,6 +161,20 @@ function parseWallpaperSize(item) {
         width: toMillimeters(width, 1000),
         repeat: repeat && /без подгонки/i.test(repeat) ? 0 : toMillimeters(repeat, 10)
     };
+}
+
+function rollEstimate(size, width, height, repeat, joint, shift, extra) {
+    if (!(size.width > 0 && size.length > 0 && width > 0 && height > 0 && extra >= 0)) return null;
+    const strip = height + extra;
+    const strips = Math.ceil(width / size.width);
+    if (joint === 'none') repeat = 0;
+    if (joint === 'straight' && !(repeat > 0)) return null;
+    if (joint === 'offset' && !(shift > 0 && repeat > shift)) return null;
+    const step = joint === 'offset' ? shift : 0;
+    const cut = repeat ? Math.ceil((strip - step) / repeat) * repeat + step : strip;
+    // Allow for the starting pattern phase on each new roll.
+    const perRoll = Math.floor((size.length - (step ? repeat - 1 : 0)) / cut);
+    return perRoll > 0 ? {strips, rolls:Math.ceil(strips / perRoll)} : null;
 }
 
 function setupWallpaperOrder(item, price, amount, from, size) {
@@ -223,6 +238,8 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const result = node('wallpaper-wall-result');
     const apply = node('wallpaper-apply-count');
     const repeatField = form.elements.repeat;
+    const {joint, shift, extra} = form.elements;
+    if (size.repeat === 0) { joint.value = 'none'; joint.disabled = true; }
     let calculated = null;
     trigger.hidden = !size.width || !size.length;
     repeatField.closest('label').hidden = size.repeat !== null;
@@ -232,22 +249,24 @@ function setupWallpaperOrder(item, price, amount, from, size) {
         calculated = null;
         apply.disabled = true;
         result.textContent = '';
+        shift.closest('label').hidden = shift.disabled = joint.value !== 'offset';
+        shift.required = !shift.disabled;
+        repeatField.disabled = joint.value === 'none';
+        repeatField.required = size.repeat === null && ['straight','offset'].includes(joint.value);
         if (!form.checkValidity()) return;
         const width = Math.round(form.elements.width.valueAsNumber * 10);
         const height = Math.round(form.elements.height.valueAsNumber * 10);
         const repeat = size.repeat ?? (repeatField.value ? Math.round(repeatField.valueAsNumber * 10) : null);
-        const strip = height + 100;
-        const cut = repeat ? Math.ceil(strip / repeat) * repeat : strip;
-        const stripsPerRoll = Math.floor(size.length / cut);
-        if (!stripsPerRoll) {
-            result.textContent = 'Для этой высоты рулона не хватает на целое полотно с припуском. Уточните раскрой у специалиста.';
+        const estimate = rollEstimate(size, width, height, repeat, joint.value,
+            Math.round(shift.valueAsNumber * 10), Math.round(extra.valueAsNumber * 10));
+        if (!estimate) {
+            result.textContent = 'Проверьте высоту и припуск. Для смещённой стыковки смещение должно быть меньше раппорта.';
             return;
         }
-        const strips = Math.ceil(width / size.width);
-        calculated = Math.ceil(strips / stripsPerRoll);
-        result.textContent = (repeat === null ? 'Минимум без подгонки: ' : 'Расчётное количество: ') +
-            panelNumber.format(calculated) + ' шт. · полотен на стену: ' + panelNumber.format(strips) +
-            (repeat === null ? '. Уточните раппорт перед заказом.' : '.');
+        calculated = estimate.rolls;
+        result.textContent = 'Рулонов по расчёту ' + calculated + '. Полотен ' + estimate.strips + '.' +
+            (joint.value === 'unknown' ? ' Предварительно. Уточните раппорт и стыковку перед заказом.' :
+             joint.value === 'offset' ? ' С запасом на совмещение рисунка.' : '');
         apply.disabled = calculated > max;
     }
     form.addEventListener('input', calculate);

@@ -56,7 +56,7 @@
   <section id="catalog-hub" aria-labelledby="catalog-hub-title" hidden>
     <h1 id="catalog-hub-title">Каталог</h1>
     <div class="catalog-category-grid">
-      <a href="catalog.html?category=wallpaper&amp;view=collections"><img src="img/collection-covers/home-wallpaper-botanical.webp" alt="" loading="lazy"><span>Обои</span></a>
+      <a href="catalog.html?category=wallpaper"><img src="img/collection-covers/home-wallpaper-botanical.webp" alt="" loading="lazy"><span>Обои</span></a>
       <a href="catalog.html?category=fresco"><img src="img/home-category-wall-art.webp" alt="" loading="lazy"><span>Фрески</span></a>
       <a href="catalog.html?category=bamboo"><img src="img/home-category-bamboo.webp" alt="" loading="lazy"><span>Бамбуковые панели</span></a>
     </div>
@@ -91,8 +91,12 @@
           <a href="?category=bamboo&amp;view=textures">По фактуре</a>
         </nav>
         <nav id="wallpaper-navigation" class="categories category-list wallpaper-navigation" aria-label="Разделы каталога обоев" hidden>
-          <a href="?category=wallpaper&amp;view=products">Карточки товаров</a>
-          <a href="?category=wallpaper&amp;view=collections">Коллекции по брендам</a>
+          <a href="?category=wallpaper&amp;view=style">По стилю и рисунку</a>
+          <a href="?category=wallpaper&amp;view=rooms">По помещениям</a>
+          <a href="?category=wallpaper&amp;view=smart">Умный подбор</a>
+          <a href="?category=wallpaper&amp;view=collections">По коллекциям</a>
+          <a href="?category=wallpaper&amp;view=brands">По брендам</a>
+          <a href="?category=wallpaper&amp;view=products">Смотреть все</a>
         </nav>
         <section id="wallpaper-collections" aria-label="Коллекции обоев по брендам" hidden>
           <div class="wallpaper-controls">
@@ -125,7 +129,12 @@
           </select>
         </div>
         <form class="filters" id="catalog-filters" aria-label="Фильтры каталога" hidden>
+          <p id="finder-note" hidden>Укажите пожелания и цену за рулон. Если точного совпадения нет, покажем, чем отличаются близкие варианты.</p>
           <div class="filter-fields" id="filter-fields"></div>
+          <div class="review-budget">
+            <label>Цена от, ₽<input type="number" step="0.01" min="0" inputmode="decimal" id="price-min"></label>
+            <label>до, ₽<input type="number" step="0.01" min="0" inputmode="decimal" id="price-max"></label>
+          </div>
           <div class="filter-actions">
             <button type="submit" class="filter-apply">Применить</button>
             <button type="button" id="clear">Сбросить фильтры</button>
@@ -137,7 +146,7 @@
           <span>от 2 350 ₽/м² по запросу</span>
         </section>
         <p id="count" role="status" tabindex="-1"></p>
-        <div class="cards" id="cards"></div>
+        <div id="close-matches" hidden></div><div class="cards" id="cards"></div>
         <nav class="pagination" id="pagination" aria-label="Страницы каталога" hidden></nav>
         </div>
     </div>

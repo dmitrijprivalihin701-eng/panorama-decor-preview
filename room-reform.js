@@ -20,6 +20,11 @@ function showSeries(entry, sample) {
     document.title = title + ' — Panorama Decor';
     setShopProductConsultation(title);
     document.getElementById('series-title').textContent = title;
+    productStock(document.getElementById('series-title'), {});
+    const about = document.createElement('section');
+    about.className = 'product-description';
+    renderShopDescription(about, roomReformDescriptions[entry.id]);
+    document.getElementById('series-variant-specs').after(about);
     const breadcrumb = document.getElementById('series-breadcrumb');
     breadcrumb.textContent = ' / ' + entry.title;
     if (sample) {
@@ -47,8 +52,8 @@ function showSeries(entry, sample) {
     addPanelFavorite(cover, title, roomReformSampleImage(sample));
     document.querySelector('.series-details').insertAdjacentHTML('beforeend', addPanelDelivery('series-delivery'));
     const order = setupSeriesConfigurator(entry, sample);
-    const profileOffer = roomReformProfileOffer();
-    const profileOffers = panelProfileExamples.map(([, code]) => ({code, ...profileOffer}));
+    
+    const profileOffers = panelProfileExamples.map(([, code]) => ({code, ...roomReformProfileOffer(code)}));
     addPanelProfileOrdering(galleryProfiles, order, 'room-reform', profileOffers);
     addPanelProfilePreview(document.getElementById('series-media-details'), 'series-installation');
     setupPanelDetailTabs(installation, document.getElementById('series-delivery'));
@@ -120,7 +125,7 @@ function setupSeriesConfigurator(entry, sample) {
             unitAmount: panelPrice,
             priceFrom: startingPrice
         };
-        order.update({width: panel.width, height: panel.height, price: panelPrice, from: startingPrice, image});
+        order.update({reform:true, width: panel.width, height: panel.height, price: panelPrice, from: startingPrice, image});
         status.hidden = true;
     }
 

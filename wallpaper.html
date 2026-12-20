@@ -145,7 +145,10 @@
             <label>Высота стены, см<input name="height" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" required></label>
           </div>
           <label class="wallpaper-wall-repeat" hidden>Раппорт, см<input name="repeat" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="Если известен"></label>
-          <p>В расчёте заложено 10 см на подрезку каждого полотна. Введите размеры одной стены без вычета проёмов.</p>
+          <label>Стыковка полотен<select name="joint"><option value="unknown">Уточнить у поставщика</option><option value="none">Без подгонки</option><option value="straight">Прямая</option><option value="offset">Со смещением</option></select></label>
+          <label hidden>Смещение, см<input type="number" name="shift" min="0.1" max="1000" step="0.1" inputmode="decimal" disabled></label>
+          <label>Запас на подрезку, см<input type="number" name="extra" value="10" min="0" max="100" step="0.1" required></label>
+          <p>По умолчанию заложено 10 см на подрезку каждого полотна. Введите размеры одной стены без вычета проёмов.</p>
           <output id="wallpaper-wall-result" aria-live="polite"></output>
           <div class="shop-product-actions">
             <button class="shop-button shop-button-primary" type="submit">Рассчитать</button>

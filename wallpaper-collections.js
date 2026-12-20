@@ -1,7 +1,10 @@
 function configureWallpaperCollections(showCollections) {
     const navigation = document.getElementById('wallpaper-navigation');
     navigation.hidden = false;
-    navigation.querySelectorAll('a')[showCollections ? 1 : 0].setAttribute('aria-current', 'page');
+    const view = params.get('view') || 'products';
+    for (const a of navigation.querySelectorAll('a')) {
+        if (new URL(a.href).searchParams.get('view') === view) a.setAttribute('aria-current','page');
+    }
     if (!showCollections) return;
 
     document.getElementById('wallpaper-collections').hidden = false;

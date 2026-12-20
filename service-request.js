@@ -39,6 +39,15 @@
     const note = document.getElementById('service-send-note');
     const send = document.getElementById('service-send');
     const consultationEndpoint = form.dataset.consultationEndpoint;
+    const delivery = document.createElement('label');
+    delivery.textContent = 'Получение заказа';
+    const fulfillment = document.createElement('select');
+    fulfillment.name = 'fulfillment';
+    fulfillment.append(new Option('Уточнить у менеджера','manager'), new Option('Самовывоз','pickup'),new Option('Доставка по согласованию','delivery'));
+    delivery.append(fulfillment);
+    form.querySelector('#service-comment-field').before(delivery);
+    let requestId, sent=false;
+    form.addEventListener('input',()=>{ if (!sending) {requestId=undefined;sent=false;send.disabled=false;} });
     const fields = form.elements;
     const requestParams = new URLSearchParams(location.search);
     const requestContext = document.getElementById('service-request-context');
@@ -132,7 +141,7 @@
     function syncOptions() {
         error.hidden = true;
         const preview = options.querySelector('[value="preview"]');
-        const online = consultationMode && Boolean(consultationEndpoint);
+        const online = Boolean(consultationEndpoint);
         send.textContent = online ? 'Отправить заявку' : 'Открыть письмо';
         if (online) {
             note.textContent = 'Дизайнер использует эти данные, чтобы ответить на вашу заявку.';
@@ -192,6 +201,8 @@
             requestContext.hidden = !consultationMode || (!cartItems.length && !productTitle);
             requestContext.textContent = cartRequest ? cartItems.map(item => item.title + ' × ' + item.quantity).join(', ')
                 : productTitle || '';
+            delivery.hidden = fulfillment.disabled = !(cartRequest && consultationMode);
+            if (!delivery.hidden && cartItems.length) requestContext.textContent += '. Предварительно за товары ' + shopCartPricing(cartItems).label + '. Наличие, услуги и стоимость получения подтвердит менеджер.';
             fields.phone.setCustomValidity('');
             fields.name.setCustomValidity('');
             fields.question.setCustomValidity('');
@@ -223,7 +234,11 @@
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (sending) return;
+        if (sending || sent) return;
+        if (cartRequest && consultationMode && (!cartItems.length || JSON.stringify(cartItems)!==JSON.stringify(readShopCart()))) {
+            note.textContent='Корзина пуста или состав изменился. Вернитесь в корзину и проверьте заказ.';
+            return;
+        }
         const selected = selectedServices();
         if (!questionMode && !consultationMode && !selected.length) {
             error.hidden = false;
@@ -238,7 +253,7 @@
         }
         const phone = fields.phone.value.trim();
         const digits = phone.replace(/\D/g, '');
-        if (digits.length < 10 || digits.length > 15) {
+        if (digits.length < 10 || digits.length > 15 || !/^\+?[\d ()-]+$/.test(phone)) {
             fields.phone.setCustomValidity('Введите номер телефона с кодом города или страны.');
             fields.phone.reportValidity();
             return;
@@ -252,8 +267,13 @@
         const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
         const subject = cartRequest && consultationMode ? 'заказ из корзины' : questionMode ? 'вопрос дизайнеру' :
             consultationMode ? 'запрос консультации' : serviceSubject;
-        if (consultationMode && consultationEndpoint) {
+        if (consultationEndpoint) {
             const application = new FormData(form);
+            requestId ||= crypto.randomUUID();
+            application.set('request_id',requestId);
+            application.set('services',consultationMode || questionMode ? '' : selected.join(', '));
+            if (cartRequest && consultationMode) application.set('lines',JSON.stringify(cartItems.map(
+                ({href,sku,quantity,width,height,texture,color,options,accessoryId})=>({href,sku,quantity,width,height,texture,color,options,accessoryId}))));
             application.set('name', name);
             application.set('phone', phone);
             application.set('request', subject);
@@ -267,15 +287,21 @@
                     headers: {Accept: 'application/json'},
                     body: application
                 });
-                if (!response.ok) throw new Error('Request failed');
+                const receipt=await response.json();
+                if (response.status===409 && receipt.reason==='stock') {
+                    note.textContent='Недостаточно товара для заказа. Уточните количество у менеджера.';
+                    return;
+                }
+                if (!response.ok || receipt.accepted!==true || receipt.id!==requestId) throw new Error('Request failed');
+                sent=true;
                 form.reset();
                 syncContact();
-                note.textContent = 'Заявка отправлена дизайнеру.';
+                note.textContent = 'Заявка зарегистрирована. Номер ' + receipt.id;
             } catch {
                 note.textContent = 'Заявку не удалось отправить. Проверьте подключение и повторите попытку.';
             } finally {
                 sending = false;
-                send.disabled = false;
+                send.disabled = sent;
             }
             return;
         }
@@ -286,12 +312,17 @@
             'Удобный способ связи: ' + fields.method.value,
             !fields.address.disabled && contactLabel.textContent + ': ' + fields.address.value.trim(),
             !questionMode && fields.comment.value.trim() && 'Комментарий: ' + fields.comment.value.trim(),
-            consultationMode && requestDetails
+            consultationMode && requestDetails,
+            !delivery.hidden && 'Получение заказа — ' + fulfillment.selectedOptions[0].textContent
         ].filter(Boolean).join('\r\n');
         const draft = document.createElement('a');
         draft.href = 'mailto:lili.mulahanova@yandex.ru?subject=' +
             encodeURIComponent('Panorama Decor — ' + subject) + '&body=' + encodeURIComponent(body);
+        send.disabled=true;
+        sending=true;
         draft.click();
+        note.textContent='Отправьте письмо в почтовом приложении. Если оно не открылось, свяжитесь с менеджером по телефону.';
+        setTimeout(()=>{sending=false;send.disabled=false},2500);
     });
 
     if (requestParams.get('consultation') === '1') {
