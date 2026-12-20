@@ -48,10 +48,10 @@
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
                 resources.push(loadData('collections'), loadScript('wallpaper-collections-data.js?v=fresco-catalog-20261219'),
-                    loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
+                    loadScript('wallpaper-collections.js?v=audit-live-13004026'));
             } else {
                 resources.push(loadData('wallpaper'),loadData('extra-wallpaper'));
-                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=parser-textures-20261218'));
+                if (!searching) resources.push(loadScript('wallpaper-collections.js?v=audit-live-13004026'));
             }
         }
         if (searching || category === 'fresco') {
@@ -69,7 +69,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=stock-facts-20261220');
+        await loadScript('catalog.js?v=audit-live-13004026');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');
