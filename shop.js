@@ -45,8 +45,13 @@ function productStock(anchor, item) {
 }
 
 function productSummary(item) {
-    return [[item.kind, item.brand, item.collection && '«' + item.collection + '»'].filter(Boolean).join(' '),
-        item.sku && 'артикул ' + item.sku, item.texture, item.material, item.size].filter(Boolean).join(', ') + '.';
+    const name = [item.kind, item.brand, item.collection && '«' + item.collection + '»'].filter(Boolean).join(' ');
+    const specs = {...item.specifications, ...item.specs};
+    return [name && name + '.', item.sku && 'Артикул ' + item.sku + '.',
+        (item.material || specs['Материал']) && 'Материал — ' + (item.material || specs['Материал']) + '.',
+        (item.texture || specs['Фактура']) && 'Фактура — ' + (item.texture || specs['Фактура']) + '.',
+        item.size && 'Размер — ' + item.size + '.',
+        specs['Толщина'] && 'Толщина — ' + specs['Толщина'] + '.'].filter(Boolean).join(' ');
 }
 
 function readShopCart() {

@@ -122,6 +122,7 @@ const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
         const id = groupKey === 'art' ? item.brand + ':' + item.sku : item.id;
         const extra = catalogData['extra-' + groupKey]?.[id];
         if (extra) item = {...item, specs:{...item.specs,...extra}};
+        item = groupKey === 'wallpaper' ? wallpaperFacts(item) : catalogStockRecord(item,id);
         const [colors = [], themes = []] = item.category === 'fresco'
             ? pannoFacets[item.brand]?.[item.sku] || []
             : [];
@@ -781,7 +782,8 @@ function createCard(item, index) {
         const status = document.createElement('span');
         status.textContent = item.availability;
         actions.append(status);
-    } else if (item.category === 'wallpaper' && (item.retailPrice || item.supplierPrice)) {
+    }
+    if (item.category === 'wallpaper' && (item.retailPrice || item.supplierPrice)) {
         const price = document.createElement('strong');
         const amount = item.retailPrice || item.supplierPrice;
         price.textContent = amount;
@@ -1046,7 +1048,7 @@ function nearMatches(total,query) {
     const seen=new Set();
     for(const i of records){
         const price=i.discovery.price;
-        if(i.availability || ((priceLow || priceHigh) && (price===null || (priceLow && price<+priceLow) || (priceHigh && price>+priceHigh)))) continue;
+        if(catalogStockBlocksOrder(i) || ((priceLow || priceHigh) && (price===null || (priceLow && price<+priceLow) || (priceHigh && price>+priceHigh)))) continue;
         const values=k=>tests[k]?.(i) || i.facets[k] || [];
         const misses=Object.keys(appliedFilters).filter(k=>appliedFilters[k].length && !appliedFilters[k].some(v=>values(k).includes(v)));
         const k=misses[0];

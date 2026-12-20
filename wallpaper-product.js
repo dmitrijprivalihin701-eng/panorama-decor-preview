@@ -16,6 +16,7 @@ function wallpaperLink(item) {
 }
 
 function renderWallpaperProduct(item, related) {
+    item = wallpaperFacts(item);
     const node = id => document.getElementById(id);
     const product = node('panel');
     const specs = item.specs || {};
@@ -37,7 +38,7 @@ function renderWallpaperProduct(item, related) {
     node('panel-title').textContent = item.title;
     node('panel-collection').textContent = item.collection;
     node('panel-article').textContent = 'Артикул ' + item.sku;
-    node('panel-price').textContent = item.availability || price || 'Стоимость по запросу';
+    node('panel-price').textContent = price || 'Стоимость по запросу';
     node('wallpaper-roll-width').textContent = size.width ? panelNumber.format(size.width / 1000) + ' м' : 'Уточнить';
     node('wallpaper-roll-length').textContent = size.length ? panelNumber.format(size.length / 1000) + ' м' : 'Уточнить';
     node('wallpaper-roll-width').setAttribute('aria-label', 'Ширина: ' + node('wallpaper-roll-width').textContent);
@@ -62,7 +63,7 @@ function renderWallpaperProduct(item, related) {
     const overviewSpecs = overview.map(label => [label, specs[label]]);
     renderWallpaperSpecs(node('panel-specs'), overviewSpecs);
     renderWallpaperSpecs(node('wallpaper-specs').querySelector('dl'), [
-        ['Бренд', item.brand], ['Коллекция', item.collection], ['Артикул', item.sku], ['Размер рулона', item.size],
+        ['Бренд', item.brand], ['Материал', item.material], ['Коллекция', item.collection], ['Артикул', item.sku], ['Размер рулона', item.size],
         ...overviewSpecs
     ]);
 
@@ -159,7 +160,7 @@ function parseWallpaperSize(item) {
     return {
         length: toMillimeters(length, 1000),
         width: toMillimeters(width, 1000),
-        repeat: repeat && /без подгонки/i.test(repeat) ? 0 : toMillimeters(repeat, 10)
+        repeat: repeat && /без подгонки/i.test(repeat) ? 0 : toMillimeters(repeat, /мм/i.test(repeat || '') ? 1 : /\d\s*м\s*$/i.test(repeat || '') ? 1000 : 10)
     };
 }
 
@@ -190,7 +191,7 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const selectedServices = () => services.filter(input => input.checked).map(input => input.value).join(', ');
     const count = () => Math.min(max, Math.max(1, Math.floor(quantity.valueAsNumber || 1)));
     node('wallpaper-unit-price').textContent = amount === null ? price || 'По запросу' : panelMoney(amount, from);
-    cart.hidden = Boolean(item.availability);
+    cart.hidden = catalogStockBlocksOrder(item);
     moveShopActionsOnDesktop(node('wallpaper-desktop-actions'), cart.closest('.shop-product-actions'), node('panel-cart-status'));
     const action = cart.hidden ? null : setupMobileProductAction({
         target: size.width && size.length ? trigger : quantity,

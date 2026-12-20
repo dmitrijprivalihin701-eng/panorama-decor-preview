@@ -8,6 +8,7 @@ if (record) renderPanel(record);
 else document.getElementById('panel-missing').hidden = false;
 
 function renderPanel(item) {
+    item = catalogStockRecord(item,item.id);
     const isStandartPanel = item.id.startsWith('dzsp-standart-');
     const isSupplierPanel = !isWallpaperProduct && item.collection === panels260518Collection.title;
     const supplierCollection = isWallpaperProduct ? null : [slatPanelsCollection, newWallPanelsCollection]
@@ -22,7 +23,7 @@ function renderPanel(item) {
     article.textContent = item.sku ? 'Артикул ' + item.sku : '';
     article.hidden = !item.sku;
     document.getElementById('panel-code').textContent = item.sku ? ' / ' + item.sku : '';
-    document.getElementById('panel-price').textContent = item.availability || item.retailPrice || profileOffer?.priceLabel ||
+    document.getElementById('panel-price').textContent = item.retailPrice || profileOffer?.priceLabel ||
         (item.showReferencePrices && item.supplierPrice ? item.supplierPrice : 'Стоимость по запросу');
     productStock(document.getElementById('panel-price'),item);
     const dimensions = item.size?.match(/^(\d+)\s*×\s*(\d+)\s*×\s*\d+(?:[.,]\d+)?\s*мм/);
@@ -121,14 +122,14 @@ function renderPanel(item) {
         document.getElementById('panel-image-missing'), item.title, item.photos || [item.img].filter(Boolean), item.img);
     const addToCart = document.getElementById('panel-add');
     const request = document.getElementById('panel-request');
-    addToCart.hidden = Boolean(item.availability);
-    request.hidden = Boolean(item.availability);
+    addToCart.hidden = catalogStockBlocksOrder(item);
+    request.hidden = catalogStockBlocksOrder(item);
     const orderContainer = document.getElementById('panel-order-tools');
     const installationId = isStandartPanel ? 'standart-installation' :
         isSupplierPanel ? 'supplier-installation' : 'panel-installation';
     const hasInstallation = document.getElementById(installationId)?.hidden === false;
     const mediaDetails = document.getElementById('panel-media-details');
-    const order = orderContainer && item.kind !== 'Профиль' && !item.availability
+    const order = orderContainer && item.kind !== 'Профиль' && !catalogStockBlocksOrder(item)
         ? setupPanelOrder(orderContainer, hasInstallation ? installationId : '', updateRequestLink)
         : null;
     setupPanelOrderAction(orderContainer, addToCart);

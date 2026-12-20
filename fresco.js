@@ -20,13 +20,14 @@ const product = document.getElementById('product');
 })();
 
 function productPriceLabel(info, reference = info.supplierPrice) {
-    if (info.availability) return info.availability;
+    if (catalogStockBlocksOrder(info)) return info.availability;
     if (info.retailPrice) return info.retailPrice;
     if (!info.showReferencePrices || !reference) return 'Стоимость по размерам';
     return reference;
 }
 
 function showProduct(info, description, related) {
+    info = catalogStockRecord(info, info.brand + ':' + info.sku);
     recordCatalogView(info);
     document.title = info.title + ' — Panorama Decor';
     setShopProductConsultation(info.title);

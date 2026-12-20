@@ -20,7 +20,7 @@ function showSeries(entry, sample) {
     document.title = title + ' — Panorama Decor';
     setShopProductConsultation(title);
     document.getElementById('series-title').textContent = title;
-    productStock(document.getElementById('series-title'), {});
+    productStock(document.getElementById('series-title'), catalogStockRecord({},'rr-'+sample));
     const about = document.createElement('section');
     about.className = 'product-description';
     renderShopDescription(about, roomReformDescriptions[entry.id]);
