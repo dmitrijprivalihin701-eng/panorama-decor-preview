@@ -10,7 +10,7 @@ function finish(int $status,array $body=[]): never {
     exit;
 }
 if (($_SERVER['REQUEST_METHOD']??'')!=='POST') finish(405);
-if (!getenv('PANORAMA_DSN') || !getenv('PANORAMA_ORIGIN')) finish(503);
+if (!getenv('PANORAMA_DSN') || !getenv('PANORAMA_ORIGIN') || !getenv('PANORAMA_USER') || getenv('PANORAMA_PASSWORD') === false) finish(503);
 if (($_SERVER['HTTP_ORIGIN']??'')!==getenv('PANORAMA_ORIGIN')) finish(403);
 if (($_SERVER['CONTENT_LENGTH']??0)>180000) finish(413);
 try {
