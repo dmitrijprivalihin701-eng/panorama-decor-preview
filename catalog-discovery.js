@@ -2,12 +2,13 @@ const featuredCatalogCodes = ['ID139729', 's742', 'C8301', '5064-1'];
 const catalogViewsKey = 'panorama-product-views-v1';
 
 function readCatalogViews() {
+    if (!window.panoramaCookiePreferences?.optionalAllowed()) return {};
     try { return JSON.parse(localStorage.getItem(catalogViewsKey)) || {}; }
     catch { return {}; }
 }
 
 function recordCatalogView(item) {
-    if (!item.brand || !item.sku) return;
+    if (!window.panoramaCookiePreferences?.optionalAllowed() || !item.brand || !item.sku) return;
     try {
         const views = readCatalogViews();
         const key = item.brand + ':' + item.sku;

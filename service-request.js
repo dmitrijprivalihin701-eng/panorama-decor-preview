@@ -142,7 +142,8 @@
         error.hidden = true;
         const preview = options.querySelector('[value="preview"]');
         const online = Boolean(consultationEndpoint);
-        send.textContent = online ? 'Отправить заявку' : 'Открыть письмо';
+        send.textContent = window.PANORAMA_LEGAL_DRAFT !== false ? 'Проверить заявку' : (online ? 'Отправить заявку' : 'Открыть письмо');
+        if (window.PANORAMA_LEGAL_DRAFT !== false) { note.textContent='Демонстрационная заявка: данные не отправляются.'; return; }
         if (online) {
             note.textContent = 'Дизайнер использует эти данные, чтобы ответить на вашу заявку.';
             return;
@@ -169,6 +170,7 @@
             if (typeof dialog.showModal !== 'function') return;
             event.preventDefault();
             const key = link.dataset.serviceDialog;
+            if (fields.pd_consent) fields.pd_consent.checked=false;
             questionMode = key === 'question';
             consultationMode = key === 'consultation';
             const directForm = questionMode || consultationMode;
@@ -264,6 +266,11 @@
             fields.name.reportValidity();
             return;
         }
+        if (!fields.pd_consent?.checked) { fields.pd_consent?.reportValidity(); return; }
+        if (window.PANORAMA_LEGAL_DRAFT !== false) {
+            note.textContent='Демонстрационная заявка заполнена. Данные не отправлены — требуется утверждение реквизитов и документов.';
+            return;
+        }
         const serviceSubject = selected.length === 1 ? selected[0] : 'заявка на услуги';
         const subject = cartRequest && consultationMode ? 'заказ из корзины' : questionMode ? 'вопрос дизайнеру' :
             consultationMode ? 'запрос консультации' : serviceSubject;
@@ -271,6 +278,8 @@
             const application = new FormData(form);
             requestId ||= crypto.randomUUID();
             application.set('request_id',requestId);
+            application.set('pd_consent_version',window.PANORAMA_CONSENT_VERSION || '');
+            application.set('pd_consent_client_time', new Date().toISOString());
             application.set('services',consultationMode || questionMode ? '' : selected.join(', '));
             if (cartRequest && consultationMode) application.set('lines',JSON.stringify(cartItems.map(
                 ({href,sku,quantity,width,height,texture,color,options,accessoryId})=>({href,sku,quantity,width,height,texture,color,options,accessoryId}))));
@@ -307,6 +316,7 @@
         }
         const body = [
             questionMode ? 'Вопрос: ' + question : consultationMode ? 'Запрос консультации' : 'Услуги: ' + selected.join(', '),
+            'Согласие на ПД: ' + (window.PANORAMA_CONSENT_VERSION || '') + ' · ' + new Date().toISOString(),
             'Имя: ' + name,
             'Телефон: ' + phone,
             'Удобный способ связи: ' + fields.method.value,

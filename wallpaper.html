@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<link rel="stylesheet" href="legal-ui.css?v=20261221-1">
+<script src="legal-ui.js?v=20261221-1" defer></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Обои — Panorama Decor</title>
@@ -13,7 +16,7 @@
 <script src="catalog-product-facts.js" defer></script>
 <script src="shop.js?v=audit-live-13004026" defer></script>
 <script src="product-data.js?v=catalog-photos-20261219-e" defer></script>
-<script src="catalog-discovery.js?v=audit-live-13004026" defer></script>
+<script src="catalog-discovery.js?v=legal-draft-1" defer></script>
 <link rel="stylesheet" href="panel-product.css?v=audit-live-13004026">
 <link rel="stylesheet" href="wallpaper-product.css?v=audit-live-13004026">
 <script src="panel-product.js?v=audit-live-13004026" defer></script>
@@ -33,7 +36,7 @@
           <a href="catalog.html">Каталог</a>
           <a href="index-minimal.html#about">Шоурум</a>
           <a href="index-minimal.html#brands">Наши бренды</a>
-          <a href="index-minimal.html#delivery">Доставка и оплата</a>
+          <a href="delivery.html">Доставка и оплата</a>
           <a href="index-minimal.html#contacts">Контакты</a>
         </div>
       </details>
@@ -136,8 +139,9 @@
             <label>Имя<input name="name" autocomplete="name" required maxlength="100" autofocus></label>
             <label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="32"></label>
           </div>
-          <button type="submit" class="shop-button shop-button-primary">Открыть письмо</button>
-          <p>Проверьте и отправьте заявку в почтовом приложении.</p>
+          <label class="pd-consent-label"><input type="checkbox" name="pd_consent" required> <span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>. <a href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>.</span></label>
+          <button type="submit" class="shop-button shop-button-primary">Проверить заявку</button>
+          <p id="pd-repeat-note" aria-live="polite">Демонстрационная форма — данные не отправляются.</p>
         </form>
       </dialog>
       <dialog class="panel-wall-calculator" id="wallpaper-wall" aria-labelledby="wallpaper-wall-title">
@@ -184,7 +188,7 @@
     <div class="product-related-grid"></div>
   </section>
   <p id="panel-missing" hidden>Позиция не найдена. <a href="catalog.html?category=wallpaper">Вернуться в каталог</a>.</p>
-</main>
+</main><footer class="pd-standalone-footer"><div class="pd-contact-strip"><a href="index-minimal.html">PANORAMA WALL DECOR</a><a href="index-minimal.html#directions">Адрес шоурума</a><a href="tel:+79194566977">+7 (919) 456-69-77</a><a href="mailto:lili.mulahanova@yandex.ru">lili.mulahanova@yandex.ru</a></div><div class="pd-legal-footer"><div class="pd-legal-seller">ИП Мулаханова Лилия Марселевна · ИНН 590849165719 · ОГРНИП 326508100465247 · <a href="offer.html#seller">Реквизиты продавца</a><span>Тестовая витрина: документы ожидают утверждения.</span></div><nav class="pd-legal-links" aria-label="Правовая информация"><a href="privacy.html">Политика конфиденциальности</a><a href="consent.html">Согласие на обработку ПД</a><a href="cookies.html">Использование cookie</a><a href="offer.html">Условия продажи (оферта)</a><a href="delivery.html">Доставка и оплата</a><a href="delivery.html#returns">Возврат и претензии</a><button type="button" data-cookie-settings>Настройки cookie</button></nav></div></footer>
 
 <nav class="mobile-bottom-nav" aria-label="Основные действия">
   <a href="catalog.html"><span class="bottom-catalog-icon" aria-hidden="true"></span><span>Каталог</span></a>
