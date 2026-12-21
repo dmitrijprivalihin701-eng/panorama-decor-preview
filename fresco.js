@@ -47,7 +47,7 @@ function showProduct(info, description, related) {
     productStock(document.getElementById('product-title'),info);
     const productKind = category === 'wallpaper' ? 'Обои' : category === 'panno' ? 'Панно' : info.kind || 'Фреска';
     document.getElementById('product-type').textContent = productKind;
-    document.getElementById('product-kind').textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
+    document.getElementById('product-kind').textContent = [...new Set([info.brand, info.collection].filter(Boolean))].join(' · ');
     document.getElementById('product-title').textContent = info.title;
     document.getElementById('product-price').textContent = productPriceLabel(info);
     renderShopDescription(document.getElementById('product-description'), conciseWallArtDescription(description || info.description || productSummary({...info,kind:info.kind || productKind}), info.sku));
@@ -85,11 +85,11 @@ function showProduct(info, description, related) {
 
     const specs = document.getElementById('product-specs');
     for (const [label, value] of [
-        ['Артикул', info.sku], ['Тип', info.kind || 'Фреска'], ['Серия', info.collections?.join(' · ') || info.collection], ['Дизайн', info.author],
-        ['Сюжет', (info.themes || info.tags)?.join(', ')], ['Материал', info.material], ['Размер полотна', 'По ширине и высоте стены'], ['Размер сюжета', info.referenceSize],
+        ['Артикул', info.sku], ['Бренд',info.brand], ['Категория', category === 'wallpaper' ? 'Обои' : 'Фрески'], ['Тип', info.kind || 'Фреска'], ['Серия', info.collection], ['Дизайн', info.author],
+        ['Сюжет', (info.themes || info.tags)?.join(', ')], ['Материал', info.material], ['Размер полотна', info.collection === 'SALE' ? info.size || info.referenceSize : info.kind === 'Фактура фрески' ? '' : 'По ширине и высоте стены'], ['Размер сюжета', info.referenceSize],
         ['Минимальный метраж', info.minimumArea],
-        ['Фактура', !info.textures?.length && info.texture],
-        ...Object.entries(info.specifications || {})
+        ['Фактура', productTextures(info).map(t=>t.name).join(', ') || info.texture || (info.brand === 'CoDe' ? 'Код материала указан в артикуле' : 'Уточняется при заказе')],
+        ...Object.entries({...info.specs,...info.specifications}).filter(([label]) => !['Артикул','Бренд','Категория','Тип','Серия','Дизайн','Сюжет','Материал','Размер полотна','Размер сюжета','Минимальный метраж','Фактура'].includes(label))
     ]) {
         if (!value) continue;
         const row = document.createElement('div');
@@ -378,7 +378,7 @@ function configureRequest(info, selectedColor, productKind) {
             action.update(sizeLabel + ' · ' + total);
             return;
         }
-        const option = textures.find(entry => entry.name === texture.value);
+        const option = textures.find(entry => entry.name === texture.value && !entry.unavailable);
         estimate.hidden = !(area && info.showReferencePrices && option?.price);
         if (estimate.hidden) {
             action.update(sizeLabel);
@@ -403,10 +403,10 @@ function configureRequest(info, selectedColor, productKind) {
     });
     texture.addEventListener('change', () => {
         for (const swatch of grid.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
-        const option = textures.find(entry => entry.name === texture.value);
-        if (option?.format) document.getElementById('product-type').textContent = option.format;
+        const option = textures.find(entry => entry.name === texture.value && !entry.unavailable);
+        document.getElementById('product-type').textContent = option?.format || productKind;
         const reference = option?.price ? frescoPricePerMeter(option.price) : info.supplierPrice;
-        const unpricedRFrescoFinish = info.brand === 'RFresco' && info.collection !== 'SALE' && option && !option.price;
+        const unpricedRFrescoFinish = option && !option.price && info.showReferencePrices && info.collection !== 'SALE' && !option.retailPrice && !info.retailPrice;
         document.getElementById('product-price').textContent = unpricedRFrescoFinish
             ? 'Стоимость фактуры по запросу'
             : option?.retailPrice || productPriceLabel(info, reference);
@@ -456,7 +456,11 @@ function configureRequest(info, selectedColor, productKind) {
     }
     form.addEventListener('submit', event => {
         event.preventDefault();
-        if (!form.reportValidity()) return;
+        const requiresSize = !form.dataset.textureAssistance && (event.submitter?.value === 'cart' || (isPanno && event.submitter?.value === 'quote'));
+        if (requiresSize && selectedColor()?.available !== false && !form.reportValidity()) return;
+        if (event.submitter?.value === 'cart' && textures.length && !textures.some(t=>t.name===texture.value&&!t.unavailable)) {
+            texture.setCustomValidity('Выберите доступную фактуру'); texture.reportValidity(); texture.setCustomValidity(''); return;
+        }
         const [width, height] = dimensions();
         const color = selectedColor();
         const extras = [
@@ -492,7 +496,7 @@ function configureRequest(info, selectedColor, productKind) {
         const lines = [
             (needsAvailability ? 'Хочу уточнить наличие: ' : 'Хочу рассчитать: ') + info.title,
             'Артикул: ' + info.sku,
-            'Коллекция: ' + (isPanno ? [info.brand, info.collection].filter(Boolean).join(' · ') : info.brand),
+            'Коллекция: ' + (isPanno ? [...new Set([info.brand, info.collection].filter(Boolean))].join(' · ') : info.brand),
             width > 0 && height > 0 && (isPanno ? 'Размер панно: ' : 'Размер стены: ') + width + ' × ' + height + ' см',
             color && color.label,
             form.dataset.textureAssistance ? 'Нужна консультация по выбору фактуры.' :
@@ -534,6 +538,9 @@ function configureTextureGuide(info, textures) {
             /суперфасад/i.test(option.name) ? 'Фасадный вариант. Условия применения подтвердим при расчёте.' :
             'Сравните рельеф с соседними вариантами на образце при освещении вашей комнаты.');
         row.append(term, detail);
+        if (!option.image && option.source) {
+            const reference = document.createElement('a'); reference.href=option.source; reference.target='_blank'; reference.rel='noopener noreferrer'; reference.textContent='Описание у производителя'; detail.append(' · ',reference);
+        }
         if (option.samples?.length) {
             const samples = document.createElement('dd');
             samples.className = 'texture-guide-samples';

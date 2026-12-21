@@ -115,7 +115,7 @@ if (isWallArt) {
     }
 }
 const artBrand = artBrands.has(params.get('brand')) ? params.get('brand') : '';
-const showBrandIndex = isWallArt && !artBrand && params.get('view') !== 'all';
+const showBrandIndex = false;
 const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
     .map(item => {
         const groupKey = item.category === 'fresco' ? 'art' : item.category === 'bamboo' ? 'panel' : 'wallpaper';
@@ -142,7 +142,7 @@ const appliedChips = document.getElementById('applied-filters');
 const searchToggle = document.getElementById('catalog-search-toggle');
 const filtersToggle = document.getElementById('catalog-filters-toggle');
 const searchPanel = document.getElementById('catalog-search-panel');
-const inlineSearch = categoryKey === 'wallpaper' && !showWallpaperCollections && !searchAll;
+const inlineSearch = ['wallpaper','fresco'].includes(categoryKey) && !showWallpaperCollections && !searchAll;
 if (inlineSearch) {
     searchToggle.replaceWith(searchPanel);
     searchPanel.classList.add('catalog-search-inline');
@@ -322,7 +322,7 @@ function renderPagination(totalPages, currentPage) {
 
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
     isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
-    supplierPanelCollection?.details.title || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || (categoryKey === 'wallpaper' && typeof wallpaperDiscovery !== 'undefined' && wallpaperDiscovery.resultTitle(params)) || category.title;
+    supplierPanelCollection?.details.title || (isWallArt && params.get('f-collection')) || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || (categoryKey === 'wallpaper' && typeof wallpaperDiscovery !== 'undefined' && wallpaperDiscovery.resultTitle(params)) || (isWallArt && frescoDiscovery.resultTitle(params)) || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
 document.getElementById('breadcrumb-category').textContent = artBrand || isStandart || isPanels260518 || supplierPanelCollection
@@ -340,7 +340,7 @@ if (isPanelCatalog) {
 }
 document.getElementById('catalog-custom-art').hidden = categoryKey !== 'fresco';
 const brandNavigation = document.querySelector('.catalog-fresco-navigation');
-brandNavigation.hidden = !isWallArt || showBrandIndex;
+brandNavigation.hidden = !isWallArt || Boolean(params.get('from'));
 brandNavigation.setAttribute('aria-label', 'Навигация по брендам');
 document.getElementById('fresco-return').href = '?' + new URLSearchParams({category: categoryKey});
 search.placeholder = (inlineSearch || searchAll || isWallArt || isStandart) ? 'Название или артикул' : isRoomReform ? 'Например, имитация шёлка' : 'По названию, материалу или фактуре';
@@ -501,7 +501,7 @@ for (const item of records) {
     }
 }
 const updateFilterSummaries = [];
-const collectionNames = item => item.collections || [item.collection].filter(Boolean);
+const collectionNames = item => item.collections?.length ? item.collections : [item.collection].filter(Boolean);
 if (!panelGroupView && !showWallpaperCollections && !isRoomReform) {
     updateFilterSummaries.push(createFilter('brand', 'Бренд', 'Все бренды', records.map(item => item.brand).filter(Boolean).sort(collator.compare)));
 }
@@ -590,17 +590,24 @@ function updateTopicButtons() {
 }
 
 function updateAppliedChips() {
-    if (categoryKey === 'wallpaper' && !searchAll && typeof wallpaperDiscovery !== 'undefined') {
+    if (['wallpaper','fresco'].includes(categoryKey) && !searchAll) {
+        const visual = isWallArt ? frescoDiscovery : wallpaperDiscovery;
         const back = document.getElementById('wp-results-back');
         const from = params.get('from');
-        const label = Object.hasOwn(wallpaperDiscovery.groups,from) && wallpaperDiscovery.groups[from];
+        const label = Object.hasOwn(visual.groups,from) && visual.groups[from];
         if (back && label) {
             back.hidden = false;
-            back.href = wallpaperDiscovery.url({view:from});
+            back.href = visual.url({view:from});
             back.textContent = '← ' + label;
         }
+        if (isWallArt && from === 'collections') {
+            const title = appliedFilters.collection.length===1 ? appliedFilters.collection[0] : artBrand || category.title;
+            document.getElementById('category-title').textContent=title;
+            document.getElementById('breadcrumb-category').textContent=' / Фрески / '+title;
+            document.title=title+' — Panorama Decor';
+        }
         if (from === 'rooms') {
-            const title = wallpaperDiscovery.resultTitle(new URLSearchParams({from, ...(appliedFilters.room.length===1?{'f-room':appliedFilters.room[0]}:{})})) || 'Обои';
+            const title = visual.resultTitle(new URLSearchParams({from, ...(appliedFilters.room.length===1?{'f-room':appliedFilters.room[0]}:{})})) || category.title;
             document.getElementById('category-title').textContent = title;
             document.getElementById('breadcrumb-category').textContent = ' / ' + title;
             document.title = title + ' — Panorama Decor';
@@ -743,10 +750,10 @@ function createCard(item, index) {
     }
     const meta = document.createElement('dl');
     meta.className = 'catalog-card-meta';
-    const categoryValue = addCardFact(meta, item.author ? 'Дизайн' : 'Категория');
+    const categoryValue = addCardFact(meta, item.author && item.category !== 'fresco' ? 'Дизайн' : 'Категория');
     const categoryName = categories[item.category].title;
     const collection = item.collection || item.kind;
-    categoryValue.textContent = item.author ||
+    categoryValue.textContent = (item.category === 'fresco' ? (item.discovery.subjects[0] || item.collection || 'Фрески') : item.author) ||
         (searchAll && collection ? categoryName + ' · ' + collection : collection || categoryName);
     if (item.category === 'wallpaper') {
         meta.classList.add('catalog-card-pattern');
@@ -813,6 +820,11 @@ function createCard(item, index) {
             const price = document.createElement('strong');
             price.className = 'catalog-card-price';
             price.textContent = item.supplierPrice;
+            actions.append(price);
+        }
+        if (item.category === 'fresco' && !(item.showReferencePrices && item.supplierPrice)) {
+            const price = document.createElement('strong');
+            price.textContent = 'Цена по запросу';
             actions.append(price);
         }
         const request = document.createElement('a');
@@ -1043,10 +1055,11 @@ if (inlineSearch && ['style','rooms','smart','brands'].includes(finder)) {
         if(field) filterFields.prepend(field);
     }
     const note = document.getElementById('finder-note');
+    if (isWallArt) note.textContent='Выберите сюжет, помещение, цвет и бюджет. Цены зависят от материала и единицы расчёта.';
     note.hidden=!smartMode;
     if (!params.has('page') && !initialQuery && !priceLow && !priceHigh && !Object.values(appliedFilters).some(a=>a.length)) {
         showCatalogPanel(filterForm);
-        if (!smartMode) filterFields.querySelector('details').open=true;
+        if (!smartMode && filterFields.querySelector('details')) filterFields.querySelector('details').open=true;
     }
 }
 function nearMatches(total,query) {

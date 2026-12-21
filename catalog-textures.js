@@ -56,12 +56,12 @@ const catalogTextures = {
         {"name": "Facade", "price": 7300, "source": "https://rfresco.ru/catalog/les/les058/"},
     ],
     "Ортограф": [
-        {"name": "ECO Фреска «Бархат»", "code": "FX", "price": 3190},
-        {"name": "ECO Фреска «Бархат+»", "code": "FX+", "price": 4180},
-        {"name": "ECO Фреска «Бархат Золото»", "code": "FX-G", "price": 3520},
-        {"name": "ECO Фреска «Бархат Серебро»", "code": "FX-S", "price": 3520},
-        {"name": "ECO фреска «Бриз»", "code": "FW", "price": 5090},
-        {"name": "ECO фреска «Перламутр»", "code": "FZ", "price": 6690},
+        {"name": "ECO Фреска «Бархат»", "code": "FX", "image": "https://static.ortograf.ru/i/texture/barhat.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, мягкая шероховатая поверхность", "price": 3190},
+        {"name": "ECO Фреска «Бархат+»", "code": "FX+", "image": "https://static.ortograf.ru/i/texture/barhat-%281%29.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, декоративная штукатурка с влагостойким лаком", "price": 4180},
+        {"name": "ECO Фреска «Бархат Золото»", "code": "FX-G", "image": "https://static.ortograf.ru/i/texture/barhat-zoloto.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, золотистый блеск", "price": 3520},
+        {"name": "ECO Фреска «Бархат Серебро»", "code": "FX-S", "image": "https://static.ortograf.ru/i/texture/barhat-serebro.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, серебристый блеск", "price": 3520},
+        {"name": "ECO фреска «Бриз»", "code": "FW", "image": "https://static.ortograf.ru/i/texture/FW_Eko-freska_Briz.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, мелкий шероховатый рельеф", "price": 5090},
+        {"name": "ECO фреска «Перламутр»", "code": "FZ", "image": "https://static.ortograf.ru/i/texture/ECO-freska-Perlamutr-FZ_2.jpg?h=1000&m=0&w=1000", "source":"https://www.ortograf.ru/texture/freski-eco", "description":"Флизелин, перламутровое защитное покрытие", "price": 6690},
         {"name": "Флок", "code": "FLK", "image": "https://static.ortograf.ru/i/texture/Fotooboi-besshovnye-Flok.jpg?h=1000&m=0&w=1000", "price": 5890},
         {"name": "Филиграна", "code": "FM-F", "image": "https://static.ortograf.ru/i/texture/FM-F_Filigrana.jpg?h=1000&m=0&w=1000", "price": 5390},
         {"name": "Флора", "code": "FLN", "image": "img/textures/ortograf-03.jpg", "source": "https://static.ortograf.ru/i/texture/FL-Flora.jpg?h=1000&m=0&w=1000", "price": 5990},
@@ -74,26 +74,26 @@ const catalogTextures = {
         {"name": "Флорентина Суперфасад", "code": "FFSO", "image": "https://static.ortograf.ru/i/texture/FFSO-%281%29.jpg?h=1000&m=0&w=1000", "price": 9990}
     ],
     "FACTURA": [
-        {name: 'Премиум текстиль', image: 'img/factura/materials/premium-textile.webp'},
-        {name: 'Премиум флиз грейн', image: 'img/factura/materials/premium-fliz-grain.webp'},
-        {name: 'Скин', image: 'img/factura/materials/skin.webp'},
-        {name: 'Смарт текстиль', image: 'img/factura/materials/smart-textile.webp'},
-        {name: 'Эко текстиль', image: 'img/factura/materials/eco-textile.webp'},
-        {name: 'Эко флизелин', image: 'img/factura/materials/eco-flizelin.webp'}
+        {name: 'Премиум текстиль', price: 9390, description: 'Полиэстер · единое полотно · до 308 см · 250 г/м²', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/premium-textile.webp'},
+        {name: 'Премиум флиз грейн', price: 4690, description: 'Флизелин с виниловым покрытием · полосы до 100 см · 240 г/м²', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/premium-fliz-grain.webp'},
+        {name: 'Скин', price: 4390, description: 'Полиэстер · гладкая матовая поверхность · до 317,7 см · сухая уборка', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/skin.webp'},
+        {name: 'Смарт текстиль', price: 8390, description: 'Полиэстер · единое полотно · до 317,7 см · 220 г/м²', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/smart-textile.webp'},
+        {name: 'Эко текстиль', price: 7390, description: 'Полиэстер · единое полотно · до 308 см · 190 г/м²', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/eco-textile.webp'},
+        {name: 'Эко флизелин', price: 3690, description: 'Флизелин с акриловым покрытием · полосы до 100 см · сухая уборка', source: 'https://ffactura.ru/catalog/', image: 'img/factura/materials/eco-flizelin.webp'}
     ],
     "Room Reform": [
         {"name":"Флиз RM"},
         {"name":"Винил RZ"}
     ],
     "Creativille": [
-        {name: 'Рогожка', price: 3800, description: 'Шовное полотно с лёгким рельефом.'},
+        {name: 'Рогожка', image:'https://creativille.ru/upload/resize_cache/iblock/f4c/400_400_240cd750bba9870f18aada2478b24840a/j73a2vo1z9qy7f3nxpffksntzbtb7p30.jpg', source:'https://creativille.ru/price/', price: 3800, description: 'Шовное полотно с лёгким рельефом.'},
         {name: 'Песок', price: 4700, image: 'img/textures/creativille/sand.webp', description: 'Шовное полотно с мелкозернистым рельефом.'},
-        {name: 'Кора', price: 5200, description: 'Шовное полотно со слабо выраженным рельефом.'},
-        {name: 'Шелкон', price: 5200, description: 'Шовное полотно с выраженным рельефом.'},
-        {name: 'Лён', price: 5500, description: 'Шовное полотно с лёгкой фактурой ткани.'},
-        {name: 'Бриз', price: 5500, description: 'Шовное полотно со слабо выраженным рельефом.'},
-        {name: 'Бетон', price: 5500, description: 'Бесшовное полотно с фактурой бетона.'},
-        {name: 'Хлопок', price: 5500, description: 'Бесшовное полотно с фактурой ткани.'},
+        {name: 'Кора', image:'https://creativille.ru/upload/resize_cache/iblock/611/400_400_240cd750bba9870f18aada2478b24840a/mm1smqeifv3ku12q3zbho60svasyo0qo.jpg', source:'https://creativille.ru/price/', price: 5200, description: 'Шовное полотно со слабо выраженным рельефом.'},
+        {name: 'Шелкон', image:'https://creativille.ru/upload/resize_cache/iblock/133/400_400_240cd750bba9870f18aada2478b24840a/moqtkuxlydax2kurdwrf3rx2w30czve8.jpg', source:'https://creativille.ru/price/', price: 5200, description: 'Шовное полотно с выраженным рельефом.'},
+        {name: 'Лён', image:'https://creativille.ru/upload/resize_cache/iblock/754/400_400_240cd750bba9870f18aada2478b24840a/e8mryge3jx8mchvac054u72ltx2n1tg7.jpg', source:'https://creativille.ru/price/', price: 5500, description: 'Шовное полотно с лёгкой фактурой ткани.'},
+        {name: 'Бриз', image:'https://creativille.ru/upload/resize_cache/iblock/765/400_400_240cd750bba9870f18aada2478b24840a/5j1e7jd0limp74f32jfcq7fsuzuj9orw.jpg', source:'https://creativille.ru/price/', price: 5500, description: 'Шовное полотно со слабо выраженным рельефом.'},
+        {name: 'Бетон', image:'https://creativille.ru/upload/resize_cache/iblock/05e/400_400_240cd750bba9870f18aada2478b24840a/yn5g1uwxaz8qu0rtqrhlkegvptzid88u.jpg', source:'https://creativille.ru/price/', price: 5500, description: 'Бесшовное полотно с фактурой бетона.'},
+        {name: 'Хлопок', image:'https://creativille.ru/upload/resize_cache/iblock/a3c/400_400_240cd750bba9870f18aada2478b24840a/8qw7kq4mliym3ryg3q1gbbcgaftkusdz.jpg', source:'https://creativille.ru/price/', price: 5500, description: 'Бесшовное полотно с фактурой ткани.'},
         {name: 'Мрамор', price: 6800, image: 'img/textures/creativille/marble.webp', description: 'Шовное полотно с выраженным рельефом.'}
     ]
 };

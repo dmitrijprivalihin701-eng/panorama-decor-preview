@@ -17,12 +17,12 @@ function setupWallArtProduct(product, info, photos, category, getArtwork) {
     const kind = copy.querySelector('#product-type');
     article.prepend(kind);
     const collection = copy.querySelector('#product-kind');
-    if (info.collection) {
+    if (info.collection && info.brand!==info.collection) {
         const crumb = document.createElement('span');
         crumb.textContent = ' / ' + info.collection;
         document.getElementById('product-category').after(crumb);
     }
-    collection.textContent = [info.brand, info.collection].filter(Boolean).join(' · ');
+    collection.textContent = [...new Set([info.brand, info.collection].filter(Boolean))].join(' · ');
     setupPannoGallery(photo, photos, info);
     if (info.cleanDesignCredit) {
         const credit = document.createElement('a');

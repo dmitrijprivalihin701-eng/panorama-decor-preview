@@ -29,9 +29,27 @@ const catalogSubjects = {
     'Птицы и животные': /птиц|журавл|животн|фламинго|сафари/i,
     'Орнамент': /орнамент|вензел/i
 };
+const frescoSubjects = {
+    'Природа': /природ|пейзаж|горы|горный|лес|деревья|море|тропик|ботаник|tropical|magic wood|сады|джунгл/i,
+    'Цветы': /цветы|цветоч|орхиде|магнол|альстромер|пионы|роза/i,
+    'Абстракция': /абстрак|график|градиент|флюид/i,
+    'Геометрия': /геометр|ромб|клетк|geometric/i,
+    'Полосы': /полос/i, 'Однотонные': /однотон|без рисунка|окрашенной стены/i,
+    'Растительные мотивы': /растени|растительн|листья|ветки|листва|пальм/i, 'Дамаск': /дамаск/i,
+    'Имитация ткани': /ткань|имитация ткани|текстил|ш[её]лк/i, 'Имитация камня': /камень|каменн|мрамор/i,
+    'Имитация бетона': /бетон/i, 'Имитация дерева': /дерево|древесн/i,
+    'Имитация штукатурки': /штукатурк/i, 'Детские рисунки': /игрушк|мультяш|динозавр|детские|baby pictures|baby smart/i,
+    'Птицы и животные': /птиц|журавл|животн|фламинго|сафари|анимал/i,
+    'Орнамент': /орнамент|вензел/i
+};
 const catalogColors = ['Белый','Бежевый','Серый','Чёрный','Коричневый','Зелёный','Синий','Голубой','Розовый','Красный','Жёлтый','Фиолетовый','Оранжевый','Золотой'];
 const catalogRooms = {
     'Гостиная': /гостин/i, 'Спальня': /спальн/i, 'Детская': /детск/i,
+    'Кухня': /кухн/i, 'Прихожая': /прихож|коридор/i, 'Кабинет': /кабинет/i, 'Коммерческие помещения': /коммерческ|офис/i,
+    'Ванная': /ванн/i, 'Столовая': /столов/i
+};
+const frescoRooms = {
+    'Гостиная': /гостин/i, 'Спальня': /спальн|над кроватью/i, 'Детская': /детск|для (?:мальчика|девочки|малышей|подростков)|baby pictures|baby smart/i,
     'Кухня': /кухн/i, 'Прихожая': /прихож|коридор/i, 'Кабинет': /кабинет/i, 'Коммерческие помещения': /коммерческ|офис/i,
     'Ванная': /ванн/i, 'Столовая': /столов/i
 };
@@ -46,7 +64,8 @@ function catalogDiscovery(item) {
     const specs = {...item.specs, ...item.specifications};
     const list = value => String(value || '').split(/[,;|]/).map(part => part.trim()).filter(Boolean);
     const tagged = [...(item.tags || []), ...(item.themes || []), item.collection].filter(Boolean).join(' ');
-    const subjectText = [item.title, specs['Рисунок'], specs['Сюжет'], item.category === 'bamboo' && item.texture, ...(item.themes || [])].filter(Boolean).join(' ');
+    const art = item.category === 'fresco';
+    const subjectText = [item.title, ...(art ? [item.collection,...(item.collections || []),...(item.tags || [])] : []), specs['Рисунок'], specs['Сюжет'], item.category === 'bamboo' && item.texture, ...(item.themes || [])].filter(Boolean).join(' ');
     const match = (dictionary, value) => Object.keys(dictionary).filter(label => dictionary[label].test(value));
     const colors = [...(item.colors || []), ...list(specs['Цвет'])];
     for (const tag of item.tags || []) {
@@ -60,9 +79,9 @@ function catalogDiscovery(item) {
     const date = explicitDate ? Date.parse(String(explicitDate)) || 0 : 0;
     return {
         colors: [...new Set(colors.map(value=>catalogColors.find(c=>c.toLowerCase().replaceAll('ё','е')===value.toLowerCase().replaceAll('ё','е')) || value))],
-        subjects: match(catalogSubjects, subjectText),
-        rooms: match(catalogRooms, [specs['Помещение'], specs['Назначение']].filter(Boolean).join(' ')),
-        styles: match(catalogStyles, [specs['Стиль'], specs['Стиль интерьера'], ...(item.tags || []).filter(t=>/стиль|классика|минимализм|лофт|прованс/i.test(t))].filter(Boolean).join(' ')),
+        subjects: match(art ? frescoSubjects : catalogSubjects, subjectText),
+        rooms: match(art ? frescoRooms : catalogRooms, [specs['Помещение'], specs['Назначение'], ...(art ? [item.collection,...(item.collections || []),...(item.tags || []),...(item.themes || []),item.description] : [])].filter(Boolean).join(' ')),
+        styles: match(catalogStyles, [specs['Стиль'], specs['Стиль интерьера'], ...(art ? [item.collection,...(item.collections || []),...(item.tags || [])] : []), ...(item.tags || []).filter(t=>/стиль|классика|минимализм|лофт|прованс/i.test(t))].filter(Boolean).join(' ')),
         price,
         date,
         novelty: Number(Boolean(item.isNew || /новинк/i.test(tagged))),

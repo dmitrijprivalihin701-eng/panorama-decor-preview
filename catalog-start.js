@@ -27,6 +27,7 @@
 
     const data = Object.create(null);
     const wallpaperChooser = category === 'wallpaper' ? wallpaperDiscovery.chooser(params) : null;
+    const frescoChooser = category === 'fresco' ? frescoDiscovery.chooser(params) : null;
     async function loadData(key) {
         const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'catalog-photos-20261219-e', collections: 'fresco-catalog-20261219', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
@@ -48,6 +49,11 @@
         if (wallpaperChooser) {
             if (wallpaperChooser !== 'home') await Promise.all([loadData('wallpaper'),loadData('extra-wallpaper')]);
             wallpaperDiscovery.show(wallpaperChooser,data);
+            return;
+        }
+        if (frescoChooser) {
+            if (frescoChooser !== 'home') await Promise.all([loadData('extra-art'),loadData('art-fresco'),loadData('art-panno'),loadScript('panno-facets.js')]);
+            frescoDiscovery.show(frescoChooser,data);
             return;
         }
         const resources = [];
@@ -75,7 +81,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=variant2-1');
+        await loadScript('catalog.js?v=fresco-visual-1');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

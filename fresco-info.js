@@ -236,6 +236,9 @@ function frescoInfo(item) {
     if (item.brand === 'CoDe') {
         const [base, design] = item.sku.split(' ');
         const pattern = codePatternFiles[design];
+        combined.specifications = {...combined.specifications, 'Код материала':base, 'Единица расчёта':'Погонный метр'};
+        if (/^(R1B|RB1)$/.test(base)) combined.specifications['Ширина полотна']='96 см';
+        if (/^(R1Z|RZ1|R1M|RM1|R1A|RA1)$/.test(base)) combined.specifications['Ширина полотна']='100 см';
         const rate = codeRunningMeterRates[base];
         if (pattern) {
             combined.patternImage = pattern;
@@ -257,7 +260,15 @@ function frescoInfo(item) {
             combined.textures = catalogTextures.RFresco;
         }
     }
-    const rates = (combined.textures || []).filter(texture => !texture.unavailable).map(texture => texture.price).filter(price => Number.isFinite(price) && price > 0);
+    // Keep supplier collection names; use the brand as the index when the supplier has no series.
+    combined.collection ||= combined.collections?.[0] || combined.brand;
+    if (!combined.collections?.length) combined.collections = [combined.collection];
+    if (combined.collection && !combined.collections.includes(combined.collection)) combined.collections = [combined.collection,...combined.collections];
+    if (!combined.material && combined.brand === 'RFresco' && combined.collection !== 'SALE') combined.material = 'Флизелиновая основа и декоративное покрытие (зависит от фактуры)';
+    if (!combined.material && combined.brand === 'Room Reform') combined.material = 'Флизелин или винил';
+    if (!combined.material && combined.brand === 'Ортограф' && combined.kind === 'Фреска') combined.material = 'Декоративная штукатурка или ЭКО-фактура';
+    if (combined.brand === 'Creativille' && combined.kind === photoPannoTitle) combined.showReferencePrices = true;
+    const rates = productTextures(combined).filter(texture => !texture.unavailable).map(texture => texture.price).filter(price => Number.isFinite(price) && price > 0);
     if (rates.length) {
         combined.supplierPrice = 'от ' + frescoPricePerMeter(Math.min(...rates));
     }
