@@ -74,7 +74,8 @@ function catalogDiscovery(item) {
     }
     const rawPrice = item.retailPrice || (item.showReferencePrices ? item.supplierPrice : '');
     const amount = String(rawPrice || '').match(/\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?/)?.[0];
-    const price = amount ? Number(amount.replace(/\s/g, '').replace(',', '.')) : null;
+    const priceUnit = art ? (/пог\.?\s*м/i.test(rawPrice || '') ? 'Погонный метр' : /полотно|панел[ьи]/i.test(rawPrice || '') ? 'Полотно' : 'м²') : '';
+    const price = amount && (!art || priceUnit==='м²') ? Number(amount.replace(/\s/g, '').replace(',', '.')) : null;
     const explicitDate = item.createdAt || item.dateAdded || item.publishedAt || specs['Год'];
     const date = explicitDate ? Date.parse(String(explicitDate)) || 0 : 0;
     return {
@@ -82,14 +83,16 @@ function catalogDiscovery(item) {
         subjects: match(art ? frescoSubjects : catalogSubjects, subjectText),
         rooms: match(art ? frescoRooms : catalogRooms, [specs['Помещение'], specs['Назначение'], ...(art ? [item.collection,...(item.collections || []),...(item.tags || []),...(item.themes || []),item.description] : [])].filter(Boolean).join(' ')),
         styles: match(catalogStyles, [specs['Стиль'], specs['Стиль интерьера'], ...(art ? [item.collection,...(item.collections || []),...(item.tags || [])] : []), ...(item.tags || []).filter(t=>/стиль|классика|минимализм|лофт|прованс/i.test(t))].filter(Boolean).join(' ')),
-        price,
+        price, priceUnit,
         date,
         novelty: Number(Boolean(item.isNew || /новинк/i.test(tagged))),
         coating: item.kind || ({wallpaper:'Обои', fresco:'Фреска', panno:'Панно', bamboo:'Стеновая панель'}[item.category])
     };
 }
 
-function catalogPriceBand(price) {
+function catalogPriceBand(price, unit) {
+    if (unit === 'Погонный метр') return 'Цена за погонный метр';
+    if (unit === 'Полотно') return 'Цена за полотно';
     if (price === null) return 'По запросу';
     if (price < 3000) return 'До 3 000 ₽';
     if (price < 6000) return '3 000–5 999 ₽';

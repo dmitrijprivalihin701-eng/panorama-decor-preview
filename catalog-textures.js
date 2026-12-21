@@ -99,6 +99,7 @@ const catalogTextures = {
 };
 
 function productTextures(item) {
+    if (item.brand === 'CoDe') return []; // The selected material is fixed by the article code, not priced by m².
     if (item.brand === 'Creativille' && item.kind === 'Фотообои-панно' && !item.textures?.length) {
         return catalogTextures.Creativille;
     }

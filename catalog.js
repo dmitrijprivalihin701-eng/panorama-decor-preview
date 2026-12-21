@@ -522,7 +522,7 @@ if (!panelGroupView && !isRoomReform) {
         createFilter('subject', 'Сюжет', 'Все сюжеты', records.flatMap(item=>item.discovery.subjects)),
         createFilter('room', 'Помещение', 'Все помещения', records.flatMap(item=>item.discovery.rooms)),
         createFilter('style', 'Стиль интерьера', 'Все стили', records.flatMap(item=>item.discovery.styles)),
-        createFilter('priceBand', 'Стоимость', 'Любая стоимость', records.map(item=>catalogPriceBand(item.discovery.price)))
+        createFilter('priceBand', 'Стоимость', 'Любая стоимость', records.map(item=>catalogPriceBand(item.discovery.price,item.discovery.priceUnit)))
     );
 }
 if (isWallArt) {
@@ -536,6 +536,11 @@ if (!isRoomReform && !panelGroupView) for (const [name,label] of Object.entries(
     if (values.length) updateFilterSummaries.push(createFilter(name,label,'Все варианты',values));
 }
 priceMin.closest('div').hidden = !records.some(row => row.discovery.price>0);
+if (isWallArt) {
+    priceMin.closest('label').firstChild.textContent='Цена за м² от, ₽';
+    priceMax.closest('label').firstChild.textContent='до, ₽';
+    for (const opt of sort.options) if (opt.value==='price-low'||opt.value==='price-high') opt.textContent += ' за м²';
+}
 const linkedFilters = isPanelCatalog ? ['brand', 'texture'] : ['subject'];
 for (const field of filterFields.querySelectorAll('input[type="checkbox"]')) {
     const values = params.getAll('f-' + field.name);
@@ -773,7 +778,7 @@ function createCard(item, index) {
             sample.src = catalogThumbnail(swatch.image);
             texture.append(sample);
         }
-        const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || 'Фактура по запросу';
+        const textureLabel = swatch?.sheet ? 'Листы фактур' : swatch?.name || item.texture || 'Фактура по запросу';
         texture.append(textureLabel + (item.swatches.length > 1 ? ' +' + (item.swatches.length - 1) : ''));
     }
     const copy = document.createElement('div');
@@ -957,7 +962,7 @@ function render(page = 1) {
             facetMatches('subject', discovery.subjects) &&
             facetMatches('room', discovery.rooms) &&
             facetMatches('style', discovery.styles) &&
-            facetMatches('priceBand', [catalogPriceBand(discovery.price)]) &&
+            facetMatches('priceBand', [catalogPriceBand(discovery.price,discovery.priceUnit)]) &&
             (!appliedFilters.theme.length || appliedFilters.theme.some(theme => item.themes.includes(theme))) &&
             (!appliedFilters.texture.length || appliedFilters.texture.some(name => textureNames.includes(name))) &&
             (!activeTopic || discovery.subjects.includes(activeTopic)) &&
@@ -1072,7 +1077,7 @@ function nearMatches(total,query) {
     const tests={
         brand:i=>[i.brand],collection:collectionNames,material:i=>[i.material],texture:itemTextureNames,
         color:i=>i.discovery.colors,subject:i=>i.discovery.subjects,room:i=>i.discovery.rooms,
-        style:i=>i.discovery.styles,priceBand:i=>[catalogPriceBand(i.discovery.price)]
+        style:i=>i.discovery.styles,priceBand:i=>[catalogPriceBand(i.discovery.price,i.discovery.priceUnit)]
     };
     const seen=new Set();
     for(const i of records){

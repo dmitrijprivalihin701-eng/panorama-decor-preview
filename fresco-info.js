@@ -237,6 +237,8 @@ function frescoInfo(item) {
         const [base, design] = item.sku.split(' ');
         const pattern = codePatternFiles[design];
         combined.specifications = {...combined.specifications, 'Код материала':base, 'Единица расчёта':'Погонный метр'};
+        const fixedMaterial = {R1B:'Винил на флизелине', RB1:'Винил на флизелине',RZ1:'Винил на флизелине',R1Z:'Винил на флизелине',R1M:'Матовый флизелин',RM1:'Матовый флизелин',R1A:'Флизелин',RA1:'Флизелин'}[base];
+        if (fixedMaterial) {combined.material ||= fixedMaterial; combined.texture ||= fixedMaterial+' ('+base+')';}
         if (/^(R1B|RB1)$/.test(base)) combined.specifications['Ширина полотна']='96 см';
         if (/^(R1Z|RZ1|R1M|RM1|R1A|RA1)$/.test(base)) combined.specifications['Ширина полотна']='100 см';
         const rate = codeRunningMeterRates[base];
