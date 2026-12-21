@@ -26,6 +26,7 @@
     document.querySelector('.catalog-results').classList.add('is-loading');
 
     const data = Object.create(null);
+    const wallpaperChooser = category === 'wallpaper' ? wallpaperDiscovery.chooser(params) : null;
     async function loadData(key) {
         const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'catalog-photos-20261219-e', collections: 'fresco-catalog-20261219', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
@@ -44,6 +45,11 @@
     }
 
     try {
+        if (wallpaperChooser) {
+            if (wallpaperChooser !== 'home') await Promise.all([loadData('wallpaper'),loadData('extra-wallpaper')]);
+            wallpaperDiscovery.show(wallpaperChooser,data);
+            return;
+        }
         const resources = [];
         if (searching || category === 'wallpaper') {
             if (!searching && params.get('view') === 'collections') {
@@ -69,7 +75,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=audit-live-13004026');
+        await loadScript('catalog.js?v=variant2-1');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

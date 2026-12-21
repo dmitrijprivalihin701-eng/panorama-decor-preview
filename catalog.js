@@ -322,7 +322,7 @@ function renderPagination(totalPages, currentPage) {
 
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
     isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
-    supplierPanelCollection?.details.title || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || category.title;
+    supplierPanelCollection?.details.title || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || (categoryKey === 'wallpaper' && typeof wallpaperDiscovery !== 'undefined' && wallpaperDiscovery.resultTitle(params)) || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
 document.getElementById('breadcrumb-category').textContent = artBrand || isStandart || isPanels260518 || supplierPanelCollection
@@ -590,6 +590,22 @@ function updateTopicButtons() {
 }
 
 function updateAppliedChips() {
+    if (categoryKey === 'wallpaper' && !searchAll && typeof wallpaperDiscovery !== 'undefined') {
+        const back = document.getElementById('wp-results-back');
+        const from = params.get('from');
+        const label = Object.hasOwn(wallpaperDiscovery.groups,from) && wallpaperDiscovery.groups[from];
+        if (back && label) {
+            back.hidden = false;
+            back.href = wallpaperDiscovery.url({view:from});
+            back.textContent = '← ' + label;
+        }
+        if (from === 'rooms') {
+            const title = wallpaperDiscovery.resultTitle(new URLSearchParams({from, ...(appliedFilters.room.length===1?{'f-room':appliedFilters.room[0]}:{})})) || 'Обои';
+            document.getElementById('category-title').textContent = title;
+            document.getElementById('breadcrumb-category').textContent = ' / ' + title;
+            document.title = title + ' — Panorama Decor';
+        }
+    }
     const chips = [];
     function add(label, dismiss) {
         const chip = document.createElement('button');

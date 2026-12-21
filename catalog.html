@@ -12,11 +12,13 @@
 <script src="catalog-product-facts.js" defer></script>
 <script src="shop.js?v=audit-live-13004026" defer></script>
 <script src="catalog-discovery.js?v=audit-live-13004026" defer></script>
-<script src="catalog-start.js?v=audit-live-13004026" defer></script>
+<script src="wallpaper-discovery.js?v=variant2-1" defer></script>
+<script src="catalog-start.js?v=variant2-1" defer></script>
 <link rel="stylesheet" href="wordmark.css">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
+<link rel="stylesheet" href="wallpaper-discovery.css?v=variant2-1">
 </head>
 <body class="catalog-page">
 <header class="site-header">
@@ -101,6 +103,12 @@
           <a href="?category=wallpaper&amp;view=brands">По брендам</a>
           <a href="?category=wallpaper&amp;view=products">Смотреть все</a>
         </nav>
+        <section id="wallpaper-picture-navigation" aria-label="Подбор обоев" hidden>
+          <a class="wp-back" href="?category=wallpaper">← Способы выбора</a>
+          <input class="wp-selector-search" type="search" hidden>
+          <p class="wp-selector-status" role="status"></p>
+          <div class="wp-grid"></div>
+        </section>
         <section id="wallpaper-collections" aria-label="Коллекции обоев по брендам" hidden>
           <div class="wallpaper-controls">
             <label class="catalog-visually-hidden" for="wallpaper-collection-search">Поиск по коллекциям</label>
@@ -110,6 +118,7 @@
           <div id="wallpaper-collection-list" class="catalog-brand-grid art-cover-grid"></div>
         </section>
         <div id="catalog-product-results">
+        <a class="wp-results-back" id="wp-results-back" hidden></a>
         <nav class="catalog-fresco-navigation" aria-label="Навигация по брендам фресок" hidden>
           <a id="fresco-return" href="?category=fresco">← Все бренды</a>
         </nav>
