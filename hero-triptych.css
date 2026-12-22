@@ -1,0 +1,41 @@
+
+/* Panorama Decor: three full-height editorial hero panels */
+.room-hero.pd-triptych{position:relative;isolation:isolate;background:#2c231e;color:#fff4e8}
+.room-hero.pd-triptych .hdr-over{position:absolute;inset:0 0 auto;z-index:5;padding-bottom:0;background:linear-gradient(180deg,rgba(22,16,13,.64),rgba(22,16,13,.25));}
+.room-hero.pd-triptych .hdr{border-color:rgba(255,244,232,.28)}
+.room-hero.pd-triptych .hdr-over .wordmark-name{color:#fff4e8}
+.room-hero.pd-triptych .hdr-over .wordmark-decor{color:#f4c6cc}
+.room-hero.pd-triptych .hero-main-nav>a,.room-hero.pd-triptych .hero-catalog-toggle,.room-hero.pd-triptych .hero-menu-toggle,.room-hero.pd-triptych .hero-search-toggle,.room-hero.pd-triptych .hero-header-actions>.hero-cart,.room-hero.pd-triptych .hero-header-actions>.hero-contact-phone,.room-hero.pd-triptych .hero-mobile-nav>a{color:#fff4e8!important}
+.room-hero.pd-triptych .hdr-over :is(.hero-main-nav>a,.hero-catalog-toggle,.hero-menu-toggle,.hero-search-toggle,.hero-cart,.hero-contact-phone):hover{color:#fff!important;text-decoration:underline;text-underline-offset:4px}
+.room-hero.pd-triptych header :is(a,button):focus-visible{outline-color:#fff4e8}
+.room-hero.pd-triptych header .hero-menu :is(a,button):focus-visible{outline-color:var(--wine)}
+.room-hero.pd-triptych .room-scene{position:relative;width:100%;height:clamp(600px,56.4vw,860px);min-height:0;overflow:hidden;background:#2c231e}
+.room-hero.pd-triptych .room-scene::after{display:none}
+.room-hero.pd-triptych .room-zones{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.room-hero.pd-triptych .room-zone{display:block;position:relative;overflow:hidden;padding:0;isolation:isolate;background:#3d3128;text-align:center}
+.room-hero.pd-triptych .room-zone+.room-zone{border-left:1px solid rgba(255,244,232,.30)}
+.room-hero.pd-triptych .room-zone img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.room-hero.pd-triptych .room-zone::before{z-index:-1;opacity:1;background:linear-gradient(180deg,rgba(20,15,12,.19),rgba(20,15,12,.10) 38%,rgba(20,15,12,.34) 65%,rgba(20,15,12,.63));}
+.room-hero.pd-triptych .room-zones:has(.room-zone:is(:hover,:focus-visible)) .room-zone:not(:is(:hover,:focus-visible))::before{opacity:1}
+.room-hero.pd-triptych .room-zone>span{position:absolute;top:46%;left:50%;transform:translateX(-50%);box-sizing:border-box;display:block;width:max-content;max-width:92%;padding:11px 18px;background:rgba(40,29,23,.72);color:#fff4e8;border:none;border-radius:0;opacity:1;box-shadow:none;font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(18px,2.1vw,32px);font-weight:600;line-height:1.12;letter-spacing:.065em;text-transform:uppercase;white-space:normal;}
+.room-hero.pd-triptych .room-zone:is(:hover,:focus-visible)>span{transform:translateX(-50%);background:var(--wine)}
+.room-hero.pd-triptych .room-zone:focus-visible{outline:2px solid #fff4e8;outline-offset:-5px}
+.room-hero.pd-triptych .room-copy{position:absolute;inset:auto 0 0;z-index:3;transform:none;width:auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:end;justify-items:stretch;gap:0;padding:0;text-align:left;pointer-events:none;color:#fff4e8;}
+.room-hero.pd-triptych .pd-title-block{box-sizing:border-box;min-width:0;padding:0 clamp(20px,3vw,54px) clamp(18px,2vw,34px);}
+.room-hero.pd-triptych .pd-title-block h1{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(56px,8.35vw,126px);font-weight:400;line-height:.98;letter-spacing:.018em;text-transform:uppercase;margin:0;display:grid;gap:.065em;text-shadow:0 2px 16px #21140c36;}
+.room-hero.pd-triptych .pd-title-block h1 span{display:block;white-space:nowrap;font-family:inherit!important;line-height:inherit;letter-spacing:inherit}
+.room-hero.pd-triptych .pd-title-block .hero-tagline{margin:clamp(12px,1.9vw,25px) 0 0;color:#fff4e8;font-size:clamp(11px,1.06vw,16px);font-weight:700;line-height:1.48;letter-spacing:.13em;text-transform:uppercase;max-width:32ch;text-shadow:0 1px 5px #261918;}
+.room-hero.pd-triptych .pd-action-block{min-width:0;display:grid;align-content:end;gap:0}
+.room-hero.pd-triptych .pd-action-block p{margin:0;padding:0 clamp(16px,2vw,32px) 14px;font-size:clamp(12px,1.04vw,16px);line-height:1.55;font-weight:600;color:#fff4e8;text-shadow:0 1px 5px #261918}
+.room-hero.pd-triptych .pd-action-block .room-cta{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:clamp(62px,5.6vw,86px);padding:14px 12px;text-align:center;background:var(--wine);color:#fff4e8;border:0;border-radius:0;font:600 clamp(14px,1.55vw,24px)/1.2 "Cormorant Garamond",Georgia,serif!important;letter-spacing:.12em;text-transform:uppercase}
+.room-hero.pd-triptych .pd-action-block .room-cta:hover{background:#532032}
+@media (max-width:760px){
+ .room-hero.pd-triptych .room-scene{height:clamp(560px,142vw,680px)}
+ .room-hero.pd-triptych .room-zone>span{top:29%;font-size:clamp(12px,3.8vw,20px);padding:8px 5px;max-width:96%;letter-spacing:.02em;overflow-wrap:normal}
+ .room-hero.pd-triptych .room-copy{grid-template-columns:1fr;gap:0;padding:0;bottom:0}
+ .room-hero.pd-triptych .pd-title-block{padding:0 20px 20px}
+ .room-hero.pd-triptych .pd-title-block h1{font-size:clamp(44px,11vw,74px);gap:.09em;line-height:1.02;letter-spacing:.01em}
+ .room-hero.pd-triptych .pd-title-block .hero-tagline{margin-top:13px;font-size:11px;letter-spacing:.12em}
+ .room-hero.pd-triptych .pd-action-block p{padding:0 20px 12px;font-size:12px}
+ .room-hero.pd-triptych .pd-action-block .room-cta{min-height:60px;font-size:18px}
+}
