@@ -426,7 +426,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
 <link rel="stylesheet" href="showroom.css?v=wine-play">
 <script src="showroom.js?v=spread" defer></script>
-<link rel="stylesheet" href="hero-triptych.css?v=20261222-1">
+<link rel="stylesheet" href="hero-triptych.css?v=20261222-2">
 <style>
 .pd-compare{background:#27211e;color:#f8efe4;padding:20px clamp(16px,4vw,64px) 26px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .pd-compare h2{margin:0;font:500 27px/1.2 "Cormorant Garamond",Georgia,serif;color:#f8efe4}
@@ -437,6 +437,11 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 .pd-compare button img{width:44px;height:54px;object-fit:cover;border-radius:2px}
 .pd-compare .pd-compare-status{font-size:13px;margin:0;color:#e4d3c6;flex-basis:100%}
 @media(max-width:600px){.pd-compare{gap:12px}.pd-compare button{padding-right:8px}.pd-compare button img{width:32px;height:42px}}
+</style>
+<style>
+.room-hero.pd-triptych .pd-compare{position:absolute;z-index:4;top:clamp(115px,20vh,200px);left:50%;transform:translateX(-50%);padding:10px 12px;background:#27211eec;border:1px solid #d4bdac77;border-radius:6px;display:grid;gap:6px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;text-align:center;box-shadow:0 4px 18px #1c141535}
+.pd-compare h2{font-size:20px}.pd-compare .pd-compare-options{justify-content:center;gap:6px}.pd-compare .pd-compare-status{font-size:11px;line-height:1.3}
+@media(max-width:760px){.room-hero.pd-triptych .pd-compare{top:auto;bottom:calc(100% - 220px);padding:6px;gap:4px}.pd-compare h2{font-size:16px}.pd-compare button img{height:30px;width:25px}.pd-compare .pd-compare-status{display:none}}
 </style>
 </head>
 <body>
@@ -531,11 +536,11 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     </div>
   </div>
 </div>
-</section>
 <section class="pd-compare" aria-label="Сравнение вариантов фресок">
 <h2>Примерить фреску</h2>
 <div class="pd-compare-options" role="group" aria-label="Варианты фрески"><button type="button" data-src="img/hero-fresco-04.webp" data-label="Тёмная фреска с журавлями" aria-label="Вариант 4: Тёмная фреска с журавлями" aria-pressed="true"><img src="img/hero-fresco-04.webp" alt="" width="44" height="54">№4</button><button type="button" data-src="img/hero-fresco-09.webp" data-label="Бордовая фреска с павлинами" aria-label="Вариант 9: Бордовая фреска с павлинами" aria-pressed="false"><img src="img/hero-fresco-09.webp" alt="" width="44" height="54">№9</button><button type="button" data-src="img/hero-fresco-10.webp" data-label="Тёмно-зелёная фреска с птицей" aria-label="Вариант 10: Тёмно-зелёная фреска с птицей" aria-pressed="false"><img src="img/hero-fresco-10.webp" alt="" width="44" height="54">№10</button><button type="button" data-src="img/hero-fresco-11.webp" data-label="Бордовая галерея с павлинами" aria-label="Вариант 11: Бордовая галерея с павлинами" aria-pressed="false"><img src="img/hero-fresco-11.webp" alt="" width="44" height="54">№11</button></div>
 <p class="pd-compare-status" aria-live="polite">Выбран вариант №4 — тёмная фреска с журавлями</p>
+</section>
 </section>
 <script>
 (function(){
