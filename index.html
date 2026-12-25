@@ -428,7 +428,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <script src="showroom.js?v=spread" defer></script>
 <link rel="stylesheet" href="hero-triptych.css?v=20261222-2">
 <link rel="stylesheet" href="hero-selected.css?v=20261225-3">
-<link rel="stylesheet" href="designer-consult.css?v=20261225-1">
+<link rel="stylesheet" href="designer-consult.css?v=20261225-2">
 </head>
 <body>
 <div>
@@ -617,13 +617,28 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     </div>
   </a>
 </div>
-<div class="service-invitation" id="help">
-  <div>
-    <h3>Не знаете, что подобрать? Поможем</h3>
-    <p>Покажите фото комнаты или опишите задачу. Дизайнер предложит покрытия под интерьер и бюджет.</p>
+</section>
+
+<section id="form" class="wrap m-sec designer-relocated">
+  <div class="m-cta designer-consult" data-designer-variant="1">
+    <div class="designer-portrait">
+      <img src="img/designer-consultation.webp" width="720" height="1280" alt="Владелец Panorama Decor работает с чертежами и образцами отделочных материалов" loading="lazy" decoding="async">
+    </div>
+    <div class="designer-consult-copy">
+      <div class="designer-consult-intro">
+        <p class="designer-consult-kicker">ПЕРСОНАЛЬНАЯ КОНСУЛЬТАЦИЯ</p>
+        <h2 class="m-h" id="contact-title">Поможем создать интерьер с характером</h2>
+        <p class="designer-consult-owner">Лично консультирует владелец Panorama Decor — дизайнер с большим опытом работы.</p>
+      </div>
+      <div class="designer-consult-offer">
+        <p class="m-p">Подберём обои, фрески и панели под ваш интерьер. Поможем сочетать фактуры и оттенки, рассчитать необходимое количество материала и найти решение под ваш бюджет.</p>
+        <div class="designer-consult-actions">
+          <a id="email-request" class="m-btn" href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Написать дизайнеру <span aria-hidden="true">⟶</span></a>
+          <p class="designer-consult-free">Бесплатная консультация специалиста</p>
+        </div>
+      </div>
+    </div>
   </div>
-  <a href="#form" data-service-dialog="question" aria-haspopup="dialog">Спросить дизайнера <span aria-hidden="true">→</span></a>
-</div>
 </section>
 
 <!-- 3. Калькулятор -->
@@ -709,20 +724,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 </section>
 
 <!-- 8. Заявка -->
-<section id="form" class="wrap m-sec">
-  <div class="m-cta designer-consult">
-    <div class="designer-portrait">
-      <img src="img/designer-consultation.webp" width="720" height="1280" alt="Дизайнер работает с планом помещения и образцами отделочных материалов" loading="lazy" decoding="async">
-    </div>
-    <div class="designer-consult-copy">
-      <p class="designer-consult-kicker">ПЕРСОНАЛЬНАЯ КОНСУЛЬТАЦИЯ</p>
-      <h2 class="m-h" id="contact-title">Поможем создать интерьер с характером</h2>
-      <p class="m-p">Не знаете, какие обои, фрески или панели подойдут вашему интерьеру? Наш дизайнер поможет подобрать материалы, сочетать фактуры и оттенки, рассчитать необходимое количество и найти решение под ваш бюджет.</p>
-      <a id="email-request" class="m-btn" href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Написать дизайнеру <span aria-hidden="true">⟶</span></a>
-      <p class="designer-consult-free">Бесплатная консультация специалиста.</p>
-    </div>
-  </div>
-</section>
+
 
 <section class="m-sec m-directions" id="directions" aria-labelledby="directions-title">
   <h2 class="m-h" id="directions-title">Как до нас добраться</h2>
