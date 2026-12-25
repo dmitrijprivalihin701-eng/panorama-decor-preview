@@ -29,7 +29,7 @@
 .home-content #form .designer-consult[data-designer-variant="2"] #email-request{width:100%;font-size:15px!important;padding-inline:26px 35px}
 .home-content #form .designer-consult[data-designer-variant="2"] #email-request span{right:11px}
 /* 3 — warm editorial with distinct call-to-action panel */
-.home-content #form .designer-consult[data-designer-variant="3"]{grid-template-columns:clamp(240px,27%,330px) minmax(0,1fr);background:#2b211d}
+.home-content #form .designer-consult[data-designer-variant="3"]{grid-template-columns:clamp(270px,34%,420px) minmax(0,1fr);background:#2b211d}
 .home-content #form .designer-consult[data-designer-variant="3"] .designer-consult-copy{gap:24px;padding:clamp(25px,3.7vw,54px)}
 .home-content #form .designer-consult[data-designer-variant="3"] .designer-consult-intro{padding-bottom:22px;border-bottom:1px solid #81655b}
 .home-content #form .designer-consult[data-designer-variant="3"] .m-h{font-size:clamp(38px,4.1vw,64px)!important}
@@ -55,6 +55,7 @@
  .home-content #form .designer-consult-actions{display:grid;gap:12px;margin-top:20px}
  .home-content #form .designer-consult[data-designer-variant] #email-request{width:100%;max-width:none;font-size:16px!important}
  .home-content #form .designer-consult-free{max-width:none;font-size:15px}
+ .home-content #form .designer-consult[data-designer-variant="3"] .designer-portrait img{width:min(100%,420px)}
  .home-content #form .designer-consult[data-designer-variant="3"] .designer-consult-actions{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.home-content #form .designer-consult #email-request,.home-content #form .designer-consult #email-request span{transition:none}}
