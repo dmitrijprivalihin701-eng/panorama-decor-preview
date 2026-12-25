@@ -1,0 +1,16 @@
+/* Two contact numbers; desktop group, mobile navigation links. */
+.pd-header-phones{display:none}
+@media(min-width:761px){
+  body :is(.hero-header-actions,.catalog-header-actions)>.pd-header-phones{
+    display:grid;flex:0 0 auto;align-content:center;justify-items:start;gap:4px;
+    white-space:nowrap;line-height:1.2;font-family:Manrope,system-ui,sans-serif;
+  }
+  body :is(.hero-header-actions,.catalog-header-actions)>.pd-header-phones>a{
+    display:block;padding:0;border:0;text-decoration:none;letter-spacing:0;text-transform:none;
+    font:600 clamp(11px,.88vw,14px)/1.2 Manrope,system-ui,sans-serif;color:inherit;
+  }
+  body .room-hero .hero-header-actions>.pd-header-phones>a{color:#fff4e8!important}
+  body .catalog-header-actions>.pd-header-phones>a{color:var(--site-accent,#6b1f33)}
+  body :is(.hero-header-actions,.catalog-header-actions)>.pd-header-phones>a:hover{text-decoration:underline;text-underline-offset:3px}
+}
+.pd-contact-strip>.pd-footer-phones{display:grid;gap:4px;white-space:nowrap}
