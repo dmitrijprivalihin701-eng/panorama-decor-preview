@@ -24,6 +24,8 @@
 <link rel="stylesheet" href="site-type.css?v=desktop-audit">
 <link rel="stylesheet" href="wallpaper-discovery.css?v=variant2-1">
 <link rel="stylesheet" href="contact-phones.css?v=20261225-1">
+<link rel="stylesheet" href="fresco-compare.css?v=20261225-1">
+<script src="fresco-compare.js?v=20261225-1" defer></script>
 </head>
 <body class="catalog-page">
 <header class="site-header">
@@ -172,6 +174,27 @@
   </section>
   <noscript>Включите JavaScript, чтобы просмотреть каталог.</noscript>
   </div>
+  <!-- Interactive fresco comparison: category overview only. -->
+  <section id="fresco-before-after" class="wrap pd-fresco-compare" aria-labelledby="fresco-compare-title" hidden>
+    <div class="pd-fresco-compare-layout">
+      <div class="pd-fresco-compare-copy">
+        <h2 id="fresco-compare-title">Как фреска меняет интерьер</h2>
+        <p>Одна и та же комната — два совершенно разных впечатления. Передвиньте разделитель и оцените, как рисунок на стене преображает пространство.</p>
+        <a class="pd-fresco-compare-cta" href="index-minimal.html?consultation=1#form">Подобрать фреску <span aria-hidden="true">→</span></a>
+        <p class="pd-fresco-compare-note">Изображение «До» — цифровая визуализация на основе фотографии «После».</p>
+      </div>
+      <div class="pd-fresco-compare-media">
+        <div class="pd-fresco-compare-stage">
+          <img class="pd-fresco-compare-after" src="img/fresco-comparison-after.webp" width="958" height="1197" alt="Гостиная с золотисто-коричневой фреской, бордовым диваном и латунными столиками" loading="lazy" decoding="async">
+          <img class="pd-fresco-compare-before" src="img/fresco-comparison-before.webp" width="958" height="1197" alt="Визуализация той же гостиной с однотонной бежевой стеной без фрески" loading="lazy" decoding="async">
+          <span class="pd-fresco-compare-label pd-fresco-compare-label-before" aria-hidden="true">До</span>
+          <span class="pd-fresco-compare-label pd-fresco-compare-label-after" aria-hidden="true">После</span>
+          <div class="pd-fresco-compare-divider" aria-hidden="true"><span>↔</span></div>
+          <input class="pd-fresco-compare-range" type="range" min="0" max="100" step="1" value="50" aria-label="Сравнить интерьер до и после установки фрески" aria-valuetext="До 50%, после 50%">
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="catalog-consult catalog-custom-art" id="catalog-custom-art" aria-labelledby="catalog-custom-title" hidden>
     <div class="wrap">
       <h2 id="catalog-custom-title">Фреска или панно по вашему изображению</h2>
