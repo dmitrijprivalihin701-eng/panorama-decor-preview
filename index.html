@@ -428,6 +428,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <script src="showroom.js?v=spread" defer></script>
 <link rel="stylesheet" href="hero-triptych.css?v=20261222-2">
 <link rel="stylesheet" href="hero-selected.css?v=20261225-3">
+<link rel="stylesheet" href="designer-consult.css?v=20261225-1">
 </head>
 <body>
 <div>
@@ -709,14 +710,18 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 
 <!-- 8. Заявка -->
 <section id="form" class="wrap m-sec">
-<div class="m-cta">
-<div class="designer-portrait"><!-- Фото дизайнера после получения оригинала. --></div>
-<div>
-<h2 class="m-h" id="contact-title">Написать дизайнеру</h2>
-<p class="m-p">Укажите, что хотите подобрать или рассчитать. Для примерки приложите фото стены, для индивидуального заказа — изображение и размеры. Файлы и детали заказа можно обсудить с менеджером.</p>
-<a id="email-request" class="m-btn" href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Оставить заявку</a>
-</div>
-</div>
+  <div class="m-cta designer-consult">
+    <div class="designer-portrait">
+      <img src="img/designer-consultation.webp" width="720" height="1280" alt="Дизайнер работает с планом помещения и образцами отделочных материалов" loading="lazy" decoding="async">
+    </div>
+    <div class="designer-consult-copy">
+      <p class="designer-consult-kicker">ПЕРСОНАЛЬНАЯ КОНСУЛЬТАЦИЯ</p>
+      <h2 class="m-h" id="contact-title">Поможем создать интерьер с характером</h2>
+      <p class="m-p">Не знаете, какие обои, фрески или панели подойдут вашему интерьеру? Наш дизайнер поможет подобрать материалы, сочетать фактуры и оттенки, рассчитать необходимое количество и найти решение под ваш бюджет.</p>
+      <a id="email-request" class="m-btn" href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Написать дизайнеру <span aria-hidden="true">⟶</span></a>
+      <p class="designer-consult-free">Бесплатная консультация специалиста.</p>
+    </div>
+  </div>
 </section>
 
 <section class="m-sec m-directions" id="directions" aria-labelledby="directions-title">
@@ -815,7 +820,7 @@ const contactTitle = document.getElementById('contact-title');
 document.querySelectorAll('a[href="#form"]:not([data-service-dialog])').forEach(link => {
     link.addEventListener('click', () => {
         const service = link.dataset.service;
-        contactTitle.textContent = service || 'Написать дизайнеру';
+        contactTitle.textContent = service || 'Поможем создать интерьер с характером';
         
     });
 });
