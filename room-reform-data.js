@@ -86,6 +86,27 @@ function roomReformMoney(amount, from = false) {
     return (from ? 'от ' : '') + amount.toLocaleString('ru-RU') + '\u00a0₽';
 }
 
+// Лёгкие изображения для списка; оригинальные фактуры — для карточки товара.
+function roomReformSampleImagePath(code, thumbnail = false) {
+    const folder = thumbnail ? 'thumbs' : 'samples';
+    return 'img/room-reform/' + folder + '/' + code.toLowerCase() + '.webp?v=rr-photo-20261226';
+}
+
+const roomReformSampleCopy = {
+    silk: 'Фактура с рисунком тонких нитей, напоминающим шёлковое полотно. Подходит для спокойной отделки и акцентных стен.',
+    wood: 'Декор с древесным рисунком. Подойдёт для жилых пространств, кабинетов и оформления акцентной стены.',
+    metal: 'Фактура с эффектом металла для современных интерьеров. Характер поверхности можно оценить на крупной фотографии образца.',
+    stone: 'Декор с минеральным рисунком для выразительной отделки стен, ниш и акцентных зон.',
+    leather: 'Фактура с рисунком, напоминающим выделанную кожу, для мягких акцентов в интерьере.',
+    textile: 'Декор с текстильным рисунком, который хорошо сочетается с мебелью и натуральными оттенками.',
+    solid: 'Однотонный декор для самостоятельной отделки или сочетания с другими фактурами.',
+    italian: 'Декор итальянской серии Room Reform. Рассмотрите крупную фотографию, чтобы оценить рисунок поверхности.'
+};
+
+function roomReformSampleDescription(seriesId) {
+    return roomReformSampleCopy[seriesId] || roomReformDescriptions[seriesId];
+}
+
 function roomReformImage(page) {
     const name = typeof page === 'number' ? 'page-' + String(page).padStart(2, '0') : page;
     return 'img/room-reform/' + name + '.jpg';
@@ -93,4 +114,18 @@ function roomReformImage(page) {
 
 function roomReformLink(series) {
     return 'room-reform.html?' + new URLSearchParams({series: series.id});
+}
+
+
+function roomReformQuickOptions(entry, code) {
+    if (!entry || !code || entry.id === 'author') return [];
+    const option = roomReformPriceOptions(entry.id, code)[0];
+    return [5, 8].map((thickness, index) => {
+        const amount = option.rows[index][2];
+        const texture = [thickness + ' мм', option.label].filter(Boolean).join(' · ');
+        const href = roomReformLink(entry) + '&' + new URLSearchParams({thickness,sku:code});
+        return {label:texture, line:{href,image:roomReformSampleImagePath(code), title:entry.title,
+            sku:code,kind:'Бамбуковые панели Room Reform',width:122,height:300,size:'1 220 × 3 000 мм',
+            texture,unitAmount:amount,priceFrom:Boolean(option.from),priceLabel:roomReformMoney(amount, option.from)+' / панель'}};
+    });
 }

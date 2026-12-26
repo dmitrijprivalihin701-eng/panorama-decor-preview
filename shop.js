@@ -288,10 +288,30 @@ function setupCartPreview(triggers) {
       <h2 id="mini-cart-title">Корзина</h2>
       <p class="mini-cart-count"></p>
       <ul class="mini-cart-items"></ul>
+      <p class="mini-cart-total" aria-live="polite"></p>
+      <p class="mini-cart-error" role="alert" hidden></p>
       <a class="mini-cart-checkout" href="cart.html#cart-quote">Оформить заказ</a>`;
     const count = dialog.querySelector('.mini-cart-count');
     const list = dialog.querySelector('.mini-cart-items');
     const checkout = dialog.querySelector('.mini-cart-checkout');
+    const total = dialog.querySelector('.mini-cart-total');
+    const error = dialog.querySelector('.mini-cart-error');
+    function updateQuantity(key, quantity, step) {
+        const items = readShopCart();
+        const row = items.find(item => item.key === key);
+        if (!row) return;
+        try {
+            row.quantity = Math.min(9999, Math.max(0, quantity));
+            writeShopCart(items.filter(item => item.quantity > 0));
+            error.hidden = true;
+            renderPreview();
+            const focusRow=[...list.children].find(el=>el.dataset.key===key);
+            (focusRow?.querySelector('[data-mini-step="'+step+'"]:not(:disabled)') || focusRow?.querySelector('[data-mini-step="1"]:not(:disabled)') || focusRow?.querySelector('button') || list.querySelector('button') || dialog.querySelector('.mini-cart-close button')).focus();
+            if (typeof renderShopCart === 'function') renderShopCart();
+        } catch {
+            error.textContent='Не удалось сохранить корзину.'; error.hidden=false;
+        }
+    }
     document.body.append(dialog);
     function renderPreview() {
         const items = readShopCart();
@@ -299,6 +319,7 @@ function setupCartPreview(triggers) {
         count.textContent = quantity ? 'Товаров в корзине: ' + quantity : 'Корзина пока пуста';
         list.replaceChildren(...items.map(item => {
             const row = document.createElement('li');
+            row.dataset.key = item.key;
             const media = document.createElement('span');
             media.className = 'mini-cart-photo';
             if (item.image) {
@@ -314,12 +335,26 @@ function setupCartPreview(triggers) {
             title.href = item.href;
             title.textContent = item.title;
             const detail = document.createElement('small');
-            detail.textContent = [item.sku, item.color, item.priceLabel && item.texture, item.priceLabel, item.quantity + ' шт.'].filter(Boolean).join(' · ');
-            copy.append(title, detail);
+            detail.textContent = [item.sku, item.color, item.priceLabel && item.texture, item.priceLabel].filter(Boolean).join(' · ');
+            const controls=document.createElement('div'); controls.className='mini-cart-controls';
+            const group=document.createElement('div'); group.className='mini-cart-qty'; group.setAttribute('role','group');
+            group.setAttribute('aria-label','Количество: '+item.title);
+            const less=shopQuantityButton('−','Уменьшить количество',()=>updateQuantity(item.key,item.quantity-1,-1));
+            less.disabled=item.quantity<=1; less.dataset.miniStep='-1';
+            const value=document.createElement('span'); value.textContent=item.quantity; value.setAttribute('aria-label','Количество '+item.quantity);
+            const more=shopQuantityButton('+','Увеличить количество',()=>updateQuantity(item.key,item.quantity+1,1));
+            more.disabled=item.quantity>=9999; more.dataset.miniStep='1';
+            group.append(less,value,more);
+            const remove=shopQuantityButton('Удалить','Удалить '+item.title,()=>updateQuantity(item.key,0,0));
+            remove.className='mini-cart-remove'; remove.dataset.miniStep='0';
+            controls.append(group,remove);
+            copy.append(title, detail,controls);
             row.append(media, copy);
             return row;
         }));
         checkout.hidden = !quantity;
+        total.hidden = !quantity;
+        total.textContent = quantity ? 'Итого: ' + shopCartPricing(items).label : '';
     }
     for (const trigger of triggers) {
         trigger.setAttribute('aria-haspopup', 'dialog');
@@ -545,4 +580,77 @@ function setupShopGallery(image, gallery, fallback, title, photos, backup) {
         gallery.append(button);
         return button;
     }
+}
+
+
+function shopQuantityButton(text,label,handler) {
+    const button=document.createElement('button');
+    button.type='button'; button.textContent=text; button.setAttribute('aria-label',label);
+    button.addEventListener('click',handler); return button;
+}
+
+function shopPromoBadge(media) {
+    if (!media || media.querySelector('.shop-promo-badge')) return;
+    const badge=document.createElement('span');badge.className='shop-promo-badge';badge.textContent='Акция';media.append(badge);
+}
+
+function shopAttachQuickCart(details,actions,options,config) {
+    if (!options.length) {if(details.parentElement!==actions) actions.append(details);return;}
+    const row=document.createElement('div');row.className='catalog-card-quick-row';
+    const button=document.createElement('button');button.type='button';button.className='catalog-quick-cart';
+    button.setAttribute('aria-label','В корзину: '+config.title);button.title='В корзину';
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2l2.5 12h12.5l2-8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>';
+    const status=document.createElement('p');status.className='catalog-quick-status';status.hidden=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+    if (config.disabled) {button.disabled=true;button.title='Нет в наличии';button.setAttribute('aria-label','Нет в наличии: '+config.title);}
+    button.addEventListener('click',()=>shopOpenQuickOrder(options,config,status,button));
+    row.append(details,button);actions.append(row,status);
+}
+
+function shopOpenQuickOrder(options,config,status,trigger) {
+    const dialog=document.createElement('dialog');dialog.className='shop-quick-order';
+    dialog.setAttribute('aria-label','Добавление в корзину');
+    const form=document.createElement('form');
+    form.innerHTML='<button class="shop-quick-close" type="button" aria-label="Закрыть">×</button><h2>В корзину</h2><p class="shop-quick-title"></p><fieldset class="shop-quick-variants"><legend></legend></fieldset><label class="shop-quick-count-label">Количество</label><div class="shop-quick-quantity"></div><p class="shop-quick-total" aria-live="polite"></p><p class="shop-quick-error" role="alert" hidden></p><button class="shop-quick-submit" type="submit">Добавить в корзину</button>';
+    form.querySelector('.shop-quick-title').textContent=config.title;
+    const variants=form.querySelector('fieldset');
+    variants.querySelector('legend').textContent=config.panels?'Толщина и размер':'Вариант';
+    if (!config.panels && options.length===1) variants.hidden=true;
+    for (const [index,option] of options.entries()) {
+        const label=document.createElement('label');label.className='shop-quick-variant';
+        const radio=document.createElement('input');radio.type='radio';radio.name='variant';radio.value=index;radio.checked=index===0;
+        const name=document.createElement('span');name.textContent=option.label;
+        const price=document.createElement('strong');price.textContent=option.line.priceLabel || 'По запросу';
+        label.append(radio,name,price);variants.append(label);
+    }
+    const qty=document.createElement('input');qty.type='number';qty.min='1';qty.max='9999';qty.step='1';qty.value='1';qty.required=true;qty.inputMode='numeric';qty.setAttribute('aria-label','Количество');
+    const normalize=()=>{const n=Number(qty.value);return Number.isFinite(n)?Math.max(1,Math.min(9999,Math.trunc(n))):1;};
+    const less=shopQuantityButton('−','Уменьшить количество',()=>{qty.value=Math.max(1,normalize()-1);refresh();});
+    const more=shopQuantityButton('+','Увеличить количество',()=>{qty.value=Math.min(9999,normalize()+1);refresh();});
+    form.querySelector('.shop-quick-quantity').append(less,qty,more);
+    const selected=()=>options[Number(form.querySelector('[name=variant]:checked').value)].line;
+    const total=form.querySelector('.shop-quick-total');
+    function refresh(){
+        const count=normalize(), line=selected(), price=shopCartUnitPrice(line);
+        less.disabled=count<=1;more.disabled=count>=9999;
+        let amount=price?.amount, discount=0;
+        if (amount && isReformPanel(line)) {
+            discount=volumeDiscount(reformArea(readShopCart())+count*3.66);
+            amount=Math.round(amount*(100-discount))/100;
+        }
+        total.textContent=amount?'Итого: '+shopMoney(Math.round(amount*100)*count/100,price.from)+(discount?' (−'+discount+'%)':''):'Итого: по запросу';
+    }
+    form.addEventListener('change',refresh);qty.addEventListener('input',refresh);
+    form.querySelector('.shop-quick-close').onclick=()=>dialog.close();
+    form.addEventListener('submit',event=>{
+        event.preventDefault();qty.value=normalize();
+        putInShopCart(selected(),status,normalize());
+        if(status.textContent.startsWith('Добавлено')) {
+            trigger.classList.add('is-added');dialog.close();
+        } else {
+            const error=form.querySelector('.shop-quick-error');error.textContent=status.textContent;error.hidden=false;
+        }
+    });
+    dialog.append(form);document.body.append(dialog);refresh();
+    dialog.addEventListener('close',()=>{dialog.remove();trigger.focus();},{once:true});
+    dialog.showModal();
 }

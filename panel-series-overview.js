@@ -85,7 +85,12 @@ function renderPanelDecors(container, entry) {
         const href = roomReformLink(entry) + '&' + new URLSearchParams({sku: code});
         for (const link of card.querySelectorAll('a')) link.href = href;
         card.querySelector('.catalog-card-media').setAttribute('aria-label', 'Образец ' + code);
-        card.querySelector('img').src = roomReformSampleImage(code);
+        const image=card.querySelector('img');
+        image.src = roomReformSampleImagePath(code, true);
+        image.addEventListener('error', () => { image.src=roomReformSampleImagePath(code); }, {once:true});
+        shopPromoBadge(card.querySelector('.catalog-card-media'));
+        const details=card.querySelector('.catalog-card-more');
+        shopAttachQuickCart(details,card.querySelector('.catalog-card-actions'),roomReformQuickOptions(entry,code),{title:'Панель '+code,panels:true,disabled:catalogStockBlocksOrder(catalogStockRecord({},'rr-'+code))});
         card.querySelector('h3').textContent = code;
         card.querySelector('dd').textContent = entry.title;
         card.querySelector('.catalog-card-price').textContent = roomReformPanelPrice(roomReformPriceOptions(entry.id, code));
@@ -200,3 +205,4 @@ function setupPanelEnquiry(container, trigger, title, subject, getDetails = () =
             encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     });
 }
+

@@ -85,7 +85,7 @@ function recordsFor(key) {
         const decors = roomReform.flatMap(series => series.samples.map(sku => ({
             id: 'rr-' + sku, sku, title: 'Панель ' + sku, collection: series.title, category: key,
             kind: 'Стеновая панель', material: series.material, brand: series.brand, texture: panelTextures[series.id],
-            img: 'img/room-reform/samples/' + sku.toLowerCase() + '.webp',
+            img: roomReformSampleImagePath(sku),
             retailPrice: roomReformPanelPrice(roomReformPriceOptions(series.id, sku)),
             href: series.href + '&' + new URLSearchParams({sku})
         })));
@@ -712,9 +712,13 @@ function catalogThumbnail(source) {
 }
 
 // Quick-cart uses the same cart schema and default variant as product pages.
-function catalogQuickCartLine(item) {
-    if (!item.href || !['wallpaper','bamboo'].includes(item.category)) return null;
-    if (item.category === 'bamboo' && (item.samples || item.id?.startsWith('rr-') || item.brand === 'Room Reform' || item.author || !item.href.startsWith('panel.html?'))) return null;
+function catalogQuickCartOptions(item) {
+    if (!item.href || !['wallpaper','bamboo'].includes(item.category)) return [];
+    if (item.category === 'bamboo' && item.id?.startsWith('rr-')) {
+        const series = roomReformSeries.find(entry => entry.samples.includes(item.sku));
+        return roomReformQuickOptions(series,item.sku);
+    }
+    if (item.category === 'bamboo' && (item.samples || item.brand === 'Room Reform' || item.author || !item.href.startsWith('panel.html?'))) return [];
     const raw = item.category === 'bamboo' ? [
         ...(typeof standartProducts === 'undefined' ? [] : standartProducts),
         ...(typeof bmbProducts === 'undefined' ? [] : bmbProducts),
@@ -727,14 +731,16 @@ function catalogQuickCartLine(item) {
     if (item.category === 'wallpaper') {
         const price = item.retailPrice || (item.showReferencePrices && item.supplierPrice) || '';
         const offer = shopPriceFromLabel(price);
-        return {...line,priceLabel:price,unitAmount:offer?.amount ?? null,priceFrom:Boolean(offer?.from)};
+        return [{label:'Рулон',line:{...line,priceLabel:price,unitAmount:offer?.amount ?? null,priceFrom:Boolean(offer?.from)}}];
     }
     if (item.id?.startsWith('dzsp-standart-')) {
-        const length=3000, thickness=5, width=standartPanelWidth/10, height=length/10;
-        const unitPrice=standartPricePerSquareMeter[thickness];
-        return {...line,href:'panel.html?' + new URLSearchParams({id:item.id,length,thickness}),
-          width,height,size:'3 000 × 1 100 мм',texture:raw.texture+' · 5 мм',unitPrice,
-          unitAmount:unitPrice*width*height/10000,priceLabel:standartPanelPrice(length,thickness),priceFrom:true};
+        return [5,8].flatMap(thickness => [3000,3300].map(length => {
+            const width=standartPanelWidth/10, height=length/10, unitPrice=standartPricePerSquareMeter[thickness];
+            const size=length.toLocaleString('ru-RU')+' × 1 100 мм';
+            return {label:thickness+' мм · '+size,line:{...line,href:'panel.html?' + new URLSearchParams({id:item.id,length,thickness}),
+                width,height,size,texture:raw.texture+' · '+thickness+' мм',unitPrice,
+                unitAmount:unitPrice*width*height/10000,priceLabel:standartPanelPrice(length,thickness),priceFrom:true}};
+        }));
     }
     let width=raw.width,height=raw.height;
     const dimensions=raw.size?.match(/^(\d+)\s*×\s*(\d+)\s*×\s*\d+(?:[.,]\d+)?\s*мм/);
@@ -742,28 +748,22 @@ function catalogQuickCartLine(item) {
     if(supplier && dimensions && !width && !height && Number(dimensions[1])>Number(dimensions[2])) {
         width=Number(dimensions[2])/10;height=Number(dimensions[1])/10;
     }
-    const priceLabel=raw.supplierPrice || undefined;
-    return {...line,texture:raw.texture,width,height,priceLabel,unitAmount:raw.supplierUnitPrice,priceFrom:false};
+    const thickness=item.specs?.['Толщина'] || item.specifications?.['Толщина'] || raw.specs?.['Толщина'] || raw.specifications?.['Толщина'] || (raw.size?.match(/×\s*(\d+(?:[.,]\d+)?)\s*мм$/)?.[1] && dimensions ? dimensions[0].split('×').pop().trim() : '');
+    return [{label:thickness || 'Толщина по запросу', line:{...line,texture:raw.texture,width,height,
+        priceLabel:raw.supplierPrice || raw.retailPrice || 'По запросу',unitAmount:raw.supplierUnitPrice ?? null,priceFrom:false}}];
 }
 
 function catalogQuickCartControl(item,details,actions) {
-    const line=catalogQuickCartLine(item);
-    if (!line) {actions.append(details);return;}
-    const row=document.createElement('div');row.className='catalog-card-quick-row';
-    const button=document.createElement('button');button.type='button';button.className='catalog-quick-cart';
-    const label=item.id?.startsWith('dzsp-standart-')?'Добавить 1 панель 3000 × 1100 мм, 5 мм':'Добавить 1 '+(item.category==='wallpaper'?'рулон':'шт.')+' в корзину';
-    button.setAttribute('aria-label',label+': '+item.title);button.title=label;
-    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2l2.5 12h12.5l2-8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M12 3v6m-3-3h6"/></svg>';
-    const status=document.createElement('p');status.className='catalog-quick-status';status.hidden=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-    if (catalogStockBlocksOrder(item)) {button.disabled=true;button.title='Нет в наличии';button.setAttribute('aria-label','Нет в наличии: '+item.title);}
-    button.addEventListener('click', () => {putInShopCart(line,status,1); if(status.textContent.startsWith('Добавлено')) {button.classList.add('is-added');button.setAttribute('aria-label','Добавить ещё: '+item.title);}});
-    row.append(details,button);actions.append(row,status);
+    const options=catalogQuickCartOptions(item);
+    shopAttachQuickCart(details,actions,options,{title:item.title,panels:item.category==='bamboo',disabled:catalogStockBlocksOrder(item)});
 }
 
 function createCard(item, index) {
     if (isRoomReform) {
           const cover = `img/collection-covers/panel-${item.id}.webp`;
-          return createCoverCard(item.title, cover, item.href, 'Смотреть серию →', roomReformImage('cover-' + item.id));
+          const link = createCoverCard(item.title, cover, item.href, 'Смотреть серию →', roomReformImage('cover-' + item.id));
+          if (item.samples?.length) shopPromoBadge(link.querySelector('.catalog-brand-image'));
+          return link;
     }
     const card = document.createElement('article');
     card.className = 'card';
@@ -783,7 +783,7 @@ function createCard(item, index) {
         image.loading = index < 3 ? 'eager' : 'lazy';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
-        const thumbnail = item.thumbnail || catalogThumbnail(item.img);
+        const thumbnail = item.thumbnail || (item.id?.startsWith('rr-') ? roomReformSampleImagePath(item.sku,true) : catalogThumbnail(item.img));
         image.addEventListener('error', function recoverImage() {
             if (thumbnail !== item.img && image.getAttribute('src') === thumbnail) {
                 image.src = item.img;
@@ -802,6 +802,7 @@ function createCard(item, index) {
         media.prepend(image);
         if (item.category === 'wallpaper') addWallpaperPreview(media, item);
     }
+    if (item.id?.startsWith('rr-')) shopPromoBadge(media);
     const meta = document.createElement('dl');
     meta.className = 'catalog-card-meta';
     const categoryValue = addCardFact(meta, item.author && item.category !== 'fresco' ? 'Дизайн' : 'Категория');
@@ -956,7 +957,7 @@ function renderPanelGroupIndex(query) {
         '?' + new URLSearchParams({category: 'bamboo', texture}), 'Смотреть панели →'
     ]).sort(([first], [second]) => collator.compare(first, second));
     const visible = groups.filter(([title]) => !query || normalize(title).includes(query));
-    cards.replaceChildren(...visible.map(group => createCoverCard(...group)));
+    cards.replaceChildren(...visible.map(group => { const link=createCoverCard(...group); if(group[0]==='Room Reform') shopPromoBadge(link.querySelector('.catalog-brand-image')); return link; }));
     count.hidden = Boolean(visible.length);
     count.textContent = visible.length ? '' : 'Ничего не найдено.';
     renderPagination(0, 1);
@@ -1217,3 +1218,4 @@ else if (location.hash === '#catalog-search-panel' && !showWallpaperCollections)
     showCatalogPanel(searchPanel);
     search.focus();
 }
+

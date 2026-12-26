@@ -23,7 +23,7 @@ function showSeries(entry, sample) {
     productStock(document.getElementById('series-title'), catalogStockRecord({},'rr-'+sample));
     const about = document.createElement('section');
     about.className = 'product-description';
-    renderShopDescription(about, roomReformDescriptions[entry.id]);
+    renderShopDescription(about, roomReformSampleDescription(entry.id));
     document.getElementById('series-variant-specs').after(about);
     const breadcrumb = document.getElementById('series-breadcrumb');
     breadcrumb.textContent = ' / ' + entry.title;
@@ -61,7 +61,7 @@ function showSeries(entry, sample) {
 }
 
 function roomReformSampleImage(code) {
-    return 'img/room-reform/samples/' + code.toLowerCase() + '.webp';
+    return roomReformSampleImagePath(code);
 }
 
 function setupSeriesConfigurator(entry, sample) {
@@ -168,3 +168,4 @@ function setupMountingLayoutPreview(installation, layout) {
         select.dispatchEvent(new Event('change'));
     }
 }
+

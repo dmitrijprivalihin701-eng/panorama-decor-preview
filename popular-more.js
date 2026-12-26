@@ -2,11 +2,14 @@
   const grid = document.getElementById('popular-grid');
   const button = document.querySelector('.popular-more');
   if (!grid || !button) return;
+  const extra = [...grid.children].slice(4);
+  const label = button.firstElementChild, icon = button.lastElementChild;
   button.addEventListener('click', () => {
-    const next = Array.from(grid.querySelectorAll(':scope > a[hidden]')).slice(0,4);
-    next.forEach(card => {card.hidden = false;});
-    button.setAttribute('aria-expanded','true');
-    if (!grid.querySelector(':scope > a[hidden]')) button.hidden = true;
-    next[0]?.focus({preventScroll:true});
+    const expanded = button.getAttribute('aria-expanded') !== 'true';
+    extra.forEach(card => {card.hidden = !expanded;});
+    button.setAttribute('aria-expanded', String(expanded));
+    label.textContent = expanded ? 'Скрыть товары' : 'Показать ещё';
+    icon.textContent = expanded ? '−' : '＋';
+    if (!expanded) button.scrollIntoView({block:'nearest'});
   });
 })();

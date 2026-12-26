@@ -495,3 +495,6 @@ html.pd-warm:not(.pd-warm-home) .catalog-page #cards.panel-series-grid .catalog-
 .catalog-quick-cart svg{width:25px;height:25px}.catalog-quick-cart:hover,.catalog-quick-cart.is-added{background:#a04159}.catalog-quick-cart:disabled{opacity:.45;cursor:not-allowed}.catalog-quick-cart:focus-visible{outline:2px solid #edbec9;outline-offset:3px}
 .catalog-quick-status{order:4;margin:4px 0 0;font:500 12px/1.35 Manrope,Arial,sans-serif;color:#edbec9;overflow-wrap:anywhere}.catalog-quick-status[hidden]{display:none!important}.catalog-quick-status a{text-decoration:underline}
 @media(max-width:760px){html.pd-warm:not(.pd-warm-home) .catalog-page #cards.panel-series-grid{grid-template-columns:1fr}.catalog-card-quick-row{grid-template-columns:minmax(0,1fr) 44px;gap:5px}.catalog-card-quick-row .catalog-card-more{font-size:10px;padding:7px;letter-spacing:0}.catalog-card-quick-row .catalog-card-more::after{width:14px}.catalog-quick-cart svg{width:22px;height:22px}}
+
+
+.shop-promo-badge{position:absolute;z-index:4;top:8px;left:8px;padding:7px 11px;background:#812941;color:#fff4ea;font:700 13px/1.2 Manrope,Arial,sans-serif;pointer-events:none;letter-spacing:.02em}.catalog-brand-image .shop-promo-badge{z-index:5}
