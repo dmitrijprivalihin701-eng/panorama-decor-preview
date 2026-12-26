@@ -36,7 +36,10 @@
   const totals = rows => rows.reduce((a,r)=>{const c=calculate(r);a.gross+=c.gross;a.discount+=c.discount;a.total+=c.line;a.services+=Number(r.install);return a;},{gross:0,discount:0,total:0,services:0});
   if(typeof module!=='undefined'&&module.exports){module.exports={calculate,totals,normalize,defaults};return;}
   const $=id=>document.getElementById(id);
-  let rows;try{const v=localStorage.getItem(KEY);rows=v===null?defaults():normalize(JSON.parse(v));}catch{rows=defaults();}
+  function readRows(){try{const v=localStorage.getItem(KEY);return v===null?defaults():normalize(JSON.parse(v));}catch{return defaults();}}
+  window.PanoramaCartDemo=Object.freeze({readRows,totals,calculate,money,products:items});
+  if(!$('items'))return;
+  let rows=readRows();
   let undone=null;
   const opened=new Set();
   const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows));}catch{}};
@@ -94,7 +97,6 @@
   $('undo-btn').addEventListener('click',()=>{if(!undone)return;rows.splice(undone.index,0,undone.row);undone=null;persist();render();});
   const reset=()=>{rows=defaults();undone=null;opened.clear();persist();render();};
   $('reset-demo').addEventListener('click',reset);$('restore-demo').addEventListener('click',reset);
-  const dialog=document.createElement('dialog');dialog.className='stage-dialog';dialog.innerHTML='<h2>Корзина готова к проверке</h2><p>Это демонстрационный первый этап. После согласования появится выбор способа доставки и адреса. Реальный заказ не создан.</p><form method="dialog"><button class="stage-primary" type="submit">Вернуться в корзину</button></form>';document.body.append(dialog);
-  $('checkout').addEventListener('click',()=>dialog.showModal());
+  $('checkout').addEventListener('click',()=>{if(!rows.length)return;persist();location.href='cart-stage2.html?v=1';});
   render();
 })();
