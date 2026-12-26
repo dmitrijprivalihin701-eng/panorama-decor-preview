@@ -37,7 +37,7 @@
   if(typeof module!=='undefined'&&module.exports){module.exports={calculate,totals,normalize,defaults};return;}
   const $=id=>document.getElementById(id);
   function readRows(){try{const v=localStorage.getItem(KEY);return v===null?defaults():normalize(JSON.parse(v));}catch{return defaults();}}
-  window.PanoramaCartDemo=Object.freeze({readRows,totals,calculate,money,products:items});
+  window.PanoramaCartDemo=Object.freeze({readRows,normalize,totals,calculate,money,products:items});
   if(!$('items'))return;
   let rows=readRows();
   let undone=null;
@@ -97,6 +97,6 @@
   $('undo-btn').addEventListener('click',()=>{if(!undone)return;rows.splice(undone.index,0,undone.row);undone=null;persist();render();});
   const reset=()=>{rows=defaults();undone=null;opened.clear();persist();render();};
   $('reset-demo').addEventListener('click',reset);$('restore-demo').addEventListener('click',reset);
-  $('checkout').addEventListener('click',()=>{if(!rows.length)return;persist();location.href='cart-stage2.html?v=1';});
+  $('checkout').addEventListener('click',()=>{if(!rows.length)return;persist();location.href='cart-stage2.html?v=2-confirmation';});
   render();
 })();

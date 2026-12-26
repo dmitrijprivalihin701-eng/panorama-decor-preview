@@ -29,7 +29,10 @@
     ['customer-name','city','street','house','other-carrier'].forEach(id=>validText($(id)));
     if(!form.reportValidity())return;
     if(!rows.length)return;
-    $('delivery-demo-dialog').showModal();
+    // Only the demonstration cart and enumerated delivery choices are stored; no personal fields.
+    const snapshot={rows,method:getMethod(),carrier:getMethod()==='carrier'?getCarrier():null,destination:getMethod()==='carrier'?$('carrier-destination').value:null,date:new Date().toISOString(),id:'DEMO-'+(globalThis.crypto?.randomUUID?.().slice(0,8)||Math.random().toString(36).slice(2,10)).toUpperCase()};
+    try{sessionStorage.setItem('panorama-cart-demo-confirmation-v1',JSON.stringify(snapshot));}catch{}
+    location.href='cart-stage3.html?v=1';
   }
   form.addEventListener('change',refresh);
   form.addEventListener('input',e=>{if(typeof e.target.setCustomValidity==='function')e.target.setCustomValidity('');if(e.target.id==='other-carrier')refresh();});
