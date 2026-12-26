@@ -14,3 +14,5 @@
   body :is(.hero-header-actions,.catalog-header-actions)>.pd-header-phones>a:hover{text-decoration:underline;text-underline-offset:3px}
 }
 .pd-contact-strip>.pd-footer-phones{display:grid;gap:4px;white-space:nowrap}
+
+.pd-extra-phone-label{font-size:.8em;font-weight:500;opacity:.9;white-space:nowrap}

@@ -711,6 +711,55 @@ function catalogThumbnail(source) {
     return match ? 'img/catalog-thumbnails/room-reform/' + match[1] : source;
 }
 
+// Quick-cart uses the same cart schema and default variant as product pages.
+function catalogQuickCartLine(item) {
+    if (!item.href || !['wallpaper','bamboo'].includes(item.category)) return null;
+    if (item.category === 'bamboo' && (item.samples || item.id?.startsWith('rr-') || item.brand === 'Room Reform' || item.author || !item.href.startsWith('panel.html?'))) return null;
+    const raw = item.category === 'bamboo' ? [
+        ...(typeof standartProducts === 'undefined' ? [] : standartProducts),
+        ...(typeof bmbProducts === 'undefined' ? [] : bmbProducts),
+        ...(typeof panels260518Products === 'undefined' ? [] : panels260518Products),
+        ...(typeof slatPanelProducts === 'undefined' ? [] : slatPanelProducts),
+        ...(typeof newWallPanelProducts === 'undefined' ? [] : newWallPanelProducts)
+    ].find(row => row.id === item.id) || item : item;
+    const line = {href:item.href, image:raw.img || raw.photos?.[0], title:item.title,
+        sku:item.sku, kind:item.kind, size:item.size};
+    if (item.category === 'wallpaper') {
+        const price = item.retailPrice || (item.showReferencePrices && item.supplierPrice) || '';
+        const offer = shopPriceFromLabel(price);
+        return {...line,priceLabel:price,unitAmount:offer?.amount ?? null,priceFrom:Boolean(offer?.from)};
+    }
+    if (item.id?.startsWith('dzsp-standart-')) {
+        const length=3000, thickness=5, width=standartPanelWidth/10, height=length/10;
+        const unitPrice=standartPricePerSquareMeter[thickness];
+        return {...line,href:'panel.html?' + new URLSearchParams({id:item.id,length,thickness}),
+          width,height,size:'3 000 × 1 100 мм',texture:raw.texture+' · 5 мм',unitPrice,
+          unitAmount:unitPrice*width*height/10000,priceLabel:standartPanelPrice(length,thickness),priceFrom:true};
+    }
+    let width=raw.width,height=raw.height;
+    const dimensions=raw.size?.match(/^(\d+)\s*×\s*(\d+)\s*×\s*\d+(?:[.,]\d+)?\s*мм/);
+    const supplier=[typeof slatPanelsCollection==='undefined'?null:slatPanelsCollection,typeof newWallPanelsCollection==='undefined'?null:newWallPanelsCollection].some(c=>c?.title===raw.collection);
+    if(supplier && dimensions && !width && !height && Number(dimensions[1])>Number(dimensions[2])) {
+        width=Number(dimensions[2])/10;height=Number(dimensions[1])/10;
+    }
+    const priceLabel=raw.supplierPrice || undefined;
+    return {...line,texture:raw.texture,width,height,priceLabel,unitAmount:raw.supplierUnitPrice,priceFrom:false};
+}
+
+function catalogQuickCartControl(item,details,actions) {
+    const line=catalogQuickCartLine(item);
+    if (!line) {actions.append(details);return;}
+    const row=document.createElement('div');row.className='catalog-card-quick-row';
+    const button=document.createElement('button');button.type='button';button.className='catalog-quick-cart';
+    const label=item.id?.startsWith('dzsp-standart-')?'Добавить 1 панель 3000 × 1100 мм, 5 мм':'Добавить 1 '+(item.category==='wallpaper'?'рулон':'шт.')+' в корзину';
+    button.setAttribute('aria-label',label+': '+item.title);button.title=label;
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2l2.5 12h12.5l2-8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M12 3v6m-3-3h6"/></svg>';
+    const status=document.createElement('p');status.className='catalog-quick-status';status.hidden=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+    if (catalogStockBlocksOrder(item)) {button.disabled=true;button.title='Нет в наличии';button.setAttribute('aria-label','Нет в наличии: '+item.title);}
+    button.addEventListener('click', () => {putInShopCart(line,status,1); if(status.textContent.startsWith('Добавлено')) {button.classList.add('is-added');button.setAttribute('aria-label','Добавить ещё: '+item.title);}});
+    row.append(details,button);actions.append(row,status);
+}
+
 function createCard(item, index) {
     if (isRoomReform) {
           const cover = `img/collection-covers/panel-${item.id}.webp`;
@@ -852,7 +901,7 @@ function createCard(item, index) {
         details.href = item.href;
         details.textContent = 'Подробнее';
         details.setAttribute('aria-label', 'Подробнее: ' + item.title);
-        actions.append(details);
+        catalogQuickCartControl(item,details,actions);
     } else {
         const details = document.createElement('details');
         const summary = document.createElement('summary');

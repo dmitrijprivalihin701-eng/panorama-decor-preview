@@ -416,7 +416,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 .hero-category-row .hero-category-toggle::after {margin:0}
 </style>
 <link rel="stylesheet" href="wordmark.css?v=smooth-anchor">
-<link rel="stylesheet" href="home-preview.css?v=design-unified">
+<link rel="stylesheet" href="home-preview.css?v=20261226-1">
 <link rel="stylesheet" href="mini-cart.css?v=cart-preview">
 <link rel="stylesheet" href="category-caption.css">
 <script src="shop.js?v=audit-live-13004026" defer></script>
@@ -429,10 +429,11 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 <link rel="stylesheet" href="hero-triptych.css?v=20261222-2">
 <link rel="stylesheet" href="hero-selected.css?v=20261225-3">
 <link rel="stylesheet" href="designer-consult.css?v=20261225-4">
-<link rel="stylesheet" href="contact-phones.css?v=20261225-1">
+<link rel="stylesheet" href="contact-phones.css?v=20261226-1">
 <link rel="stylesheet" href="warm-premium.css?v=20261225-2">
-<link rel="stylesheet" href="fresco-compare.css?v=20261225-2">
+<link rel="stylesheet" href="fresco-compare.css?v=20261226-1">
 <script src="fresco-compare.js?v=20261225-2" defer></script>
+<script src="popular-more.js?v=20261226-1" defer></script>
 </head>
 <body>
 <div>
@@ -478,20 +479,20 @@ a.service-tile {color:#fff7ec;text-decoration:none}
             <a class="hero-catalog-all" href="catalog.html">Открыть каталог</a>
           </div>
         </div>
-        <a href="#services">Подбор и примерка</a>
+        <a href="#services">Полезные услуги</a>
         <a href="#about">Шоурум</a>
         <a href="favorites.html">Избранное</a>
       </nav>
     </div>
     <a class="wordmark" href="index-minimal.html" aria-label="Panorama Wall Decor"><span class="wordmark-name">PANORAMA</span><span class="wordmark-decor">WALL DECOR</span></a>
     <div class="hero-header-actions">
-      <div class="pd-header-phones" role="group" aria-label="Телефоны магазина"><a href="tel:+79194566977">+7 (919) 456-69-77</a><a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20">+7 (950) 912-01-20</a></div>
+      <div class="pd-header-phones" role="group" aria-label="Телефоны магазина"><a href="tel:+79194566977">+7 (919) 456-69-77</a><a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20"><span class="pd-extra-phone-label">Доп.</span> +7 (950) 912-01-20</a></div>
       <button id="site-search-toggle" class="hero-search-toggle" type="button" aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="site-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.3 4.3"/></svg><span>Поиск</span></button>
       <a class="hero-cart" href="cart.html" aria-label="Корзина" title="Корзина"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.2 11.5h11.5l2.4-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg><span class="shop-cart-count" hidden></span></a>
       <a class="hero-consultation" href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Получить консультацию</a>
     </div>
     <nav class="hero-mobile-nav" aria-label="Быстрые ссылки">
-      <a href="#services">Услуги</a>
+      <a href="#services">Полезные услуги</a>
       <a href="#popular">Популярные товары</a>
     </nav>
     <nav id="site-menu" class="hero-menu" aria-label="Информация о магазине" hidden>
@@ -501,7 +502,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
       <a href="delivery.html">Подробнее о доставке</a>
       <a href="#contacts">Контакты</a>
       <a href="tel:+79194566977">+7 (919) 456-69-77</a>
-        <a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20">+7 (950) 912-01-20</a>
+        <a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20"><span class="pd-extra-phone-label">Доп.</span> +7 (950) 912-01-20</a>
     </nav>
     <form id="site-search" class="hero-search" role="search" action="catalog.html" hidden>
       <input id="hero-search-query" name="q" type="search" aria-label="Название или артикул" placeholder="Название или артикул" maxlength="120" required>
@@ -547,16 +548,15 @@ a.service-tile {color:#fff7ec;text-decoration:none}
     <div class="pd-fresco-compare-stage">
           <img class="pd-fresco-compare-after" src="img/fresco-comparison-after-hd.webp" width="1122" height="1402" alt="Гостиная с золотисто-коричневой фреской, бордовым диваном и латунными столиками" loading="lazy" decoding="async">
           <img class="pd-fresco-compare-before" src="img/fresco-comparison-before-hd.webp" width="1122" height="1402" alt="Визуализация той же гостиной с однотонной бежевой стеной без фрески" loading="lazy" decoding="async">
-          <span class="pd-fresco-compare-label pd-fresco-compare-label-before" aria-hidden="true">До</span>
-          <span class="pd-fresco-compare-label pd-fresco-compare-label-after" aria-hidden="true">После</span>
+          <span class="pd-fresco-compare-label pd-fresco-compare-label-before" aria-hidden="true">До · визуализация</span>
+          <span class="pd-fresco-compare-label pd-fresco-compare-label-after" aria-hidden="true">После · ИИ-обработка</span>
           <div class="pd-fresco-compare-divider" aria-hidden="true"><span>↔</span></div>
           <input class="pd-fresco-compare-range" type="range" min="0" max="100" step="1" value="50" aria-label="Сравнить интерьер до и после установки фрески" aria-valuetext="До 50%, после 50%">
         </div>
     <div class="pd-fresco-compare-copy">
       <div class="pd-fresco-compare-text">
-        <h2 id="fresco-compare-title">Как фреска меняет интерьер</h2>
-        <p>Передвиньте разделитель и оцените, как рисунок на стене преображает пространство.</p>
-        <p class="pd-fresco-compare-note">«До» — цифровая визуализация; «После» — фото с ИИ-улучшением чёткости.</p>
+        <h2 id="fresco-compare-title">Изготовление фресок по индивидуальному дизайну</h2>
+        <p>Представьте, как фреска, созданная специально для вас, преобразит ваш интерьер. Передвиньте ползунок и вдохновитесь результатом.</p>
       </div>
       <a class="pd-fresco-compare-cta" href="index-minimal.html?consultation=1#form">Подобрать фреску <span aria-hidden="true">→</span></a>
     </div>
@@ -566,57 +566,58 @@ a.service-tile {color:#fff7ec;text-decoration:none}
 
 <section id="popular" class="wrap m-sec" aria-labelledby="popular-title">
   <div class="m-head"><h2 class="m-h" id="popular-title">Популярные товары</h2></div>
-  <div class="m-popular">
+  <div class="m-popular" id="popular-grid">
     <a href="fresco.html?brand=FACTURA&amp;sku=FACTURA-118">
-      <div class="popular-photo"><img src="img/catalog-thumbnails/factura/panels/118/interiors/int-foxy-07-a57f934d7.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="img/catalog-thumbnails/factura/panels/118/interiors/int-foxy-07-a57f934d7.webp" alt="" loading="lazy" decoding="async"></div>
       <small>Фрески</small><strong>FOXY</strong><span>FACTURA</span>
     </a>
-    <a href="fresco.html?brand=FACTURA&amp;sku=FACTURA-4732">
-      <div class="popular-photo"><img src="img/catalog-thumbnails/factura/panels/4732/interiors/int-estermo-oriente-01-3e35bfa96.webp" alt="" loading="lazy" decoding="async"></div>
-      <small>Фрески</small><strong>ESTERMO ORIENTE</strong><span>FACTURA</span>
-    </a>
     <a href="wallpaper.html?id=loymina-ptica-schastya-ast8-002-1">
-      <div class="popular-photo"><img src="https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/20e3e710059ceebad66ae45335ebc8e3469ff36d/img/catalog-thumbnails/wallpaper/parser-textures/loymina/ptica_schastya/ast8-002-1.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/20e3e710059ceebad66ae45335ebc8e3469ff36d/img/catalog-thumbnails/wallpaper/parser-textures/loymina/ptica_schastya/ast8-002-1.webp" alt="" loading="lazy" decoding="async"></div>
       <small>Обои</small><strong>Птица счастья AST8-002-1</strong><span>Loymina</span>
     </a>
-    <a href="wallpaper.html?id=sirpi-missoni-home-6-10612">
-      <div class="popular-photo"><img src="img/catalog-thumbnails/wallpaper/parser-supplied-20261218/sirpi/missoni_home_6/sirpi-missoni-home-6-10612.webp" alt="" loading="lazy" decoding="async"></div>
-      <small>Обои</small><strong>Missoni Home 6 10612</strong><span>Sirpi</span>
-    </a>
     <a href="panel.html?id=dzsp-standart-8004">
-      <div class="popular-photo"><img src="img/standart/wood-8004.jpg" alt="" loading="lazy" decoding="async"></div>
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="img/standart/wood-8004.jpg" alt="" loading="lazy" decoding="async"></div>
       <small>Бамбуковые панели</small><strong>Панель 8004</strong><span>ДЗСП</span>
     </a>
-    <a href="panel.html?id=dzsp-standart-6109">
-      <div class="popular-photo"><img src="img/standart/fabric-6109.jpg" alt="" loading="lazy" decoding="async"></div>
-      <small>Бамбуковые панели</small><strong>Панель 6109</strong><span>ДЗСП</span>
-    </a>
-    <a href="fresco.html?brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84&amp;sku=36195">
-      <div class="popular-photo"><img src="https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/95dc1d5c502f5f08c4ff5a2a8d446d186190413d/img/ortograf/supplier-20261213/36195-interior.webp" alt="" loading="lazy" decoding="async"></div>
-      <small>Фрески</small><strong>Живые искры</strong><span>Ортограф</span>
-    </a>
     <a href="panel.html?id=576062071683">
-      <div class="popular-photo"><img src="https://static.tildacdn.com/stor3064-6539-4235-a636-356637646338/a68ea7c1471d62b4836c1ee7124236b8.jpg" alt="" loading="lazy" decoding="async"></div>
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="https://static.tildacdn.com/stor3064-6539-4235-a636-356637646338/a68ea7c1471d62b4836c1ee7124236b8.jpg" alt="" loading="lazy" decoding="async"></div>
       <small>Бамбуковые панели</small><strong>Серебристый эбен</strong><span>BMB Home</span>
     </a>
+    <a hidden href="fresco.html?brand=FACTURA&amp;sku=FACTURA-4732">
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="img/catalog-thumbnails/factura/panels/4732/interiors/int-estermo-oriente-01-3e35bfa96.webp" alt="" loading="lazy" decoding="async"></div>
+      <small>Фрески</small><strong>ESTERMO ORIENTE</strong><span>FACTURA</span>
+    </a>
+    <a hidden href="wallpaper.html?id=sirpi-missoni-home-6-10612">
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="img/catalog-thumbnails/wallpaper/parser-supplied-20261218/sirpi/missoni_home_6/sirpi-missoni-home-6-10612.webp" alt="" loading="lazy" decoding="async"></div>
+      <small>Обои</small><strong>Missoni Home 6 10612</strong><span>Sirpi</span>
+    </a>
+    <a hidden href="panel.html?id=dzsp-standart-6109">
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="img/standart/fabric-6109.jpg" alt="" loading="lazy" decoding="async"></div>
+      <small>Бамбуковые панели</small><strong>Панель 6109</strong><span>ДЗСП</span>
+    </a>
+    <a hidden href="fresco.html?brand=%D0%9E%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84&amp;sku=36195">
+      <div class="popular-photo"><span class="popular-hit">Хит продаж</span><img src="https://raw.githubusercontent.com/dmitrijprivalihin701-eng/panorama-decor-preview/95dc1d5c502f5f08c4ff5a2a8d446d186190413d/img/ortograf/supplier-20261213/36195-interior.webp" alt="" loading="lazy" decoding="async"></div>
+      <small>Фрески</small><strong>Живые искры</strong><span>Ортограф</span>
+    </a>
   </div>
+  <div class="popular-more-wrap"><button class="popular-more" type="button" aria-controls="popular-grid" aria-expanded="false">Показать ещё <span aria-hidden="true">＋</span></button></div>
 </section>
 
 <section id="services" class="wrap m-sec">
-<div class="m-head"><h2 class="m-h">Подбор и примерка</h2></div>
+<div class="m-head"><h2 class="m-h">Полезные услуги</h2></div>
 <div class="service-mosaic">
-  <a class="service-tile" href="#form" data-service="Подбор с дизайнером" data-service-dialog="design" aria-haspopup="dialog">
-    <img src="img/service-design.webp" alt="" loading="lazy" decoding="async">
-    <div class="service-caption">
-      <h3>Подбор с дизайнером</h3>
-      <p>Подберём обои, фрески, панно и панели под ваш интерьер.</p>
-    </div>
-  </a>
   <a class="service-tile" href="#form" data-service="ИИ-примерка" data-service-dialog="preview" aria-haspopup="dialog">
     <img src="img/service-preview.webp" alt="" loading="lazy" decoding="async">
     <div class="service-caption">
       <h3>ИИ-примерка</h3>
       <p>Пришлите фото стены и выбранный декор. Покажем, как покрытие может выглядеть в комнате.</p>
+    </div>
+  </a>
+  <a class="service-tile" href="#form" data-service="Подбор с дизайнером" data-service-dialog="design" aria-haspopup="dialog">
+    <img src="img/service-design.webp" alt="" loading="lazy" decoding="async">
+    <div class="service-caption">
+      <h3>Подбор с дизайнером</h3>
+      <p>Подберём обои, фрески, панно и панели под ваш интерьер.</p>
     </div>
   </a>
   <a class="service-tile" href="#form" data-service="Аренда каталога" data-service-dialog="rent" aria-haspopup="dialog">
@@ -773,7 +774,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
       <nav aria-label="Покупателям">
         <h2>Покупателям</h2>
         <a id="delivery" href="delivery.html">Доставка и оплата</a>
-        <a href="#services">Услуги</a>
+        <a href="#services">Полезные услуги</a>
         <a href="#about">О нас</a>
         <a href="#form" data-service-dialog="consultation" aria-haspopup="dialog">Получить консультацию</a>
       </nav>
@@ -782,7 +783,7 @@ a.service-tile {color:#fff7ec;text-decoration:none}
         <address>Московская область, г. Красногорск, ТЦ «Балтия», 27-й км Новорижского шоссе, владение 2</address><p>Часы работы: ежедневно, 10:00–20:00</p>
         <a href="#directions">Построить маршрут</a>
         <a href="tel:+79194566977">+7 (919) 456-69-77</a>
-        <a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20">+7 (950) 912-01-20</a>
+        <a href="tel:+79509120120" aria-label="Дополнительный телефон: +7 (950) 912-01-20"><span class="pd-extra-phone-label">Доп.</span> +7 (950) 912-01-20</a>
         <a href="mailto:lili.mulahanova@yandex.ru">lili.mulahanova@yandex.ru</a>
       </div>
     </div>

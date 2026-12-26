@@ -29,3 +29,7 @@
 .pd-fresco-compare[data-compare-variant="3"] .pd-fresco-compare-cta{width:calc(100% + 48px);justify-content:center;min-height:64px;border-width:1px 0 0;white-space:normal}
 @media(min-width:761px){.pd-fresco-compare[data-compare-variant="3"] .pd-fresco-compare-stage img{object-position:center 55%}}
 @media(max-width:760px){.pd-fresco-compare-stage,.pd-fresco-compare[data-compare-variant="2"] .pd-fresco-compare-stage,.pd-fresco-compare[data-compare-variant="3"] .pd-fresco-compare-stage{aspect-ratio:4/5;max-height:none}.pd-fresco-compare-copy{grid-template-columns:1fr;gap:16px;padding:18px}.pd-fresco-compare a.pd-fresco-compare-cta{width:100%;justify-content:space-between;white-space:normal;box-sizing:border-box}.pd-fresco-compare[data-compare-variant="2"] .pd-fresco-compare-copy{position:relative;padding:18px;background:#382b24;pointer-events:auto}.pd-fresco-compare[data-compare-variant="3"] .pd-fresco-compare-cta{width:calc(100% + 48px);justify-content:center}.pd-fresco-compare-label{top:10px;padding:6px 10px}.pd-fresco-compare-label-before{left:10px}.pd-fresco-compare-label-after{right:10px}}
+
+/* Approved wider CTA and balanced text. */
+@media(min-width:761px){.pd-fresco-compare[data-compare-variant="2"] .pd-fresco-compare-copy{grid-template-columns:minmax(0,1fr) minmax(260px,35%);gap:clamp(18px,2vw,34px)}.pd-fresco-compare[data-compare-variant="2"] a.pd-fresco-compare-cta{width:100%;justify-content:space-between;min-height:62px;box-sizing:border-box}}
+@media(max-width:460px){.pd-fresco-compare-label{font-size:10px;padding:6px 8px}}
