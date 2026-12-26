@@ -89,7 +89,7 @@ function roomReformMoney(amount, from = false) {
 // Лёгкие изображения для списка; оригинальные фактуры — для карточки товара.
 function roomReformSampleImagePath(code, thumbnail = false) {
     const folder = thumbnail ? 'thumbs' : 'samples';
-    return 'img/room-reform/' + folder + '/' + code.toLowerCase() + '.webp?v=rr-photo-20261226';
+    return 'img/room-reform/' + folder + '/' + code.toLowerCase() + '.webp?v=rr-photo-20261226-3';
 }
 
 const roomReformSampleCopy = {

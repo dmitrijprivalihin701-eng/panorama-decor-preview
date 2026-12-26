@@ -707,6 +707,8 @@ function catalogThumbnail(source) {
         source.startsWith('img/panels-new-wall/')) {
         return 'img/catalog-thumbnails/' + source.slice('img/'.length);
     }
+    const fresh = source.match(/^img\/room-reform\/samples\/([^/]+\.webp)(?:\?.*)?$/);
+    if (fresh) return roomReformSampleImagePath(fresh[1].slice(0,-5),true);
     const match = source.match(/^img\/room-reform\/(?:samples\/)?([^/]+\.webp)$/);
     return match ? 'img/catalog-thumbnails/room-reform/' + match[1] : source;
 }

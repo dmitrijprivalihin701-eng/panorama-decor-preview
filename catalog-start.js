@@ -73,7 +73,7 @@
             resources.push(loadData('extra-panel'));
             const line = params.get('line');
             const allPanels = searching || !['rr', 'bmb', 'standart', '260518'].includes(line);
-            if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js?v=rr-photo-20261226'));
+            if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js?v=rr-photo-20261226-3'));
             if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js'));
             if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-order-dialog'));
             resources.push(loadScript('panels-260518-data.js?v=panel-cover'),
@@ -81,7 +81,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=cart-20261226-2');
+        await loadScript('catalog.js?v=cart-20261226-3');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');
