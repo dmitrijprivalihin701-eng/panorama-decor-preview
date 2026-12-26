@@ -74,8 +74,8 @@
             const line = params.get('line');
             const allPanels = searching || !['rr', 'bmb', 'standart', '260518'].includes(line);
             if (allPanels || line === 'rr') resources.push(loadScript('room-reform-data.js?v=rr-photo-20261226-3'));
-            if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js'));
-            if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-order-dialog'));
+            if (allPanels || line === 'bmb') resources.push(loadScript('bmb-data.js?v=panel-photo-20261226'));
+            if (allPanels || line === 'standart') resources.push(loadScript('standart-data.js?v=panel-photo-20261226'));
             resources.push(loadScript('panels-260518-data.js?v=panel-cover'),
                 loadScript('slat-panels-data.js?v=supplier-prices-20261219'), loadScript('new-wall-panels-data.js?v=fresco-and-panels-quality-20261219'));
         }
