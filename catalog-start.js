@@ -29,7 +29,7 @@
     const wallpaperChooser = category === 'wallpaper' ? wallpaperDiscovery.chooser(params) : null;
     const frescoChooser = category === 'fresco' ? frescoDiscovery.chooser(params) : null;
     async function loadData(key) {
-        const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'catalog-photos-20261219-e', collections: 'fresco-catalog-20261219', fresco: 'supplier-catalog-20261214'}[key]
+        const version = {'art-panno': 'catalog-photos-20261219-e', wallpaper: 'stage1-price-20261228-1', 'extra-wallpaper': 'stage1-price-20261228-1', collections: 'stage1-price-20261228-1', fresco: 'supplier-catalog-20261214'}[key]
             || 'affresco-lines-photos';
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
