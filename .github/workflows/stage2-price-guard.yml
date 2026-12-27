@@ -1,0 +1,47 @@
+name: Stage 2 price guard - isolated preview
+on:
+  push:
+    branches:
+      - stage2/cart-price-guard-20261228
+    paths:
+      - '.github/workflows/stage2-price-guard.yml'
+permissions:
+  contents: write
+jobs:
+  test:
+    if: github.ref == 'refs/heads/stage2/cart-price-guard-20261228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.js
+            /*.html
+            /*.css
+            /data/
+            /scripts/audit/
+      - name: Apply guarded changes to branch
+        run: python scripts/audit/stage2-price-guard.py .
+      - name: Test rules and calculations
+        run: |
+          for f in shop catalog wallpaper-product room-reform bmb-panel fresco panno-product catalog-start; do node --check "$f.js"; done
+          node scripts/audit/stage2-price-guard-test.cjs
+          node scripts/audit/test.cjs
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test on desktop and mobile with fake request endpoint
+        run: |
+          python -m http.server 8765 > /tmp/panorama-stage2-server.log 2>&1 &
+          NODE_PATH="$PWD/node_modules" node scripts/audit/stage2-price-guard-browser.cjs
+      - name: Commit only preview source after tests
+        run: |
+          git add -- '*.js' '*.html' '*.css'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage 2: fixed-price cart and price request dialog"
+          git push origin HEAD:refs/heads/stage2/cart-price-guard-20261228
