@@ -212,7 +212,7 @@ function configureRequest(info, selectedColor, productKind) {
     const textures = productTextures(info);
     const grid = document.getElementById('swatch-grid');
     const isRoomReformPanno = info.brand === 'Room Reform' && info.kind === 'Фотопанно';
-    const quoteOnly = info.brand === 'Affresco' && wallArtCategory(info) === 'panno';
+    const quoteOnly = true; // All wall art is individually calculated.
     if (quoteOnly) {
         form.querySelector('[value="cart"]')?.remove();
         form.querySelector('[value="quote"]').classList.add('shop-button-primary');
@@ -467,7 +467,7 @@ function configureRequest(info, selectedColor, productKind) {
             form.elements.pannoMounting?.checked && 'Нужен расчёт монтажа.',
             form.elements.pannoDelivery?.checked && 'Нужен расчёт доставки.'
         ].filter(Boolean);
-        if (isPanno && event.submitter?.value === 'quote' && !form.dataset.textureAssistance) {
+        if (!quoteOnly && isPanno && event.submitter?.value === 'quote' && !form.dataset.textureAssistance) {
             if (!form.reportValidity()) return;
             updateEstimate();
             const result = document.getElementById('panno-calculation');
@@ -503,7 +503,7 @@ function configureRequest(info, selectedColor, productKind) {
                 texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value,
             ...extras
         ].filter(Boolean);
-        location.href = shopConsultationLink({product: info.title, details: lines.join('\r\n'), source: shopProductHref()});
+        shopRequestPrice({...info,href:shopProductHref(),image:color?.image || info.img || info.photos?.[0],width,height,texture:texture.value,color:color?.label},lines.join('\n'),'Рассчитать стоимость');
     });
 }
 

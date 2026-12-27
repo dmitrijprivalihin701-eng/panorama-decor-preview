@@ -149,9 +149,9 @@ function renderPanel(item) {
         details.insertAdjacentHTML('beforeend', addPanelDelivery('panel-delivery'));
         setupPanelDetailTabs(hasInstallation ? document.getElementById(installationId) : null, document.getElementById('panel-delivery'));
     }
-    addToCart.addEventListener('click', () => {
+    function currentCartLine() {
         const variant = selectedStandart?.();
-        putInShopCart({
+        return {
             href: shopProductHref(), image: item.img || item.photos[0], title: item.title,
             sku: item.sku, kind: item.kind, size: item.size, texture: item.texture,
             priceLabel: isSupplierPanel || supplierCollection ? item.supplierPrice : undefined,
@@ -159,8 +159,21 @@ function renderPanel(item) {
             priceFrom: Boolean(variant), unitAmount: variant ? variant.unitPrice * variant.width * variant.height / 10000 : item.supplierUnitPrice,
             ...variant, ...profileOffer,
             options: order?.serviceLabel() || undefined
-        }, document.getElementById('panel-cart-status'), order?.count() ?? 1, order?.profileCartItems());
+        };
+    }
+    function syncPriceAction() {
+        if (catalogStockBlocksOrder(item)) return;
+        addToCart.textContent = shopCanOrder(currentCartLine()) ? 'В корзину' : 'Узнать стоимость';
+    }
+    addToCart.addEventListener('click', () => {
+        const line=currentCartLine(), accessories=order?.profileCartItems() || [];
+        if (!shopCanOrder(line) || accessories.some(a=>!shopCanOrder(a))) {
+            shopRequestPrice({...item,...line}, ['Количество: '+(order?.count() ?? 1),order?.serviceLabel(),...accessories.map(a=>[a.title,a.sku,a.quantity].filter(Boolean).join(' · '))].filter(Boolean).join('\n'));return;
+        }
+        putInShopCart(line, document.getElementById('panel-cart-status'), order?.count() ?? 1, accessories);
     });
+    syncPriceAction();
+    document.addEventListener('change',syncPriceAction);
     const quantityLabel = isWallpaperProduct ? 'Количество рулонов:' : 'Размеры стены:';
     function updateRequestLink(orderDetails = []) {
         const variant = selectedStandart?.();

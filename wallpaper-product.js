@@ -191,7 +191,9 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     const selectedServices = () => services.filter(input => input.checked).map(input => input.value).join(', ');
     const count = () => Math.min(max, Math.max(1, Math.floor(quantity.valueAsNumber || 1)));
     node('wallpaper-unit-price').textContent = amount === null ? price || 'По запросу' : panelMoney(amount, from);
-    cart.hidden = catalogStockBlocksOrder(item);
+    const fixed = shopCanOrder({href:wallpaperLink(item),priceLabel:price,unitAmount:amount,priceFrom:from,available:!catalogStockBlocksOrder(item)});
+    cart.hidden = !fixed;
+    if (!fixed) consult.textContent = 'Узнать стоимость';
     moveShopActionsOnDesktop(node('wallpaper-desktop-actions'), cart.closest('.shop-product-actions'), node('panel-cart-status'));
     const action = cart.hidden ? null : setupMobileProductAction({
         target: size.width && size.length ? trigger : quantity,
@@ -225,6 +227,7 @@ function setupWallpaperOrder(item, price, amount, from, size) {
     });
     quantity.addEventListener('change', () => setCount(count()));
     services.forEach(input => input.addEventListener('change', update));
+    if (!fixed) consult.addEventListener('click', event => {event.preventDefault();shopRequestPrice({...item,href:wallpaperLink(item)},'Количество рулонов: '+count()+(selectedServices()?' · '+selectedServices():''));});
     cart.addEventListener('click', () => {
         putInShopCart({
             href: wallpaperLink(item), image: item.img || item.photos?.[0], title: item.title,

@@ -126,13 +126,20 @@ function setupSeriesConfigurator(entry, sample) {
             priceFrom: startingPrice
         };
         order.update({reform:true, width: panel.width, height: panel.height, price: panelPrice, from: startingPrice, image});
+        const fixed = shopCanOrder(panel);
+        const button = form.querySelector('button[type="submit"]');
+        button.textContent = fixed ? 'В корзину' : 'Узнать стоимость';
         status.hidden = true;
     }
 
     for (const input of thickness) input.addEventListener('change', updateSelection);
     form.addEventListener('submit', event => {
         event.preventDefault();
-        putInShopCart({...panel, options: order.serviceLabel() || undefined}, status, order.count(), order.profileCartItems());
+        const accessories=order.profileCartItems();
+        if (!shopCanOrder(panel) || accessories.some(a=>!shopCanOrder(a))) {
+            shopRequestPrice({...panel,brand:'Room Reform',collection:entry.title},['Количество: '+order.count(),order.serviceLabel(),...accessories.map(a=>[a.title,a.sku,a.quantity].filter(Boolean).join(' · '))].filter(Boolean).join('\n'));return;
+        }
+        putInShopCart({...panel, options: order.serviceLabel() || undefined}, status, order.count(), accessories);
     });
     updateSelection();
     return order;

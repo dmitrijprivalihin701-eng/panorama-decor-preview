@@ -54,23 +54,97 @@ function productSummary(item) {
         specs['Толщина'] && 'Толщина — ' + specs['Толщина'] + '.'].filter(Boolean).join(' ');
 }
 
+
+// Fixed-price order policy: individual murals and indicative/unpriced offers are requests.
+function shopCanOrder(item) {
+    if (!item || item.available === false || item.requiresQuote === true || item.priceFrom === true ||
+        !/^(?:wallpaper|room-reform|panel)\.html\?/i.test(item.href || '') ||
+        /(^от\s|по запросу|ориентир|уточнить|рассчитать)/i.test(String(item.priceLabel || '').trim())) return false;
+    const price = item.unitAmount;
+    return typeof price === 'number' && Number.isFinite(price) && price > 0 && price <= 10000000;
+}
+
+function shopRequestPrice(item, details = '', label = 'Узнать стоимость') {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'shop-quick-order shop-price-request';
+    dialog.setAttribute('aria-label', label);
+    const form = document.createElement('form');
+    form.innerHTML = '<button class="shop-quick-close" type="button" aria-label="Закрыть">×</button><h2></h2><div class="price-request-product"><img alt="" hidden><div><strong></strong><p></p><small></small></div></div><label>Имя<input name="name" autocomplete="given-name" required maxlength="120"></label><label>Телефон<input name="phone" type="tel" autocomplete="tel" required maxlength="35" placeholder="+7"></label><label>Способ связи<select name="method" required><option>Звонок</option><option>Telegram</option><option>Почта</option><option>MAX</option></select></label><label hidden data-contact>Контакт<input name="address" maxlength="120"></label><label>Комментарий (необязательно)<textarea name="comment" maxlength="600" rows="2"></textarea></label><label class="price-request-consent"><input type="checkbox" name="pd_consent" value="yes" required><span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>. <a href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>.</span></label><p class="shop-quick-error" role="status"></p><button class="shop-quick-submit" type="submit">Отправить заявку</button>';
+    const title = item.title || 'Товар';
+    form.querySelector('h2').textContent = label;
+    form.querySelector('strong').textContent = title;
+    const facts = [item.brand, item.collection, item.sku && 'Артикул: '+item.sku].filter(Boolean).join(' · ');
+    form.querySelector('.price-request-product p').textContent = facts;
+    form.querySelector('.price-request-product small').textContent = details;
+    const image = item.image || item.img || item.photos?.[0];
+    const picture = form.querySelector('img');
+    if (image && /^(?:img\/|https:\/\/)/i.test(image)) {
+        picture.src = image; picture.hidden = false; picture.referrerPolicy = 'no-referrer';
+        picture.onerror = () => picture.hidden = true;
+    }
+    const contact = form.querySelector('[data-contact]'), method = form.elements.method, address = form.elements.address;
+    function contactFields() {
+        const needed = ['Telegram','Почта'].includes(method.value);
+        contact.hidden = !needed; address.disabled = !needed; address.required = needed;
+        address.type = method.value === 'Почта' ? 'email' : 'text';
+        address.placeholder = method.value === 'Telegram' ? '@username' : '';
+    }
+    method.addEventListener('change', contactFields); contactFields();
+    const status = form.querySelector('[role=status]'), send = form.querySelector('[type=submit]');
+    let id, sending = false;
+    form.querySelector('.shop-quick-close').onclick = () => {if (!sending) dialog.close();};
+    dialog.addEventListener('cancel', e => {if (sending) e.preventDefault();});
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (sending || !form.reportValidity()) return;
+        const phone = form.elements.phone.value.trim();
+        if (!/^\+?[\d ()-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,''))) {
+            status.textContent = 'Проверьте номер телефона.'; return;
+        }
+        id ||= crypto.randomUUID();
+        const body = new FormData(form);
+        body.set('request_id', id); body.set('request', 'расчёт стоимости'); body.set('price_request','1');
+        const href = item.href || shopProductHref();
+        const source = /^\w[\w-]*\.html\?/i.test(href) ? new URL(href,location.href).href : location.href;
+        body.set('details', [title, facts, details, item.width && item.height && 'Размер: '+item.width+' × '+item.height+' см; площадь: '+(item.width*item.height/10000).toFixed(2)+' м²', item.texture && 'Фактура: '+item.texture, item.color, 'Карточка: '+source].filter(Boolean).join('\n').slice(0,8000));
+        sending = true;send.disabled = true;status.textContent = 'Отправляем заявку…';
+        try {
+            const response = await fetch('/api/request.php',{method:'POST',headers:{Accept:'application/json'},body});
+            const receipt = await response.json();
+            if (!response.ok || receipt.accepted !== true || receipt.id !== id) throw Error('Request failed');
+            form.replaceChildren();
+            const p=document.createElement('p');p.textContent='Спасибо за оставленную заявку! Наш менеджер свяжется с вами в ближайшее время, уточнит стоимость и ответит на ваши вопросы.';
+            const close=document.createElement('button');close.type='button';close.className='shop-quick-submit';close.textContent='Закрыть';close.onclick=()=>dialog.close();
+            form.append(p,close);
+        } catch { status.textContent='Не удалось отправить заявку. Повторите попытку или свяжитесь с менеджером.';send.disabled=false; }
+        finally {sending=false;}
+    });
+    const opener = document.activeElement;
+    dialog.append(form);document.body.append(dialog);
+    dialog.addEventListener('close',()=>{dialog.remove();opener?.focus();},{once:true});
+    dialog.showModal();
+}
+
 function readShopCart() {
     try {
         const items = JSON.parse(localStorage.getItem(shopCartKey) || '[]');
         if (!Array.isArray(items)) return [];
-        return applyVolumePricing(items.filter(item => item && /^(?:wallpaper|fresco|room-reform|panel)\.html\?/.test(item.href) && typeof item.key === 'string' && typeof item.title === 'string' &&
+        const valid = items.filter(item => item && /^(?:wallpaper|fresco|room-reform|panel)\.html\?/.test(item.href) && typeof item.key === 'string' && typeof item.title === 'string' &&
             Number.isInteger(item.quantity) && item.quantity > 0).map(item => {
             if (item.kind === 'Профиль' && item.sku && item.accessoryId === 'room-reform:' + item.sku) {
                 return {...item, ...roomReformProfileOffer(item.sku)};
             }
             return keepSavedWallpaperPhoto(item);
-        }));
+        }).filter(shopCanOrder);
+        if (valid.length !== items.length) { try { localStorage.setItem(shopCartKey, JSON.stringify(valid)); } catch {} }
+        return applyVolumePricing(valid);
     } catch {
         return [];
     }
 }
 
 function writeShopCart(items) {
+    items = items.filter(shopCanOrder);
     localStorage.setItem(shopCartKey, JSON.stringify(applyVolumePricing(items)));
     updateShopCartBadges(items);
 }
@@ -85,6 +159,9 @@ function updateShopCartBadges(items) {
 }
 
 function putInShopCart(item, status, quantity = 1, accessories = []) {
+    if (!shopCanOrder(item) || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999 || accessories.some(a => !shopCanOrder(a) || !Number.isInteger(a.quantity) || a.quantity < 1 || a.quantity > 9999)) {
+        status.hidden = false; status.textContent = "Для непрайсовых позиций нужен расчёт менеджера."; return false;
+    }
     const items = readShopCart();
     if (isReformPanel(item)) item = {...item, baseAmount:item.unitAmount};
     for (const line of [{...item, quantity}, ...accessories]) {
@@ -138,6 +215,7 @@ function shopCartPricing(items) {
     let priced = 0;
     let from = false;
     for (const item of items) {
+        if (!shopCanOrder(item)) continue;
         const price = shopCartUnitPrice(item);
         if (!price?.amount) continue;
         subtotal += Math.round(price.amount * 100) * item.quantity;
@@ -595,7 +673,17 @@ function shopPromoBadge(media) {
 }
 
 function shopAttachQuickCart(details,actions,options,config) {
-    if (!options.length) {if(details.parentElement!==actions) actions.append(details);return;}
+    const allOptions = options;
+    const fixedOptions = options.filter(o=>shopCanOrder(o.line));
+    if (!fixedOptions.length && !config.requestItem && !allOptions.length) {if(details.parentElement!==actions) actions.append(details);return;}
+    if (!fixedOptions.length) {
+        const line = config.requestItem || allOptions[0].line;
+        const request = document.createElement('button');request.type='button';request.className='shop-button shop-button-primary';
+        request.textContent = line.href?.startsWith('fresco.html?') ? 'Рассчитать стоимость' : 'Узнать стоимость';
+        request.onclick=()=>shopRequestPrice(line,'',request.textContent);
+        actions.querySelectorAll('a[href*="#fresco-request"],a[href*="#panel-request"],a[href*="#series-request"]').forEach(a=>a.remove());
+        actions.append(details,request);return;
+    }
     const row=document.createElement('div');row.className='catalog-card-quick-row';
     const button=document.createElement('button');button.type='button';button.className='catalog-quick-cart';
     button.setAttribute('aria-label','В корзину: '+config.title);button.title='В корзину';
@@ -637,12 +725,14 @@ function shopOpenQuickOrder(options,config,status,trigger) {
             discount=volumeDiscount(reformArea(readShopCart())+count*3.66);
             amount=Math.round(amount*(100-discount))/100;
         }
+        form.querySelector('.shop-quick-submit').textContent=shopCanOrder(line)?'Добавить в корзину':'Узнать стоимость';
         total.textContent=amount?'Итого: '+shopMoney(Math.round(amount*100)*count/100,price.from)+(discount?' (−'+discount+'%)':''):'Итого: по запросу';
     }
     form.addEventListener('change',refresh);qty.addEventListener('input',refresh);
     form.querySelector('.shop-quick-close').onclick=()=>dialog.close();
     form.addEventListener('submit',event=>{
         event.preventDefault();qty.value=normalize();
+        if (!shopCanOrder(selected())) { const line={...config.requestItem,...selected()}; dialog.close(); shopRequestPrice(line,'Количество: '+normalize());return; }
         putInShopCart(selected(),status,normalize());
         if(status.textContent.startsWith('Добавлено')) {
             trigger.classList.add('is-added');dialog.close();

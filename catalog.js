@@ -757,7 +757,7 @@ function catalogQuickCartOptions(item) {
 
 function catalogQuickCartControl(item,details,actions) {
     const options=catalogQuickCartOptions(item);
-    shopAttachQuickCart(details,actions,options,{title:item.title,panels:item.category==='bamboo',disabled:catalogStockBlocksOrder(item)});
+    shopAttachQuickCart(details,actions,options,{title:item.title,panels:item.category==='bamboo',disabled:catalogStockBlocksOrder(item),requestItem:item.sku ? {...item,image:item.img || item.photos?.[0]} : null});
 }
 
 function createCard(item, index) {

@@ -43,11 +43,8 @@ function setupWallArtProduct(product, info, photos, category, getArtwork) {
     quote.textContent = 'Рассчитать стоимость';
     quote.classList.add('shop-button-primary');
     const cart = actions.querySelector('[value="cart"]');
-    if (isPanno) cart.remove();
-    else {
-        quote.hidden = true;
-        cart.classList.add('shop-button-primary');
-    }
+    cart?.remove();
+    quote.hidden = false;
     const extras = document.createElement('div');
     extras.className = 'panno-service-options';
     extras.innerHTML = `
