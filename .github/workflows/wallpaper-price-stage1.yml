@@ -1,0 +1,40 @@
+name: Wallpaper price verification - stage 1
+on:
+  push:
+    branches:
+      - audit/wallpaper-prices-stage1-20261228
+    paths:
+      - '.github/workflows/wallpaper-price-stage1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.js
+            /data/
+            /scripts/audit/export.cjs
+            /scripts/audit/wallpaper-price-stage1.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests beautifulsoup4
+      - name: Export actual catalogue records
+        run: node scripts/audit/export.cjs
+      - name: Verify source cards
+        run: python scripts/audit/wallpaper-price-stage1.py
+      - name: Upload verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallpaper-prices-stage1-report
+          path: price-stage1-output/
+          retention-days: 7
+          if-no-files-found: warn
