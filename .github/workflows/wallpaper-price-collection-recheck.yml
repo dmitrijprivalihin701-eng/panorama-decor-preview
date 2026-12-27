@@ -1,0 +1,35 @@
+name: Recheck wallpaper prices by collection
+on:
+  push:
+    branches: [audit/wallpaper-prices-stage1-20261228]
+    paths: ['.github/workflows/wallpaper-price-collection-recheck.yml']
+permissions:
+  contents: read
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.js
+            /*.html
+            /data/
+            /scripts/audit/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests lxml
+      - run: node scripts/audit/export.cjs
+      - run: python scripts/audit/wallpaper-price-collection-recheck.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wallpaper-price-collection-recheck-report
+          path: |
+            price-stage1-recheck-output/results.jsonl
+            price-stage1-recheck-output/summary.json
+          retention-days: 7
