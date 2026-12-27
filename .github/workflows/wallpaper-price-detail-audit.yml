@@ -1,0 +1,33 @@
+name: Final direct wallpaper price audit
+on:
+  push:
+    branches: [audit/wallpaper-prices-stage1-20261228]
+    paths: ['.github/workflows/wallpaper-price-detail-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/audit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests lxml
+      - name: Retrieve prior verified report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 52149690891 --repo "$GITHUB_REPOSITORY" --name wallpaper-price-collection-recheck-report --dir previous-report
+      - name: Verify remaining exact product cards
+        run: python scripts/audit/wallpaper-price-detail-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wallpaper-price-final-verification-report
+          path: price-stage1-detail-output/
+          retention-days: 7
