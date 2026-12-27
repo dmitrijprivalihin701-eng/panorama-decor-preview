@@ -1,0 +1,67 @@
+name: Apply verified wallpaper changes to staging only
+on:
+  push:
+    branches:
+      - audit/wallpaper-prices-stage1-20261228
+    paths:
+      - '.github/workflows/wallpaper-price-apply-stage1.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/audit/wallpaper-prices-stage1-20261228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.js
+            /*.html
+            /data/
+            /scripts/audit/
+      - name: Wait for supplier verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch 52145929691 --repo "$GITHUB_REPOSITORY" --exit-status --interval 20
+          gh run download 52145929691 --repo "$GITHUB_REPOSITORY" --name wallpaper-prices-stage1-report --dir "$RUNNER_TEMP/verified-report"
+      - name: Apply exact confirmed records only
+        run: |
+          python scripts/audit/wallpaper-price-apply-stage1.py "$RUNNER_TEMP/verified-report/results.jsonl" --backup "$RUNNER_TEMP/catalog-backup"
+      - name: Test catalogue and existing calculations
+        run: |
+          node scripts/audit/test.cjs
+          node scripts/audit/export.cjs
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=[json.loads(l) for l in (Path(os.environ['RUNNER_TEMP'])/'verified-report/results.jsonl').open()]
+          removed={r['id'] for r in report if r['status']=='Снят с производства'}
+          priced={r['id']:r['price'] for r in report if r['status']=='Подтверждено' and r.get('price') and r.get('unit')=='рулон'}
+          seen=set()
+          for l in Path('audit-reports/records.jsonl').open():
+              r=json.loads(l)
+              if r['type']!='wallpaper':continue
+              assert r['key'] not in removed, r['key']
+              if r['key'] in priced:
+                  import re
+                  for d in (r['list'], r['d']):
+                      text=d.get('retailPrice') or d.get('supplierPrice') or ''
+                      m=re.search(r'([\d\s]+(?:[.,]\d+)?)\s*₽',text)
+                      assert m and float(re.sub(r'\s','',m[1]).replace(',','.'))==priced[r['key']],r['key']
+                  seen.add(r['key'])
+          assert seen==set(priced)
+          print('Verified removed:',len(removed),'verified updated prices:',len(seen))
+          PY
+      - name: Commit only staged data and cache identifiers
+        run: |
+          git add -- data/ '*.html' catalog-start.js product-data.js
+          if git diff --cached --quiet; then echo 'No confirmed changes'; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage 1: apply verified wallpaper changes"
+          git push origin HEAD:refs/heads/audit/wallpaper-prices-stage1-20261228
