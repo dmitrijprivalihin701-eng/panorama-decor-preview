@@ -1,0 +1,42 @@
+name: Catalog quality audit (temporary)
+on:
+  push:
+    branches: ['audit/catalog-photo-quality-20261227']
+    paths:
+      - '.github/workflows/catalog-quality-audit-20261227.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow requests
+      - name: Export actual catalogue records
+        run: node scripts/audit/export.cjs
+      - name: Check local and remote primary product photographs
+        run: |
+          set +e
+          timeout 110m python scripts/audit/catalog-quality-20261227.py --remote --output catalog-audit-output
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            echo "Full image pass did not finish (exit $result); assembling honest partial results."
+            python scripts/audit/catalog-quality-20261227.py --remote --summarize-only --output catalog-audit-output
+            exit "$result"
+          fi
+      - name: Upload reports (including partial checks)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panorama-catalog-photo-audit
+          path: catalog-audit-output/
+          retention-days: 7
+          if-no-files-found: warn
