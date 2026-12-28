@@ -512,3 +512,20 @@ html.pd-warm:not(.pd-warm-home) .catalog-page #cards.panel-series-grid .catalog-
   .catalog-page #cards > .card .catalog-card-actions > .catalog-card-more,
   .catalog-page #cards > .card .catalog-card-quick-row {order:4;margin-top:auto}
 }
+
+/* Catalogue only: 18 products, three equal columns, consistent action rows. */
+@media(min-width:761px){
+ html.pd-warm:not(.pd-warm-home) body.catalog-page:not(.product-page):not(.cart-page) #catalog-listing #cards:not(.art-cover-grid):not(.panel-series-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
+ html.pd-warm:not(.pd-warm-home) body.catalog-page #catalog-hub .catalog-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.pd-warm body.catalog-page #cards > .card .card-copy h3{min-height:2.56em;max-height:2.56em;overflow-wrap:normal;word-break:normal}
+ html.pd-warm body.catalog-page #cards > .card .catalog-mobile-fact{height:2.7em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ html.pd-warm body.catalog-page #cards > .card .catalog-card-meta{min-height:6.4em;height:6.4em}
+ html.pd-warm body.catalog-page #cards > .card .catalog-card-meta dd{overflow-wrap:normal;word-break:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(14px,1.15vw,19px)}
+ html.pd-warm body.catalog-page #cards .catalog-card-actions > span{order:1}
+ html.pd-warm body.catalog-page #cards .catalog-card-actions > strong{order:1}
+ html.pd-warm body.catalog-page #cards .catalog-card-actions > .catalog-calc-spacer{display:block;min-height:1.55em;order:3;margin-top:5px}
+ html.pd-warm body.catalog-page #cards .catalog-card-actions > a:not(.catalog-card-more){order:3;min-height:1.55em}
+ html.pd-warm body.catalog-page #cards .catalog-card-actions > .catalog-card-more,html.pd-warm body.catalog-page #cards .catalog-card-quick-row{order:4;margin-top:auto}
+}
+.catalog-status-placeholder{visibility:hidden}
+@media(max-width:760px){.catalog-calc-spacer,.catalog-status-placeholder{display:none!important}}

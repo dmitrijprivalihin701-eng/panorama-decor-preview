@@ -60,7 +60,7 @@ function showProduct(info, description, related) {
     const source = auditedBrand ? auditedArtwork(info, productPhotos) : info.sourceImage || productPhotos.find(url => /[_-]preview[_.]/i.test(url)) ||
         (allToWallImage && allToWallImage[1] + allToWallImage[2] + '_preview.jpg');
     const photos = auditedBrand ? [...new Set([...productPhotos, source, info.img].filter(Boolean))] : info.kind === 'Панно Lines' && info.img
-        ? [...new Set([info.img, source, ...productPhotos].filter(Boolean))]
+        ? [...new Set([info.img, source, ...productPhotos].filter(Boolean))].filter((url,_,all) => !/^https?:/i.test(url) || !all.some(local => /img\/affresco\/lines\//i.test(local)))
         : category === 'panno' && source && !info.patternImage
         ? [...new Set([source, ...productPhotos])] : productPhotos;
     const showPhoto = setupShopGallery(document.getElementById('product-image'), document.getElementById('product-gallery'),

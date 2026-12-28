@@ -18,10 +18,12 @@
     }
 
     const wait = document.getElementById('catalog-loading');
-    const lineTitles = {standart: 'Standart · ДЗСП', '260518': 'Китайская коллекция', bmb: 'BMB Home', 'slat-panels': 'Реечные панели', 'new-wall': 'New Wall'};
+    const lineTitles = {standart: 'Standart · ДЗСП', '260518': 'Китайская коллекция', bmb: 'BMB Home', 'slat-panels': 'Декоративные рейки', 'new-wall': 'New Wall'};
     document.getElementById('category-title').textContent = searching ? 'Поиск по каталогу'
         : (category === 'bamboo' && lineTitles[params.get('line')]) || params.get('brand') || titles[category];
-    if (browsing) document.querySelector('#categories [data-category="' + category + '"]').setAttribute('aria-current', 'page');
+    if (browsing) for (const link of document.querySelectorAll('#categories [data-category]')) {
+      if (link.dataset.category === category && (link.dataset.line || '') === (params.get('line') === 'slat-panels' ? 'slat-panels' : '')) link.setAttribute('aria-current','page');
+    }
     document.getElementById('catalog-listing').hidden = false;
     document.querySelector('.catalog-results').classList.add('is-loading');
 
@@ -34,6 +36,7 @@
         const response = await fetch('data/catalog-' + key + '.json?v=' + version);
         if (!response.ok) throw new Error('Catalogue data: ' + response.status);
         data[key] = await response.json();
+        if (key === 'wallpaper') data[key] = data[key].map(applyAuditedWallpaperPrice);
     }
     function loadScript(src) {
         return new Promise((resolve, reject) => {
@@ -81,7 +84,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=cart-guard-20261228');
+        await loadScript('catalog.js?v=grid18-20261228');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

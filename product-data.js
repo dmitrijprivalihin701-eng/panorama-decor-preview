@@ -13,7 +13,8 @@ async function loadShopProduct(type, key) {
     const bucket = await response.json();
     if (!Object.hasOwn(bucket.products, key)) return null;
     const [item, indexes] = bucket.products[key];
-    return {item, related: indexes.map(index => bucket.related[index])};
+    const apply = type === 'wallpaper' && typeof applyAuditedWallpaperPrice === 'function' ? applyAuditedWallpaperPrice : value => value;
+    return {item:apply(item), related: indexes.map(index => apply(bucket.related[index]))};
 }
 
 function showShopProductUnavailable(id, error) {

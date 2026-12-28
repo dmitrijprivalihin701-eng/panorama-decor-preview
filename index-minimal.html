@@ -861,7 +861,7 @@ function orderHomeSections() {
     const catalogSection = document.getElementById('catalog');
     const popularSection = document.getElementById('popular');
     if (mobileHome.matches) catalogSection.before(popularSection);
-    else catalogSection.after(popularSection);
+    else (document.getElementById('steps') || catalogSection).after(popularSection);
 }
 mobileHome.addEventListener('change', orderHomeSections);
 orderHomeSections();

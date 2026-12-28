@@ -12,6 +12,7 @@ const categoryKey = Object.hasOwn(categories, selected) ? selected : 'wallpaper'
 const category = categories[categoryKey];
 const isPanelCatalog = !searchAll && categoryKey === 'bamboo';
 const panelLine = params.get('line');
+const isRailCatalog = isPanelCatalog && panelLine === 'slat-panels';
 const isStandart = isPanelCatalog && panelLine === 'standart';
 const isRoomReform = isPanelCatalog && panelLine === 'rr';
 const isBmbHome = isPanelCatalog && panelLine === 'bmb';
@@ -61,11 +62,12 @@ function recordsFor(key) {
         }));
     }
     if (key === 'bamboo') {
-        const panelCards = panels => panels.map(panel => ({
+        const panelCards = panels => panels.filter(panel => searchAll || (isRailCatalog ? panel.kind === 'Рейка' : panel.kind !== 'Рейка')).map(panel => ({
             ...panel, texture: panelTextureAliases[panel.texture] || panel.texture,
             category: key, href: 'panel.html?' + new URLSearchParams({id: panel.id})
         }));
         const bmbCards = () => panelCards(bmbProducts.filter(item => item.kind !== 'Профиль'));
+        if (isRailCatalog) return panelCards([...slatPanelProducts,...panels260518Products]);
         if (isBmbHome) return bmbCards();
         if (isStandart) return panelCards(standartProducts);
         if (isPanels260518) return panelCards(panels260518Products);
@@ -131,7 +133,9 @@ const records = (artBrand ? artBrands.get(artBrand) : categoryRecords)
             : productTextures(item);
         const record = {...item, colors: [...new Set([...(item.colors || []), ...colors])], themes: item.themes || themes, swatches};
         const discovery = catalogDiscovery(record);
-        return {...record, discovery, facets:catalogAttributes(record,discovery)};
+        if (groupKey === 'wallpaper') discovery.price = shopPriceFromLabel(record.retailPrice || (record.showReferencePrices && record.supplierPrice))?.amount || null;
+        if (!(Number.isFinite(discovery.price) && discovery.price > 0)) discovery.price = null;
+        return {...record, discovery, facets:{...catalogAttributes(record,discovery),priceStatus:[discovery.price === null ? 'Цена по запросу' : 'С ценой']}};
     });
 
 const search = document.getElementById('search');
@@ -153,6 +157,7 @@ let appliedFilters = {group: [], material: [], texture: [], author: [], color: [
 const extraNames = {kind:'Тип товара',base:'Основа',coat:'Покрытие',country:'Страна',rollWidth:'Ширина рулона',
     rollLength:'Длина рулона',repeat:'Раппорт',features:'Свойства',stock:'Наличие',thickness:'Толщина',tone:'Тон',
     custom:'Изготовление',panelSize:'Размер',imitation:'Имитация материала',photoShade:'Оттенок по фото'};
+if (categoryKey === 'wallpaper' && !searchAll) extraNames.priceStatus = 'Наличие цены';
 for (const name of Object.keys(extraNames)) appliedFilters[name]=[];
 const priceMin = document.getElementById('price-min'), priceMax = document.getElementById('price-max');
 const validBudget = s => s && Number.isFinite(Number(s)) && Number(s)>=0 ? s : '';
@@ -204,7 +209,7 @@ sort.addEventListener('change', () => {
 const pagination = document.getElementById('pagination');
 const topics = document.getElementById('catalog-topics');
 const collator = new Intl.Collator('ru', {numeric: true});
-const pageSize = 12;
+const pageSize = 18;
 const twoColumns = matchMedia('(max-width: 960px)');
 let activeTopic = !isPanelCatalog && Object.hasOwn(catalogSubjects, params.get('topic')) ? params.get('topic') : '';
 
@@ -321,7 +326,7 @@ function renderPagination(totalPages, currentPage) {
 }
 
 const pageTitle = searchAll ? 'Поиск по каталогу' : isStandart ? 'Standart · ДЗСП' :
-    isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
+    isRailCatalog ? 'Декоративные рейки' : isPanels260518 ? panels260518Collection.title : isBmbHome ? 'BMB Home' :
     supplierPanelCollection?.details.title || (isWallArt && params.get('f-collection')) || artBrand || wallpaperCollection?.collection || (wallpaperCollectionId && 'Коллекция обоев') || wallpaperBrand || (categoryKey === 'wallpaper' && typeof wallpaperDiscovery !== 'undefined' && wallpaperDiscovery.resultTitle(params)) || (isWallArt && frescoDiscovery.resultTitle(params)) || category.title;
 document.title = pageTitle + ' — Panorama Decor';
 document.getElementById('category-title').textContent = pageTitle;
@@ -329,7 +334,7 @@ document.getElementById('breadcrumb-category').textContent = artBrand || isStand
     ? ' / ' + category.title + ' / ' + pageTitle : ' / ' + pageTitle;
 const panelCollections = document.getElementById('panel-collections');
 if (isPanelCatalog) {
-    panelCollections.hidden = false;
+    panelCollections.hidden = isRailCatalog;
     panelCollections.classList.toggle('catalog-panel-line-nav', Boolean(panelLine));
     const currentView = panelBrandIndex || panelLine ? 'brands' :
         panelTextureIndex || params.has('texture') || params.has('f-texture') ? 'textures' : null;
@@ -347,9 +352,10 @@ search.placeholder = (inlineSearch || searchAll || isWallArt || isStandart) ? '�
 for (const link of document.querySelectorAll('#categories [data-category]')) {
     const key = link.dataset.category;
     const categoryParams = new URLSearchParams({category: key});
+    if (link.dataset.line) categoryParams.set('line',link.dataset.line);
     if (initialQuery) categoryParams.set('q', initialQuery);
     link.href = '?' + categoryParams;
-    if (!searchAll && key === categoryKey) link.setAttribute('aria-current', 'page');
+    if (!searchAll && key === categoryKey && Boolean(link.dataset.line) === isRailCatalog) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
 }
 
@@ -413,7 +419,7 @@ if (showBrandIndex) {
 }
 function itemGroup(item) {
     if (item.category === 'fresco') return item.kind === 'Фактура фрески' ? 'Образцы фактур' : wallArtCategory(item)==='panno' ? 'Панно' : 'Сюжеты фресок';
-    if (item.category === 'bamboo') return item.kind === 'Профиль' ? 'Профили' : 'Панели';
+    if (item.category === 'bamboo') return item.kind === 'Профиль' ? 'Профили' : item.kind === 'Рейка' ? 'Рейки' : 'Панели';
     return '';
 }
 
@@ -900,8 +906,15 @@ function createCard(item, index) {
         const price = document.createElement('strong');
         price.className = 'catalog-card-price';
         price.textContent = 'Цена по запросу';
-        actions.prepend(price);
+        actions.append(price);
     }
+    if (!actions.querySelector('span')) {
+        const status=document.createElement('span'); status.className='catalog-status-placeholder'; status.setAttribute('aria-hidden','true'); status.textContent='—'; actions.prepend(status);
+    }
+    if (!actions.querySelector('a')) {
+        const spacer=document.createElement('div'); spacer.className='catalog-calc-spacer'; spacer.setAttribute('aria-hidden','true'); actions.append(spacer);
+    }
+    for (const value of meta.querySelectorAll('dd')) value.title=value.textContent;
     if (item.href) {
         const details = document.createElement('a');
         details.className = 'catalog-card-more';
@@ -954,7 +967,7 @@ function renderPanelGroupIndex(query) {
             'Смотреть панели →'
         ],
         ['BMB Home', 'img/collection-covers/panel-wood.webp', '?category=bamboo&line=bmb', 'Смотреть панели →'],
-        ...supplierPanelCollections.map(({details}) => [
+        ...supplierPanelCollections.filter(({details}) => details.line !== 'slat-panels').map(({details}) => [
             details.title, details.cover, '?' + new URLSearchParams({category: 'bamboo', line: details.line}),
             'Смотреть панели →'
         ])
