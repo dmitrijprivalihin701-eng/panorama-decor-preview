@@ -529,3 +529,5 @@ html.pd-warm:not(.pd-warm-home) .catalog-page #cards.panel-series-grid .catalog-
 }
 .catalog-status-placeholder{visibility:hidden}
 @media(max-width:760px){.catalog-calc-spacer,.catalog-status-placeholder{display:none!important}}
+
+@media (min-width:761px) and (max-width:960px){html.pd-warm:not(.pd-warm-home) body.catalog-page:not(.product-page):not(.cart-page) #catalog-listing #cards:not(.art-cover-grid):not(.panel-series-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
