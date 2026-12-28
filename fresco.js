@@ -210,6 +210,7 @@ function configureRequest(info, selectedColor, productKind) {
     const texture = document.getElementById('product-texture');
     const areaOutput = document.getElementById('product-area');
     const textures = productTextures(info);
+    const isAlltowall = info.brand === 'Alltowall';
     const grid = document.getElementById('swatch-grid');
     const isRoomReformPanno = info.brand === 'Room Reform' && info.kind === 'Фотопанно';
     const quoteOnly = !shopCanCalculateFresco(info, textures);
@@ -282,8 +283,30 @@ function configureRequest(info, selectedColor, productKind) {
     }
     if (textures.length) {
         const groups = new Map();
-        if (info.brand === 'Alltowall') {
-            document.getElementById('swatch-heading').textContent = 'Материалы Alltowall · ' + textures.length;
+        const materialGroups = new Map();
+        if (isAlltowall) {
+            document.getElementById('swatch-heading').textContent = 'Выберите материал Alltowall';
+            grid.classList.add('alltowall-grouped');
+            const note = document.createElement('p');
+            note.className = 'alltowall-format-note';
+            note.textContent = 'Один рисунок — три формата изготовления. Все цены указаны за м².';
+            grid.before(note);
+            const formats = ['Обои по рулонам', 'Бесшовные обои', 'Бесшовные фрески'];
+            for (const [index, format] of formats.entries()) {
+                const variants = textures.filter(option => option.format === format);
+                if (!variants.length) continue;
+                const section = document.createElement('section');
+                section.className = 'alltowall-material-group';
+                const title = document.createElement('h3');
+                title.id = 'alltowall-format-' + index;
+                title.textContent = format;
+                section.setAttribute('aria-labelledby', title.id);
+                const tiles = document.createElement('div');
+                tiles.className = 'alltowall-material-tiles';
+                section.append(title, tiles);
+                grid.append(section);
+                materialGroups.set(format, tiles);
+            }
         }
         if (isRoomReformPanno) document.getElementById('swatch-heading').textContent = 'Материал';
         texture.add(new Option(isRoomReformPanno ? 'Выбрать материал' : 'Выбрать фактуру', ''));
@@ -327,8 +350,9 @@ function configureRequest(info, selectedColor, productKind) {
             label.textContent = option.name;
             button.append(label);
             if (option.format) {
-                const format = document.createElement('small');
-                format.textContent = option.unavailable ? option.format + ' · временно недоступен' : option.format;
+                const format = document.createElement(isAlltowall ? 'span' : 'small');
+                if (isAlltowall) format.className = 'alltowall-material-format';
+                format.textContent = option.unavailable ? 'Временно недоступен' : option.format;
                 button.append(format);
             }
             if (info.showReferencePrices && option.price && !option.unavailable) {
@@ -341,7 +365,7 @@ function configureRequest(info, selectedColor, productKind) {
                 texture.value = option.name;
                 texture.dispatchEvent(new Event('change'));
             });
-            grid.append(button);
+            (materialGroups.get(option.format) || grid).append(button);
         }
         document.getElementById('texture-choice').hidden = false;
         document.getElementById('product-swatches').hidden = false;
@@ -402,7 +426,7 @@ function configureRequest(info, selectedColor, productKind) {
         if (action.complete(true)) event.preventDefault();
     });
     texture.addEventListener('change', () => {
-        for (const swatch of grid.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
+        for (const swatch of grid.querySelectorAll('.product-swatch')) swatch.setAttribute('aria-pressed', String(swatch.dataset.texture === texture.value));
         const option = textures.find(entry => entry.name === texture.value && !entry.unavailable);
         document.getElementById('product-type').textContent = option?.format || productKind;
         const reference = option?.price ? frescoPricePerMeter(option.price) : info.supplierPrice;
@@ -416,7 +440,7 @@ function configureRequest(info, selectedColor, productKind) {
         texture.value = textures.find(option => !option.unavailable)?.name || '';
         texture.dispatchEvent(new Event('change'));
         const more = document.getElementById('texture-more');
-        if (textures.length > 4) {
+        if (!isAlltowall && textures.length > 4) {
             const updateGrid = expanded => {
                 for (const [index, swatch] of [...grid.children].entries()) swatch.hidden = !expanded && index >= 4;
                 more.setAttribute('aria-expanded', String(expanded));
@@ -484,7 +508,8 @@ function configureRequest(info, selectedColor, productKind) {
         }
         const needsAvailability = color?.available === false;
         if (!quoteOnly && event.submitter?.value === 'cart' && !needsAvailability) {
-            const rate = textures.find(entry => entry.name === texture.value && !entry.unavailable)?.price;
+            const chosenTexture = textures.find(entry => entry.name === texture.value && !entry.unavailable);
+            const rate = chosenTexture?.price;
             const unitAmount = hasPanelPricing ? factoryPanelEstimate(color?.factoryPanelPricing, width, height)?.amount
                 : info.showReferencePrices && rate && width > 0 && height > 0
                     ? Math.round(billableArea(width * height / 10000) * rate * 100) / 100 : undefined;
@@ -496,7 +521,7 @@ function configureRequest(info, selectedColor, productKind) {
             }
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
-                kind: productKind,
+                kind: isAlltowall ? chosenTexture?.format || productKind : productKind,
                 width, height, texture: texture.value, color: color?.label, options: extras.join(' ') || undefined,
                 unitAmount, priceFrom: ['Affresco', 'Alltowall', 'RFresco'].includes(info.brand)
             }, document.getElementById('product-cart-status'));
@@ -508,6 +533,7 @@ function configureRequest(info, selectedColor, productKind) {
             'Коллекция: ' + (isPanno ? [...new Set([info.brand, info.collection].filter(Boolean))].join(' · ') : info.brand),
             width > 0 && height > 0 && (isPanno ? 'Размер панно: ' : 'Размер стены: ') + width + ' × ' + height + ' см',
             color && color.label,
+            isAlltowall && textures.find(entry => entry.name === texture.value)?.format,
             form.dataset.textureAssistance ? 'Нужна консультация по выбору фактуры.' :
                 texture.value && (isRoomReformPanno ? 'Материал: ' : 'Фактура: ') + texture.value,
             ...extras
