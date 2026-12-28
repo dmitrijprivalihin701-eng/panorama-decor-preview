@@ -498,3 +498,17 @@ html.pd-warm:not(.pd-warm-home) .catalog-page #cards.panel-series-grid .catalog-
 
 
 .shop-promo-badge{position:absolute;z-index:4;top:8px;left:8px;padding:7px 11px;background:#812941;color:#fff4ea;font:700 13px/1.2 Manrope,Arial,sans-serif;pointer-events:none;letter-spacing:.02em}.catalog-brand-image .shop-promo-badge{z-index:5}
+
+/* Equal product rows; keep full titles accessible through the product link. */
+.catalog-page #cards > .card .card-copy h3 {
+  line-height:1.28; min-height:2.56em; max-height:2.56em;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; overflow-wrap:anywhere;
+}
+@media(min-width:761px) {
+  .catalog-page #cards > .card .catalog-mobile-fact {min-height:1.35em}
+  .catalog-page #cards > .card .catalog-card-meta {min-height:4.7em}
+  .catalog-page #cards > .card .catalog-card-meta dd {overflow-wrap:break-word}
+  .catalog-page #cards > .card .catalog-card-actions > .catalog-card-more,
+  .catalog-page #cards > .card .catalog-card-quick-row {order:4;margin-top:auto}
+}

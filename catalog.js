@@ -757,7 +757,9 @@ function catalogQuickCartOptions(item) {
 
 function catalogQuickCartControl(item,details,actions) {
     const options=catalogQuickCartOptions(item);
-    shopAttachQuickCart(details,actions,options,{title:item.title,panels:item.category==='bamboo',disabled:catalogStockBlocksOrder(item)});
+    const sizeHref = item.category === 'fresco' && shopCanCalculateFresco(item, item.swatches)
+        ? item.href + '#fresco-request' : '';
+    shopAttachQuickCart(details,actions,options,{title:item.title,panels:item.category==='bamboo',disabled:catalogStockBlocksOrder(item),sizeHref});
 }
 
 function createCard(item, index) {
@@ -836,6 +838,7 @@ function createCard(item, index) {
     const copy = document.createElement('div');
     copy.className = 'card-copy';
     const heading = document.createElement('h3');
+    heading.title = item.title;
     if (item.href) {
         const productLink = document.createElement('a');
         productLink.href = item.href;
@@ -863,12 +866,13 @@ function createCard(item, index) {
         status.textContent = item.availability;
         actions.append(status);
     }
-    if (item.category === 'wallpaper' && (item.retailPrice || item.supplierPrice)) {
+    const wallpaperPrice = item.retailPrice || (item.showReferencePrices && item.supplierPrice);
+    if (item.category === 'wallpaper' && shopPriceFromLabel(wallpaperPrice)) {
         const price = document.createElement('strong');
-        const amount = item.retailPrice || item.supplierPrice;
+        const amount = wallpaperPrice;
         price.textContent = amount;
         actions.append(price);
-    } else if (item.retailPrice) {
+    } else if (item.category !== 'wallpaper' && item.retailPrice) {
         const price = document.createElement('strong');
         price.textContent = item.retailPrice;
         actions.append(price);
@@ -892,7 +896,7 @@ function createCard(item, index) {
         request.textContent = 'Рассчитать стоимость';
         actions.append(request);
     }
-    if (!actions.querySelector('strong, span')) {
+    if (!actions.querySelector('strong')) {
         const price = document.createElement('strong');
         price.className = 'catalog-card-price';
         price.textContent = 'Цена по запросу';

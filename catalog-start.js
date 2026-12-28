@@ -81,7 +81,7 @@
         }
         await Promise.all(resources);
         window.catalogData = data;
-        await loadScript('catalog.js?v=cart-20261226-3');
+        await loadScript('catalog.js?v=cart-guard-20261228');
         if (!wait.hidden) throw new Error('Catalogue initialization failed');
     } catch (error) {
         const status = wait.querySelector('[role="status"]');

@@ -85,6 +85,11 @@ function updateShopCartBadges(items) {
 }
 
 function putInShopCart(item, status, quantity = 1, accessories = []) {
+    if ([item, ...accessories].some(line => !shopCartUnitPrice(line)?.amount)) {
+        status.hidden = false;
+        status.textContent = 'Цена не указана. Запросите расчёт стоимости.';
+        return;
+    }
     const items = readShopCart();
     if (isReformPanel(item)) item = {...item, baseAmount:item.unitAmount};
     for (const line of [{...item, quantity}, ...accessories]) {
@@ -126,7 +131,8 @@ function shopCartUnitPrice(item) {
     if (Number.isFinite(item.unitAmount) && item.unitAmount > 0) {
         return {amount: item.unitAmount, from: Boolean(item.priceFrom)};
     }
-    return /м²|м2/i.test(item.priceLabel || '') ? null : shopPriceFromLabel(item.priceLabel);
+    if (item.unitAmount != null) return null;
+    return /м²|м2|пог\.\s*м/i.test(item.priceLabel || '') ? null : shopPriceFromLabel(item.priceLabel);
 }
 
 function shopMoney(amount, from = false) {
@@ -594,15 +600,36 @@ function shopPromoBadge(media) {
     const badge=document.createElement('span');badge.className='shop-promo-badge';badge.textContent='Акция';media.append(badge);
 }
 
+function shopCanCalculateFresco(info, textures = productTextures(info)) {
+    return Boolean(info.colorOptions?.some(color => color.available !== false &&
+        color.factoryPanelPricing?.sizes?.some(size => Number(size[2]) > 0)) ||
+        (info.showReferencePrices && textures.some(t => !t.unavailable && Number.isFinite(t.price) && t.price > 0)));
+}
+
+function shopOpenSizePrompt(config, trigger) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'shop-quick-order';
+    dialog.setAttribute('aria-label', 'Выберите размер');
+    const body = document.createElement('div');
+    body.innerHTML = '<button class="shop-quick-close" type="button" aria-label="Закрыть">×</button><h2>Выберите размер</h2><p>Укажите ширину, высоту и фактуру, чтобы рассчитать стоимость. После этого товар можно добавить в корзину.</p><button class="shop-quick-submit" type="button">Выбрать размер</button>';
+    body.querySelector('.shop-quick-close').onclick = () => dialog.close();
+    body.querySelector('.shop-quick-submit').onclick = () => { location.href = config.sizeHref; };
+    dialog.append(body);
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => { dialog.remove(); trigger.focus(); }, {once:true});
+    dialog.showModal();
+}
+
 function shopAttachQuickCart(details,actions,options,config) {
-    if (!options.length) {if(details.parentElement!==actions) actions.append(details);return;}
+    options = options.filter(option => shopCartUnitPrice(option.line)?.amount > 0);
+    if (!options.length && !config.sizeHref) {if(details.parentElement!==actions) actions.append(details);return;}
     const row=document.createElement('div');row.className='catalog-card-quick-row';
     const button=document.createElement('button');button.type='button';button.className='catalog-quick-cart';
     button.setAttribute('aria-label','В корзину: '+config.title);button.title='В корзину';
     button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2l2.5 12h12.5l2-8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>';
     const status=document.createElement('p');status.className='catalog-quick-status';status.hidden=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     if (config.disabled) {button.disabled=true;button.title='Нет в наличии';button.setAttribute('aria-label','Нет в наличии: '+config.title);}
-    button.addEventListener('click',()=>shopOpenQuickOrder(options,config,status,button));
+    button.addEventListener('click',()=>config.sizeHref ? shopOpenSizePrompt(config,button) : shopOpenQuickOrder(options,config,status,button));
     row.append(details,button);actions.append(row,status);
 }
 

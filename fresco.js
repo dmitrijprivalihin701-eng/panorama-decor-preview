@@ -212,7 +212,7 @@ function configureRequest(info, selectedColor, productKind) {
     const textures = productTextures(info);
     const grid = document.getElementById('swatch-grid');
     const isRoomReformPanno = info.brand === 'Room Reform' && info.kind === 'Фотопанно';
-    const quoteOnly = info.brand === 'Affresco' && wallArtCategory(info) === 'panno';
+    const quoteOnly = !shopCanCalculateFresco(info, textures);
     if (quoteOnly) {
         form.querySelector('[value="cart"]')?.remove();
         form.querySelector('[value="quote"]').classList.add('shop-button-primary');
@@ -454,6 +454,9 @@ function configureRequest(info, selectedColor, productKind) {
     } else {
         updateEstimate();
     }
+    if (location.hash === '#fresco-request') {
+        requestAnimationFrame(() => { form.scrollIntoView({block:'start'}); form.elements.width.focus({preventScroll:true}); });
+    }
     form.addEventListener('submit', event => {
         event.preventDefault();
         const requiresSize = !form.dataset.textureAssistance && (event.submitter?.value === 'cart' || (isPanno && event.submitter?.value === 'quote'));
@@ -485,6 +488,12 @@ function configureRequest(info, selectedColor, productKind) {
             const unitAmount = hasPanelPricing ? factoryPanelEstimate(color?.factoryPanelPricing, width, height)?.amount
                 : info.showReferencePrices && rate && width > 0 && height > 0
                     ? Math.round(billableArea(width * height / 10000) * rate * 100) / 100 : undefined;
+            if (!(width > 0 && height > 0 && Number.isFinite(unitAmount) && unitAmount > 0)) {
+                const status = document.getElementById('product-cart-status');
+                status.hidden = false;
+                status.textContent = !(width > 0 && height > 0) ? 'Выберите размер.' : 'Для выбранных параметров цена не указана. Запросите расчёт стоимости.';
+                return;
+            }
             putInShopCart({
                 href: shopProductHref(), image: color?.image || info.img || info.photos?.[0], title: info.title, sku: info.sku,
                 kind: productKind,
